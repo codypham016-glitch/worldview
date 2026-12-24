@@ -31,6 +31,19 @@ export function readableCaption(caption?: string): string | undefined {
   return letters && latin / letters > 0.8 ? excerpt(text, 200) : undefined;
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/**
+ * Pictures beside a story come from an archive and are seldom of the event itself, so each says when it was taken.
+ * A publisher's own photograph belongs to its report and needs no such note.
+ */
+export function photoNote(image: { page: string; src: string; date?: string }): string {
+  if (!image.page.includes("commons.wikimedia.org") || /\.svg/i.test(image.src)) return "";
+  const [, year, month] = image.date?.match(/\b(1[89]\d\d|20\d\d)(?:-(\d\d))?/) ?? [];
+  if (!year) return "File photo.";
+  if (/circa|about|before|after/i.test(image.date!)) return `Photo from about ${year}.`;
+  return `Photo from ${[MONTHS[Number(month) - 1], year].filter(Boolean).join(" ")}.`;
+}
+
 export const foldAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const STOP = new Set(

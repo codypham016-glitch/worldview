@@ -11,13 +11,14 @@ export const revalidate = 900;
 
 export default async function SourcesPage() {
   const [news, desk, us, orders, bills, medical, preprints] = await Promise.all([getNews(), getDesk(), getAllUsSeries(), getExecutiveOrders(), getRecentBills(), getMedicalResearch(), getPreprints("technology")]);
-  const usDown = us.filter((s) => !s.result.ok);
+  const usDown = us.filter((s) => !s.result.ok || s.result.data.saved);
+  const usCopy = us.flatMap((s) => (s.result.ok && s.result.data.saved ? [s.result.fetchedAt] : [])).sort()[0];
   const state = (r: { ok: boolean; reason?: string; fetchedAt?: string }) => (r.ok ? `Responding${r.fetchedAt ? `, checked ${formatDateTime(r.fetchedAt)}` : ""}` : `Not responding. ${r.reason ?? ""}`);
   const live: Record<string, string> = {
     "Wikipedia Current Events portal": desk.eventsAt ? `Responding, checked ${formatDateTime(desk.eventsAt)}` : `Not responding. ${desk.eventsError ?? ""}`,
     "Wikipedia articles": `Snapshot of ${formatDate(site.retrieved)}. Countries ${formatDate(countriesRetrieved)}`, "Wikimedia Commons": `Credits recorded ${formatDate(site.retrieved)}`,
     "World Bank, World Development Indicators": `Snapshot of ${formatDate(indicatorData.retrieved)}, through ${indicatorData.via}`,
-    "FRED, Federal Reserve Bank of St. Louis": usDown.length ? `${us.length - usDown.length} of ${us.length} series responding` : `All ${us.length} series responding`,
+    "FRED, Federal Reserve Bank of St. Louis": usDown.length ? `${us.length - usDown.length} of ${us.length} series responding${usCopy ? `. ${usDown.length === us.length ? "All" : "The rest"} show the copy saved ${formatDateTime(usCopy)}` : ""}` : `All ${us.length} series responding`,
     "Federal Register": state(orders), "Congress.gov": state(bills), arXiv: state(preprints), PubMed: state(medical), "Natural Earth and US Census Bureau": "Bundled",
   };
   return (

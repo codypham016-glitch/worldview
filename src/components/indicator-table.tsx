@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { UsIndicator } from "@/content/indicators";
-import { formatDate, formatDateTime, formatValue, type AnyFormat } from "@/lib/format";
+import { formatDate, formatValue, readingNote, type AnyFormat } from "@/lib/format";
 import { getUsSeries } from "@/lib/public-data";
 import { Unavailable } from "./ui";
 
@@ -30,7 +30,7 @@ function change(now: number, then: number, format: AnyFormat): string {
 /** Official US measures side by side: newest value, the same month a year earlier, and ten years of direction. */
 export async function IndicatorTable({ indicators }: { indicators: UsIndicator[] }) {
   const all = await Promise.all(indicators.map(async (i) => ({ i, res: await getUsSeries(i.slug) })));
-  const up = all.flatMap(({ i, res }) => (res.ok && res.data.observations.length > 1 ? [{ i, obs: res.data.observations, at: res.fetchedAt }] : []));
+  const up = all.flatMap(({ i, res }) => (res.ok && res.data.observations.length > 1 ? [{ i, obs: res.data.observations, at: res.fetchedAt, saved: res.data.saved }] : []));
   if (!up.length) return <Unavailable source="FRED, which supplies these figures," url="https://fred.stlouisfed.org/" reason={all.flatMap(({ res }) => (res.ok ? [] : [res.reason]))[0]} />;
   return (
     <>
@@ -56,7 +56,7 @@ export async function IndicatorTable({ indicators }: { indicators: UsIndicator[]
           </tbody>
         </table>
       </div>
-      <p className="source">Official statistics read through <a href="https://fred.stlouisfed.org/">FRED</a>, checked {formatDateTime(up[0]!.at)}. Each line has its own scale.{up.length < all.length ? ` ${all.length - up.length} of ${all.length} measures did not load.` : ""}</p>
+      <p className="source">Official statistics read through <a href="https://fred.stlouisfed.org/">FRED</a>. {readingNote(up.map((x) => x.at).sort()[0]!, up.some((x) => x.saved), "FRED")}. Each line has its own scale.{up.length < all.length ? ` ${all.length - up.length} of ${all.length} measures did not load.` : ""}</p>
     </>
   );
 }

@@ -21,7 +21,7 @@ Then open http://localhost:3000. No keys or database are needed. `.env.example` 
 | Path | What it holds |
 | --- | --- |
 | `src/content/` | Written content: subjects, timelines, profiles, explainers, papers, indicators, publishers |
-| `data/` | Dated snapshots of Wikipedia text and image credits, and World Bank statistics |
+| `data/` | Dated snapshots of Wikipedia text and image credits, World Bank statistics and US indicators |
 | `src/lib/` | Reading and grouping news, search, charts data |
 | `src/components/` | Shared parts: cards, charts, maps, timeline, header |
 | `src/app/` | One folder per page |
@@ -36,6 +36,7 @@ News, US statistics, government records and new research refresh by themselves. 
 | --- | --- |
 | Country facts, leaders, profiles, background text | `npm run data:wikipedia` |
 | World Bank statistics | `npm run data:indicators` |
+| US indicators from FRED, shown when FRED does not answer | `npm run data:us`. Hosting services also run it before each build |
 | Timelines, explainers, AI models, group memberships | Edit the files in `src/content/` |
 
 Refresh the snapshots about once a month. Leaders change, and pages show the snapshot's date.

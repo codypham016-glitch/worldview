@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CountryIndicator, UsIndicator } from "@/content/indicators";
 import { models as allModels, type AiModel, type Paper } from "@/content/library";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, readingNote } from "@/lib/format";
 import type { Fetched } from "@/lib/http";
 import { getUsSeries, type GovernmentAction, type ResearchItem } from "@/lib/public-data";
 import { countryName, indicatorData, seriesFor } from "@/lib/snapshot";
@@ -30,7 +30,7 @@ export async function UsChart({ indicator, heading, range = 10, height }: { indi
   }
   return (
     <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
-      source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. Checked {formatDateTime(res.fetchedAt)}.</>} />
+      source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. {readingNote(res.fetchedAt, res.data.saved, "FRED")}.</>} />
   );
 }
 

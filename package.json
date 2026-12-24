@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run data:us -- --before-build",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -15,6 +16,7 @@
     "test:e2e": "node tests/e2e/smoke.mjs",
     "data:wikipedia": "tsx scripts/snapshot-wikipedia.ts",
     "data:indicators": "tsx scripts/snapshot-indicators.ts",
+    "data:us": "NODE_OPTIONS=--conditions=react-server tsx scripts/snapshot-us-series.ts",
     "check:sources": "NODE_OPTIONS=--conditions=react-server tsx scripts/check-sources.ts"
   },
   "dependencies": {

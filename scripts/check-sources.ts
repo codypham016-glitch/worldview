@@ -19,7 +19,7 @@ const [news, events, elections, us, orders, rules, bills, medical, tech, science
 for (const s of news.status) row(s.ok, `${s.publisher} ${new URL(s.url).pathname}`.slice(0, 44), s.ok ? `${s.items} items` : s.reason ?? "");
 list("Wikipedia Current Events", events, (e) => `${e.date} ${e.text.slice(0, 60)}`);
 list("Election calendar", elections, (e) => `${e.date} ${e.country}`);
-for (const { indicator, result } of us) row(result.ok, `FRED ${indicator.series}`, result.ok ? `${result.data.observations.length} points, latest ${result.data.observations.at(-1)!.join(" = ")}` : result.reason);
+for (const { indicator, result } of us) row(result.ok && !result.data.saved, `FRED ${indicator.series}`, result.ok ? `${result.data.saved ? "did not answer, saved copy used: " : ""}${result.data.observations.length} points, latest ${result.data.observations.at(-1)!.join(" = ")}` : result.reason);
 list("Executive orders", orders, (x) => `${x.date} ${x.number} ${x.title.slice(0, 50)}`);
 list("Significant rules", rules, (x) => `${x.date} ${x.title.slice(0, 50)}`);
 list("Congress bills", bills, (x) => `${x.date} ${x.number} ${x.title.slice(0, 50)}`);

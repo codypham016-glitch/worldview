@@ -1,4 +1,5 @@
 import "server-only";
+import savedUsJson from "#data/us-series.json";
 import { cache } from "react";
 import { getUsIndicator, usIndicators, type UsIndicator } from "@/content/indicators";
 import { publishers } from "@/content/sources";
@@ -44,7 +45,12 @@ export const getNews = shared(60, async (): Promise<News> => {
 /* ---------- US indicators from FRED ---------- */
 
 export type Observation = [date: string, value: number];
-export interface UsSeries { indicator: UsIndicator; observations: Observation[]; fetchedAt: string }
+/** `saved` marks figures from the stored copy, used when FRED does not answer. Their date is the day they were read. */
+export interface UsSeries { indicator: UsIndicator; observations: Observation[]; fetchedAt: string; saved?: boolean }
+export type SavedUsSeries = Record<string, { retrieved: string; observations: Observation[] }>;
+const savedUs = savedUsJson as unknown as SavedUsSeries;
+
+export const fredCsvUrl = (i: UsIndicator) => `https://fred.stlouisfed.org/graph/fredgraph.csv?${new URLSearchParams({ id: i.series, ...(i.transform ? { transformation: i.transform } : {}) })}`;
 
 export function parseFredCsv(csv: string): Observation[] {
   return csv.trim().split(/\r?\n/).slice(1).flatMap((line) => {
@@ -57,12 +63,12 @@ export function parseFredCsv(csv: string): Observation[] {
 export const getUsSeries = cache(async (slug: string): Promise<Fetched<UsSeries>> => {
   const indicator = getUsIndicator(slug);
   if (!indicator) return { ok: false, reason: "Unknown indicator" };
-  const params = new URLSearchParams({ id: indicator.series, ...(indicator.transform ? { transformation: indicator.transform } : {}) });
-  const res = await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?${params}`, { revalidate: 21_600, timeoutMs: 15_000, retries: 1 });
-  if (!res.ok) return res;
-  const observations = parseFredCsv(res.data);
-  if (!observations.length) return { ok: false, reason: "The source sent no observations" };
-  return { ok: true, fetchedAt: res.fetchedAt, data: { indicator, observations, fetchedAt: res.fetchedAt } };
+  const res = await getText(fredCsvUrl(indicator), { revalidate: 21_600, timeoutMs: 15_000, retries: 1 });
+  const observations = res.ok ? parseFredCsv(res.data) : [];
+  if (res.ok && observations.length) return { ok: true, fetchedAt: res.fetchedAt, data: { indicator, observations, fetchedAt: res.fetchedAt } };
+  const copy = savedUs[slug];
+  if (copy) return { ok: true, fetchedAt: copy.retrieved, data: { indicator, observations: copy.observations, fetchedAt: copy.retrieved, saved: true } };
+  return { ok: false, reason: res.ok ? "The source sent no observations" : res.reason };
 });
 export const getAllUsSeries = cache(() => Promise.all(usIndicators.map(async (i) => ({ indicator: i, result: await getUsSeries(i.slug) }))));
 

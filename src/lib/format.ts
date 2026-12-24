@@ -12,6 +12,8 @@ export function formatDate(date: string, short = false): string {
 }
 export const formatSpan = (date: string, end?: string) => (end ? `${formatDate(date)} to ${formatDate(end)}` : formatDate(date));
 export const formatDateTime = (iso: string) => `${formatDate(iso, true)}, ${iso.slice(11, 16)} UTC`;
+/** Says when figures were read, and whether they are a stored copy standing in for a source that did not answer. */
+export const readingNote = (iso: string, saved = false, source = "The source") => (saved ? `${source} did not answer at the last check, so this is the copy saved ${formatDateTime(iso)}` : `Checked ${formatDateTime(iso)}`);
 
 const nf = (digits: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });

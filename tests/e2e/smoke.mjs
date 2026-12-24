@@ -142,7 +142,7 @@ async function flows() {
       await page.goto(`${BASE}/map`); const pick = page.getByLabel("Go to a country"); await pick.selectOption({ label: "Kenya" }); await page.getByRole("button", { name: "Open", exact: true }).click(); await page.waitForURL("**/country/ken");
     });
     await check("then and now recalculates", async (page) => {
-      await page.goto(`${BASE}/history/then-and-now`); const first = page.locator("table.compare").first(); const before = await first.innerText(); await page.getByLabel("Place").selectOption("JPN"); await page.waitForTimeout(150); expect((await first.innerText()) !== before, "figures did not change");
+      await page.goto(`${BASE}/history/then-and-now`); const first = page.locator("table.compare").first(); const before = await first.innerText(); await page.getByLabel("Place").selectOption("JPN"); for (let i = 0; i < 100 && (await first.innerText()) === before; i++) await page.waitForTimeout(100); expect((await first.innerText()) !== before, "figures did not change");
     });
     await check("live filters narrow the list", async (page) => {
       await page.goto(`${BASE}/live`); const count = async () => Number((await page.locator("#feed [role=status]").innerText()).match(/^[\d,]+/)?.[0].replace(",", "")); const all = await count(); expect(all > 0, "the list was empty");

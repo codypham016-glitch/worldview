@@ -15,7 +15,7 @@ import { getHub, hubs, plannedCategories } from "@/content/hubs";
 import { papers } from "@/content/library";
 import { allEvents, timelines } from "@/content/timelines";
 import type { HubSlug } from "@/content/types";
-import { formatDate, formatDateTime, formatSpan, formatValue } from "@/lib/format";
+import { formatDate, formatDateTime, formatSpan, formatValue, readingNote } from "@/lib/format";
 import { places } from "@/lib/places";
 import { getUsSeries } from "@/lib/public-data";
 import { eventImage, imageFor } from "@/lib/snapshot";
@@ -192,7 +192,7 @@ export default async function Home() {
             </div>
             {latest && inflation.ok
               ? <LineChart title="Inflation in the United States" unit={measure.definition} series={[{ name: measure.name, points: obs.map(([d, v]) => [Date.parse(d), v]) }]} format={measure.format} x="date" defaultRange={20} height={340}
-                  source={<>{measure.agency}, through <a href={`https://fred.stlouisfed.org/series/${measure.series}`}>FRED</a>. {measure.frequency}. Checked {formatDateTime(inflation.fetchedAt)}.</>} />
+                  source={<>{measure.agency}, through <a href={`https://fred.stlouisfed.org/series/${measure.series}`}>FRED</a>. {measure.frequency}. {readingNote(inflation.fetchedAt, inflation.data.saved, "FRED")}.</>} />
               : <CountryChart indicator={population} isos={["IND", "CHN", "USA"]} title="Population of the three largest countries" />}
           </div>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 44, paddingTop: 32 }}>

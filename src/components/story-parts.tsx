@@ -30,9 +30,9 @@ export function StoryTop({ crumbs, title, standfirst, meta, actions, picture }: 
   // Only a photograph with enough detail fills the page. Maps and small pictures stay beside the headline, uncropped.
   if (image && (isDrawing(image) || image.width < 900)) {
     const ratio = String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
-    return <div className="story-top">{head}<Picture {...picture} caption priority contain={isDrawing(image)} ratio={ratio} sizes="(max-width: 860px) 100vw, 400px" /></div>;
+    return <div className="story-top">{head}<Picture {...picture} story caption priority contain={isDrawing(image)} ratio={ratio} sizes="(max-width: 860px) 100vw, 400px" /></div>;
   }
-  if (image) return <>{head}<div className="story-photo"><Picture {...picture} caption priority sizes="(max-width: 1400px) 100vw, 1320px" /></div></>;
+  if (image) return <>{head}<div className="story-photo"><Picture {...picture} story caption priority sizes="(max-width: 1400px) 100vw, 1320px" /></div></>;
   return <div className="story-top">{head}<Picture {...picture} priority /></div>;
 }
 
