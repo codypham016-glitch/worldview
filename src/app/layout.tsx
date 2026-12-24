@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <p className="legal">
-              News entries come from Wikipedia&rsquo;s Current Events portal and publishers&rsquo; public feeds, and each one links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Worldview is not neutral or free of error by design or claim. <Link href="/sources">See how sources are chosen and where the gaps are</Link>.
+              News comes from publishers&rsquo; public feeds and Wikipedia&rsquo;s Current Events portal, and each item links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Worldview is not neutral or free of error by design or claim. <Link href="/sources">See how sources are chosen and where the gaps are</Link>.
             </p>
           </div>
         </footer>

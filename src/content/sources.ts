@@ -11,7 +11,7 @@ export interface Publisher {
   name: string;
   home: string;
   based: string;
-  region: "International" | "United States" | "Europe" | "Middle East" | "Asia" | "Africa" | "Latin America";
+  region: "International" | "United States" | "Europe" | "Middle East" | "Asia" | "Latin America";
   category: SourceCategory;
   about: string;
   /** What the publisher itself says about showing its headlines elsewhere, recorded when it was read. */
@@ -32,7 +32,6 @@ export const publishers: Publisher[] = [
   { id: "dw", name: "Deutsche Welle", home: "https://www.dw.com/en/", based: "Germany", region: "Europe", category: "Original reporting", about: "Germany's public international broadcaster.", feeds: [f("https://rss.dw.com/rdf/rss-en-all")] },
   { id: "france24", name: "France 24", home: "https://www.france24.com/en/", based: "France", region: "Europe", category: "Original reporting", about: "France's state-owned international news channel.", feeds: [f("https://www.france24.com/en/rss")] },
   { id: "mercopress", name: "MercoPress", home: "https://en.mercopress.com/", based: "Uruguay", region: "Latin America", category: "Original reporting", about: "Independent news agency covering South America and the South Atlantic.", terms: { note: "Invites websites to carry its news with a link to each article", url: "https://en.mercopress.com/feeds" }, feeds: [f("https://en.mercopress.com/rss/")] },
-  { id: "allafrica", name: "allAfrica", home: "https://allafrica.com/", based: "United States", region: "Africa", category: "Original reporting", about: "Carries reports from newsrooms across Africa. The original newsroom is named on the article.", terms: { note: "Free headline feeds, with credit and a link", url: "https://allafrica.com/misc/tools/rss.html" }, feeds: [f("https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf")] },
   { id: "globalvoices", name: "Global Voices", home: "https://globalvoices.org/", based: "Netherlands", region: "International", category: "Original reporting", about: "Nonprofit network of writers covering stories that larger outlets often miss.", terms: { note: "Creative Commons Attribution 3.0", url: "https://globalvoices.org/about/global-voices-attribution-policy/" }, feeds: [f("https://globalvoices.org/feed/")] },
   { id: "politico", name: "Politico", home: "https://www.politico.com/", based: "United States", region: "United States", category: "Original reporting", about: "Covers US politics and policy. Owned by Axel Springer.", feeds: [f("https://rss.politico.com/politics-news.xml", "politics"), f("https://rss.politico.com/congress.xml", "politics")] },
   { id: "thehill", name: "The Hill", home: "https://thehill.com/", based: "United States", region: "United States", category: "Original reporting", about: "Covers Congress and the White House. Owned by Nexstar.", feeds: [f("https://thehill.com/homenews/feed/", "politics")] },
@@ -54,6 +53,7 @@ export const notConnected = [
   { name: "RNZ, Africanews and SBS News", why: "Their published terms do not allow headlines to be collected on another website." },
   { name: "PBS News, The Hindu, CNA and the South China Morning Post", why: "They offer feeds, but permission to show them here has not been confirmed." },
   { name: "World Health Organization, CDC and IMF datasets", why: "WHO news releases are connected. The statistics are not, beyond what the World Bank carries." },
+  { name: "allAfrica", why: "Its free headline feed did not answer when it was tested, from two networks." },
   { name: "Axios", why: "Not connected yet. Axios reports appear where Current Events entries cite them." },
   { name: "Ground News, AllSides, Ad Fontes Media", why: "Their bias ratings are proprietary. Worldview shows ownership and location instead of a rating." },
   { name: "Decision Desk HQ", why: "Live election results need a commercial license." },

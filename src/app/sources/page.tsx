@@ -24,7 +24,7 @@ export default async function SourcesPage() {
   return (
     <div className="wrap">
       <PageHead title="Sources and methods" intro="Worldview does not claim to be neutral or always right. It can show you where each claim comes from, how it was put together and where the gaps are." />
-      <OnPage items={[["stories", "Stories"], ["compare", "Comparison"], ["pictures", "Pictures"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["history", "History"], ["missing", "Not connected"], ["limits", "Limits"]]} />
+      <OnPage items={[["stories", "Stories"], ["compare", "Comparison"], ["pictures", "Pictures"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["history", "History"], ["corrections", "Corrections"], ["missing", "Not connected"], ["limits", "Limits"]]} />
       <div className="prose">
         <h2 id="stories">How stories are found and grouped</h2>
         <p>News comes first from the feeds of the publishers listed below, in their own words and linked to their own pages. They are chosen for offering a public feed, reporting under their own name, and widening the range of countries covered. Ownership is stated beside each, and Worldview gives no bias ratings.</p>
@@ -83,7 +83,7 @@ export default async function SourcesPage() {
       <Section id="missing" title="Not connected, and why"><dl className="terms">{notConnected.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.why}</dd></div>)}</dl></Section>
       <div className="prose">
         <h2 id="limits">Known limits</h2>
-        <ul><li>Every connected feed is in English. {publishers.filter((p) => p.based === "United States").length} of {publishers.length} publishers are based in the United States and {publishers.filter((p) => p.region === "Europe").length} cover the world from Europe. East Asia, South Asia and the Pacific have no connected publisher of their own.</li><li>allAfrica carries reports from many newsrooms, but counts here as one publisher.</li><li>A long list of publishers does not mean many independent confirmations. Several may repeat one agency report.</li><li>Country memberships and leaders are checked by hand or snapshot and can be out of date.</li><li>Small events and slow changes are easy to miss in any news list.</li></ul>
+        <ul><li>Every connected feed is in English. {publishers.filter((p) => p.based === "United States").length} of {publishers.length} publishers are based in the United States and {publishers.filter((p) => p.region === "Europe").length} cover the world from Europe. Sub-Saharan Africa, East Asia, South Asia and the Pacific have no connected publisher of their own.</li><li>A long list of publishers does not mean many independent confirmations. Several may repeat one agency report.</li><li>Country memberships and leaders are checked by hand or snapshot and can be out of date.</li><li>Small events and slow changes are easy to miss in any news list.</li></ul>
       </div>
       <Section title="More"><LinkList items={[{ href: "/sources/images", title: "Image credits" }, { href: "/about", title: "About and roadmap" }]} /></Section>
     </div>

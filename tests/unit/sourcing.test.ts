@@ -118,8 +118,8 @@ describe("grouping and counting", () => {
   });
 });
 
-it("reads the feed formats of the added publishers", () => {
-  const p = publishers.find((x) => x.id === "allafrica")!;
-  const [a] = parseFeed(`<rdf:RDF xmlns:rdf="r" xmlns:dc="d"><channel/><item><title>Kenya: Parliament Passes Budget</title><link>http://allafrica.com/stories/1.html</link><description>[Nation] Nairobi</description><dc:date>2026-12-24T08:00:00+00:00</dc:date></item></rdf:RDF>`, p, [], Date.parse(NOW));
-  expect(a).toMatchObject({ publisherId: "allafrica", region: "Africa", countries: ["KEN"], published: "2026-12-24T08:00:00.000Z" });
+it("reads RDF feeds dated with dc:date", () => {
+  const p = publishers.find((x) => x.id === "globalvoices")!;
+  const [a] = parseFeed(`<rdf:RDF xmlns:rdf="r" xmlns:dc="d"><channel/><item><title>Kenya: Parliament Passes Budget</title><link>https://globalvoices.org/1/</link><description>[Nation] Nairobi</description><dc:date>2026-12-24T08:00:00+00:00</dc:date></item></rdf:RDF>`, p, [], Date.parse(NOW));
+  expect(a).toMatchObject({ publisherId: p.id, region: p.region, countries: ["KEN"], published: "2026-12-24T08:00:00.000Z" });
 });

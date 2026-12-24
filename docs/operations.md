@@ -33,7 +33,7 @@ FRED often refuses Vercel between builds. The site then shows the copy saved at 
 
 ## Watching it
 
-- `/api/status` lists every feed, when it was last read and why it failed. It answers 503 when most copies are over three hours old, so any uptime checker can watch it.
+- `/api/status` lists every feed, when it was last read and why it failed. It answers 503 when more than half the feeds are missing or over three hours old, so any uptime checker can watch it.
 - `/sources` shows the same to readers.
 - Each run of the workflow lists unread feeds and changes in its summary. It fails only when no feed can be read or the record is damaged.
 - `npm run check:sources` reads every source once from your own computer.

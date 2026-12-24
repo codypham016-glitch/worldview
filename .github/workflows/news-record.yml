@@ -20,8 +20,8 @@ jobs:
     env:
       SITE: ${{ vars.SITE_URL || 'https://worldview-iota.vercel.app' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -29,7 +29,9 @@ jobs:
       - name: Fetch the saved record
         run: |
           mkdir -p /tmp/record
-          if git ls-remote --exit-code origin refs/heads/news-record > /dev/null; then
+          # Listing the branch fails the job when GitHub cannot be reached, so an outage never starts a blank record.
+          found=$(git ls-remote origin refs/heads/news-record)
+          if [ -n "$found" ]; then
             git fetch --depth 1 origin news-record
             git show FETCH_HEAD:record.json > /tmp/record/record.json
           fi

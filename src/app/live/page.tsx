@@ -151,7 +151,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
             </Aside>
             <Aside title="Where this comes from">
               <div className="stack small muted">
-                <p>Volunteers list notable events in Wikipedia&rsquo;s Current Events portal, each with a citation. Worldview adds headlines from {plural(publishers.length, "publisher")} that offer public feeds.</p>
+                <p>Headlines come from {plural(publishers.length, "publisher")} that offer public feeds. Wikipedia&rsquo;s Current Events portal, where volunteers list events with a citation, adds events they have not reported.</p>
                 <p>Nothing here refreshes by the second. The portal is checked every 15 minutes and feeds every 10.</p>
                 <p><Link href="/sources">Sources and methods</Link></p>
               </div>

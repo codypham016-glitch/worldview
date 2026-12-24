@@ -25,7 +25,7 @@ export default async function CorrectionsPage() {
         <Section title="Changes by publishers"><Notice title="No record of publishers' changes is available.">Comparing feeds over time needs a scheduled job that has not reported yet, so changes may have happened without being listed here.</Notice></Section>
       ) : (
         <>
-          {marked.length > 0 && <Section title="Reports marked as corrected" intro="The publisher's own feed says the report was corrected."><ChangeList changes={marked} /></Section>}
+          {marked.length > 0 && <Section title="Reports marked as corrected" intro="The publisher’s own feed says the report was corrected."><ChangeList changes={marked} /></Section>}
           <Section title="Figures that changed" intro="Numbers of people killed or injured, as given in a headline or feed summary. A changed figure is often an update and not an error.">
             {figures.length ? <ChangeList changes={figures.slice(0, 40)} /> : <p>No publisher has changed a figure since the record began.</p>}
           </Section>
@@ -34,7 +34,7 @@ export default async function CorrectionsPage() {
           </Section>
         </>
       )}
-      <p className="small muted">Changes stay listed for 90 days. Only headlines, links and figures in public feeds are compared, so a correction made inside an article can be missed. <Link href="/sources#corrections">How this works</Link></p>
+      <p className="small muted" style={{ paddingBottom: "var(--space)" }}>Changes stay listed for 90 days. Only headlines, links and figures in public feeds are compared, so a correction made inside an article can be missed. <Link href="/sources#corrections">How this works</Link></p>
     </div>
   );
 }

@@ -6,10 +6,11 @@ export const revalidate = 60;
 export async function GET() {
   const { news, eventsAt, eventsError } = await getDesk();
   const count = (state: string) => news.status.filter((s) => s.state === state).length;
+  const healthy = news.state === "fresh" && count("fresh") * 2 >= news.status.length;
   return Response.json({
-    state: news.state, checkedAt: news.checkedAt ?? null, feeds: { fresh: count("fresh"), stale: count("stale"), down: count("down") },
+    healthy, state: news.state, checkedAt: news.checkedAt ?? null, feeds: { fresh: count("fresh"), stale: count("stale"), down: count("down") },
     record: { savedAt: news.recordedAt ?? null, since: news.recordingSince ?? null, changes: news.changes.length },
     portal: { checkedAt: eventsAt ?? null, error: eventsError ?? null },
     sources: news.status.map(({ publisher, url, state, fetchedAt, items, reason }) => ({ publisher, url, state, readAt: fetchedAt ?? null, items, reason: reason ?? null })),
-  }, { status: news.state === "fresh" ? 200 : 503, headers: { "Cache-Control": "no-store" } });
+  }, { status: healthy ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }
