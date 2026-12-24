@@ -80,8 +80,8 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
   const inScope = regionId === "world" ? "in the world" : `in ${region.id === "americas" ? "the Americas" : region.label}`;
   const names = (list: typeof ranked) => list.map(([iso]) => byIso.get(iso)!.name);
   const [a, b, c] = names(scope);
-  const takeaway = !scope.length ? (layer.noun ? `No entry names a country ${inScope}.` : `There is no data for countries ${inScope}.`)
-    : layer.noun ? scope.length < 3 ? `${[a, b].filter(Boolean).join(" and ")} ${scope.length === 1 ? "is the only country" : "are the only countries"} ${inScope} named in the entries.` : `${a}, ${b} and ${c} were named most often, among ${scope.length} countries ${inScope} that appear in the entries.`
+  const takeaway = !scope.length ? (layer.noun ? `No story names a country ${inScope}.` : `There is no data for countries ${inScope}.`)
+    : layer.noun ? scope.length < 3 ? `${[a, b].filter(Boolean).join(" and ")} ${scope.length === 1 ? "is the only country" : "are the only countries"} ${inScope} named in the news.` : `${a}, ${b} and ${c} were named most often, among ${scope.length} countries ${inScope} that appear in the news.`
     : `${a} has the highest figure ${inScope}, ${say(scope[0]![1])}, followed by ${b} and ${c}. Half of the ${scope.length} countries with data are above ${say(scope[Math.floor(scope.length / 2)]![1])}.`;
   const rank = (title: string, list: typeof ranked) => <div><h3>{title}</h3><ol>{list.map(([iso, v]) => <li key={iso}><Link href={`/country/${iso.toLowerCase()}`}>{byIso.get(iso)!.name}</Link><span>{say(v)}</span></li>)}</ol></div>;
   const tipRight = tip && tip.x > (stage.current?.clientWidth ?? W) * 0.6;
@@ -115,7 +115,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
         {tip && <div className="tip" style={{ top: Math.max(4, tip.y - 58), ...(tipRight ? { right: `calc(100% - ${tip.x - 14}px)` } : { left: tip.x + 14 }) }}><b>{byIso.get(tip.iso)!.name}</b><br /><span>{say(layer.values[tip.iso])}</span></div>}
       </div>
       <div className="map-legend">
-        <p>{layer.noun ? "Entries naming the country" : layer.label}</p>
+        <p>{layer.noun ? "Stories naming the country" : layer.label}</p>
         <ul className="scale" aria-label="Color scale">
           {[undefined, ...layer.cuts].map((c, i) => <li key={i}><i style={{ "--k": FILL[i + top] } as React.CSSProperties} /><span>{c === undefined ? layer.noun && layer.cuts[0] === 2 ? "1" : `Under ${formatValue(layer.cuts[0]!, layer.format, true)}` : `${formatValue(c, layer.format, true)}${i === layer.cuts.length ? "+" : ""}`}</span></li>)}
           <li className={layer.noun ? "gap" : "gap none"}><i style={{ "--k": "var(--nodata)" } as React.CSSProperties} /><span>{layer.noun ? "None" : "No data"}</span></li>

@@ -15,6 +15,8 @@ export interface CardData {
   countries: string[];
   /** The source credited first. */
   publisher: string;
+  /** Set when the wording is Wikipedia's and the publisher is only cited by it. */
+  viaWikipedia?: boolean;
   /** How many source reports the page behind the card links to. */
   reports: number;
   /** ISO date, or an ISO timestamp when the publisher gives a time. */

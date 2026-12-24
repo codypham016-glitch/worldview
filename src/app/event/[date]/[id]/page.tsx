@@ -54,7 +54,7 @@ export default async function EventPage({ params }: Params) {
         crumbs={[["Live feed", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
         title={card.title}
         meta={<>
-          <span>Reported by <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>
+          <span>Wikipedia entry, citing <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>
           <span>{formatDate(date)}</span>
           {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
         </>}

@@ -673,6 +673,12 @@ summary:hover { text-decoration: underline; }
 .world ol a:hover { text-decoration: underline; }
 .world ol .place { font-weight: 600; }
 .world ol .what { font: 600 1.0625rem/1.4 var(--serif); }
+.world ol .what small { display: block; font: 400 var(--t-fine)/1.5 var(--sans); color: var(--ink-2); }
+.changes h2, .changes h3 { font: 600 var(--t-base)/1.4 var(--sans); }
+.changes dl { margin-block: 6px; }
+.changes dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+.changes dt { color: var(--ink-2); font-size: var(--t-meta); }
+.changes dd { margin: 0; color: var(--ink); }
 .world ol .n { font-size: var(--t-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) { .world { grid-template-columns: minmax(0, 1fr); } .world canvas { max-width: 300px; } }
 @media (max-width: 560px) { .world ol > li { grid-template-columns: minmax(0, 1fr) auto; } .world ol .what { grid-column: 1 / -1; grid-row: 2; } }

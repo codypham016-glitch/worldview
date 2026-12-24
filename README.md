@@ -28,6 +28,8 @@ Then open http://localhost:3000. No keys or database are needed. `.env.example` 
 
 Everything the site says about its own sources is on `/sources`, and planned features are on `/about#roadmap`.
 
+How news is read, recorded, compared and monitored is described in [docs/operations.md](docs/operations.md).
+
 ## Keep it current
 
 News, US statistics, government records and new research refresh by themselves. These do not:

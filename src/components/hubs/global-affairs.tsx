@@ -19,7 +19,7 @@ const people = (iso: string) => latestOf(seriesFor("SP.POP.TOTL", iso))?.[1] ?? 
 /** Opens with the map, then the conflicts and crises that keep returning in the news. */
 export function GlobalAffairsHub(props: HubProps) {
   const { hub, desk } = props;
-  const news = countriesInNews(desk.events, desk.latestDay);
+  const news = countriesInNews(desk);
   const crises = desk.developing.filter((s) => s.days > 1 && hubsForCategory(s.category).includes("global-affairs")).sort((a, b) => b.events.length - a.events.length || b.latest.localeCompare(a.latest)).slice(0, 10);
   const regions = Object.entries(Object.groupBy(countries, (c) => c.region)).sort((a, b) => a[0].localeCompare(b[0]));
   const count = new Map(news.map((n) => [n.iso3, n.count]));
@@ -29,7 +29,7 @@ export function GlobalAffairsHub(props: HubProps) {
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
         <section id="map" className="section" aria-label="World map">
-          <WorldMap layers={[...(desk.latestDay ? [newsLayer(news, desk.latestDay)] : []), ...indicatorLayers()]} places={places} />
+          <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
         </section>
         <OnPage items={[["map", "Map"], ["now", "Now"], ["crises", "Conflicts and crises"], ["regions", "Regions"], ["organizations", "Organizations"], ["history", "History"], ["topics", "Topics"], ["research", "Research"]]} />
         <ColumnNews {...props} />

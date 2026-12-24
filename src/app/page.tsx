@@ -4,7 +4,7 @@ import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Columns, LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
-import { Section, SectionTabs, StoryList, Unavailable } from "@/components/ui";
+import { Notice, Section, SectionTabs, StoryList, Unavailable } from "@/components/ui";
 import { explainers, readingMinutes } from "@/content/explainers";
 import { hubs } from "@/content/hubs";
 import { getUsIndicator } from "@/content/indicators";
@@ -13,7 +13,7 @@ import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate, formatDateTime, plural } from "@/lib/format";
 import { newsPlaces, places } from "@/lib/places";
-import { clusterCard, clusterCards, contextFor, currentCards, developingCard, getDesk, reportOn, timelinesFor, withImages } from "@/lib/stories";
+import { clusterCard, clusterCards, contextFor, currentCards, developingCard, getDesk, reportOn, reportsOn, timelinesFor, withImages } from "@/lib/stories";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -30,7 +30,10 @@ export default async function Home() {
   const worth = candidates.map((_, i) => (contexts[i] ? 2 : 0) + (candidateCards[i]!.image ? 1 : 0));
   const at = Math.max(0, worth.indexOf(Math.max(...worth)));
   const leadStory = candidates[at];
-  const ongoing = desk.leading.filter((s) => !leadStory || !reportOn([leadStory], s));
+  // Stories that connected publishers are reporting too come before those known only from cited entries.
+  const running = desk.leading.filter((s) => !leadStory || !reportOn([leadStory], s));
+  const direct = new Set(running.filter((s) => reportsOn(desk.clusters, s.events).length));
+  const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))];
   const lead = candidateCards[at] ?? (await withImages(ongoing.slice(0, 1).map((s) => ({ card: developingCard(s), article: s.article }))))[0];
   const context = contexts[at];
 
@@ -67,6 +70,7 @@ export default async function Home() {
         <p>{formatDate(desk.today)}{desk.news.checkedAt && `. News checked ${formatDateTime(desk.news.checkedAt)}`}</p>
       </header>
 
+      {desk.news.state !== "fresh" && <div style={{ marginBottom: 28 }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? `Most publishers were last read ${formatDateTime(desk.news.checkedAt)}. Newer reports may be missing.` : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       <div className="section">
         {lead ? (
           <div className="briefing">
@@ -102,8 +106,8 @@ export default async function Home() {
       )}
 
       {inNews.length > 0 && (
-        <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }} intro={`Countries named most often in cited reports over the seven days to ${formatDate(desk.latestDay!)}.`}>
-          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.latestDay!, true)} />
+        <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }} intro={`Countries named in the most stories over the seven days to ${formatDate(desk.today)}.`}>
+          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today, true)} />
         </Section>
       )}
 

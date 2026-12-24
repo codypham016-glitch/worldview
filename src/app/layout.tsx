@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2>How it works</h2>
                 <ul>
-                  <li><Link href="/sources">Sources and methods</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
+                  <li><Link href="/sources">Sources and methods</Link></li><li><Link href="/corrections">Corrections and changes</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
                 </ul>
               </div>
             </div>

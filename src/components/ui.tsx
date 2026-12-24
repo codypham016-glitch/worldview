@@ -88,7 +88,7 @@ export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
   const place = card.countries[0] && countryName(card.countries[0]);
   return (
     <div className="meta">
-      <strong>{card.publisher}</strong>
+      {card.viaWikipedia ? <span>Wikipedia, citing <strong>{card.publisher}</strong></span> : <strong>{card.publisher}</strong>}
       <span><Time iso={card.date} />{card.updated && !brief && <>, updated <Time iso={card.updated} /></>}</span>
       {card.kind && <span className="tag">{card.kind}</span>}
       {!brief && place && <span>{place}</span>}

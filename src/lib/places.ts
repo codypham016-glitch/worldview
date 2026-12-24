@@ -1,6 +1,7 @@
 import type { NewsPlace } from "@/components/globe";
 import type { MapLayer } from "@/components/world-map";
 import { countryIndicators } from "@/content/indicators";
+import { isSpecific, prominence } from "./cluster";
 import { formatDate } from "./format";
 import { countries, hasIndicator, indicatorData, recentOf } from "./snapshot";
 import { shortened } from "./text";
@@ -36,22 +37,26 @@ export function indicatorLayers(): MapLayer[] {
 export function newsLayer(counts: { iso3: string; count: number }[], latestDay: string): MapLayer {
   const max = Math.max(1, ...counts.map((c) => c.count));
   return {
-    id: "news", label: "Countries in the news", title: "Which countries are in the news?", about: "How many cited news entries named each country.", date: `Seven days to ${formatDate(latestDay)}`,
-    cuts: [2, 4, 8, 15].filter((c) => c <= max), format: "number", noun: ["entry", "entries"],
-    source: { name: "Wikipedia Current Events", url: "https://en.wikipedia.org/wiki/Portal:Current_events" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
+    id: "news", label: "Countries in the news", title: "Which countries are in the news?", about: "How many stories named each country, from connected publishers and entries in Wikipedia’s Current Events portal. English-language publishers cover some places far more than others.", date: `Seven days to ${formatDate(latestDay)}`,
+    cuts: [2, 4, 8, 15].filter((c) => c <= max), format: "number", noun: ["story", "stories"],
+    source: { name: "Worldview’s connected sources", url: "/sources" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
   };
 }
 
 /** Countries named most in the last seven days, each with the latest entry that is mainly about it. */
 export function newsPlaces(desk: Desk): { list: NewsPlace[]; rest: typeof places } {
-  const news = countriesInNews(desk.events, desk.latestDay);
+  const news = countriesInNews(desk);
   const named = new Set(news.map((n) => n.iso3));
   const list = news.map((n) => {
+    // A publisher's own headline first. Wikipedia's entry stands in where no connected publisher covers the place.
+    const report = desk.clusters.filter((c) => c.lead.category === "Original reporting" && c.lead.countries[0] === n.iso3 && isSpecific(c.lead.title) && c.lead.hubs.length > 0).sort((a, b) => prominence(b) - prominence(a))[0];
+    const place = places.find((p) => p.iso3 === n.iso3)!;
+    if (report) return { ...place, count: n.count, headline: { title: shortened(report.lead.title, 120), href: `/story/${report.id}`, source: report.lead.publisher } };
     const about = desk.events.filter((x) => eventCountries(x).includes(n.iso3));
     const mainly = about.filter((x) => eventCountries(x)[0] === n.iso3);
     const e = mainly.find((x) => !/^sport/i.test(x.category)) ?? mainly[0] ?? about[0];
     const title = e && splitHeadline(e.text).title;
-    return { ...places.find((p) => p.iso3 === n.iso3)!, count: n.count, headline: e && title ? { title: shortened(title, 120), href: eventHref(e) } : undefined };
+    return { ...place, count: n.count, headline: e && title ? { title: shortened(title, 120), href: eventHref(e), source: `Wikipedia, citing ${e.sources[0]!.publisher}` } : undefined };
   });
   return { list, rest: places.filter((p) => !named.has(p.iso3)) };
 }

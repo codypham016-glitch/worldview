@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Activity } from "@/components/hub-parts";
 import { Certainty, Connections, CoverageTable, EntryList, EntryText, EntrySources, LiveBackground, StoryHistory, StoryTop } from "@/components/story-parts";
-import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, Unavailable } from "@/components/ui";
+import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, StoryList, Unavailable } from "@/components/ui";
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
 import { formatDate, formatDateTime, plural } from "@/lib/format";
-import { eventClass, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, storyCountries, timelinesFor } from "@/lib/stories";
+import { clusterCard, eventClass, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, reportsOn, storyCountries, timelinesFor } from "@/lib/stories";
 import { getArticles, WINDOW_DAYS } from "@/lib/wikipedia";
 
 export const revalidate = 900;
@@ -35,6 +35,7 @@ export default async function Developing({ params }: Params) {
   const hubs = [...new Set(events.flatMap((e) => eventClass(e).hubs))];
   const publishers = groupPublishers(events);
   const reports = new Set(events.flatMap((e) => e.sources.map((s) => s.url))).size;
+  const direct = reportsOn(desk.clusters, events).slice(0, 5);
   const [latest] = events;
   const first = events.at(-1)!;
   const title = article.replace(/ \([^)]*\)$/, "");
@@ -70,6 +71,7 @@ export default async function Developing({ params }: Params) {
             <p className="report-text reading"><EntryText event={latest!} /></p>
             <div style={{ marginTop: 14 }}><EntrySources event={latest!} /></div>
           </Section>
+          {direct.length > 0 && <Section id="reports" title="From publishers directly" intro="Reports in connected publishers’ own words, matched to this story by wording, place and date."><StoryList cards={direct.map(clusterCard)} /></Section>}
           {threads.length > 0 && (
             <Section id="threads" title="Separate stories inside it" intro="This topic covers several events at once. Each of these has its own page.">
               <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }))} />

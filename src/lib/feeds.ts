@@ -18,6 +18,10 @@ export interface Article {
   /** ISO timestamps. */
   published: string;
   updated?: string;
+  /** When Worldview first found the report. Known only once the news record has seen it. */
+  firstSeen?: string;
+  /** Set when the report comes from the saved record, because its feed no longer lists it or did not answer. */
+  saved?: boolean;
   hubs: HubSlug[];
   subtopics: string[];
   countries: string[];

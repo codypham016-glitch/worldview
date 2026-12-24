@@ -59,7 +59,7 @@ async function links() {
 
 const PAGES = ["/", "/live", "/live?country=UKR&kind=major", "/explore", "/explore/politics", "/explore/global-affairs", "/explore/business", "/explore/technology", "/explore/science", "/explore/science/neuroscience",
   "/history", "/history/federal-reserve", "/history/united-nations/rwanda-and-srebrenica", "/history/then-and-now", "/map", "/country/jpn", "/country/tuv", "/research", "/research/papers", "/research/models", "/research/data", "/research/data/gdp?country=JPN", "/research/explainers/federal-reserve",
-  "/economy", "/elections", "/profiles", "/profiles/nvidia", "/profiles/marie-curie", "/following", "/saved", "/search?q=Japan", "/search?q=zzzzqq", "/sources", "/sources/images", "/about", "/no-such-page"];
+  "/economy", "/elections", "/profiles", "/profiles/nvidia", "/profiles/marie-curie", "/following", "/saved", "/search?q=Japan", "/search?q=zzzzqq", "/sources", "/sources/images", "/corrections", "/about", "/no-such-page"];
 
 function playwright() {
   const require = createRequire(import.meta.url);

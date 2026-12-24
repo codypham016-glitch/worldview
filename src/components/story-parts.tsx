@@ -41,7 +41,7 @@ export function EntryText({ event }: { event: CurrentEvent }) {
 }
 
 export function EntrySources({ event }: { event: CurrentEvent }) {
-  return <p className="small muted">Reported by {event.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url}>{s.publisher}</a></span>)}</p>;
+  return <p className="small muted">Wikipedia entry, citing {event.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url}>{s.publisher}</a></span>)}</p>;
 }
 
 export function EntryList({ events, link = true }: { events: CurrentEvent[]; link?: boolean }) {
@@ -103,13 +103,16 @@ export function ReportCertainty({ story }: { story: StoryCluster }) {
   const claims = reporting.filter((a) => CONTESTED.test(`${a.title}. ${a.summary}`) || ATTRIBUTED.test(`${a.title}. ${a.summary}`));
   // A headline that asks something states nothing.
   const plain = reporting.filter((a) => !claims.includes(a) && emphasisOf(a.title) !== "Asks a question");
+  const bodies = reporting.filter((a) => a.category === "Official statement");
+  const official = bodies.length > 0 && <p>{bodies[0]!.publisher} has <a href={bodies[0]!.url}>published on this itself</a>. That settles what it announced, not whether its account is complete.</p>;
   const row = (a: StoryCluster["articles"][number]) => <li key={a.id}><p><a href={a.url} className="plain">{a.title}</a></p><p className="small muted">{a.publisher}</p></li>;
   return (
     <KnownAndUnclear
       known={coverage.independent > 1 ? <>
-        <p>{plural(coverage.independent, "separate report")} describe this event.{plain.length > 0 ? " Told in the publisher’s own voice, without attributing it to someone else:" : " All of them attribute key points to someone else or ask a question."}</p>
+        {official}
+        <p>{plural(coverage.independent, "separate report")} describe this event. Nobody at Worldview has checked them.{plain.length > 0 ? " Told in the publisher’s own voice, without attributing it to someone else:" : " All of them attribute key points to someone else or ask a question."}</p>
         {plain.length > 0 && <ul className="list tight">{plain.slice(0, 4).map(row)}</ul>}
-      </> : <p>{names.length > 1 ? `${names.join(" and ")} carry the same text, so the event rests on one report.` : `Only ${names[0]} has reported this among the publishers connected here.`} Treat the details as preliminary until another newsroom confirms them.</p>}
+      </> : <>{official}<p>{names.length > 1 ? `${names.join(" and ")} carry the same text, so the event rests on one report.` : `Only ${names[0]} has reported this among the publishers connected here.`} Treat the details as preliminary until another newsroom reports them too.</p></>}
       unclear={<>
         {coverage.differ.length > 0 && <p>Reports do not agree on the number of people {coverage.differ.map((d) => d.measure).join(" or ")}. The figures are compared above.</p>}
         {claims.length ? <><p style={coverage.differ.length ? { marginTop: 12 } : undefined}>These attribute key points to someone else, or mention claims, denials or accusations.</p><ul className="list tight">{claims.slice(0, 4).map(row)}</ul></>

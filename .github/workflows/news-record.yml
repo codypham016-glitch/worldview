@@ -1,0 +1,53 @@
+name: News record
+
+# Reads the publisher feeds, notices changes and saves the record on the news-record branch.
+# See docs/operations.md.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-record
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://worldview-iota.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch the saved record
+        run: |
+          mkdir -p /tmp/record
+          if git ls-remote --exit-code origin refs/heads/news-record > /dev/null; then
+            git fetch --depth 1 origin news-record
+            git show FETCH_HEAD:record.json > /tmp/record/record.json
+          fi
+      - name: Read the feeds and compare
+        run: npm run record:news -- /tmp/record/record.json
+      - name: Save the record
+        # One commit that is replaced each time, so the repository does not grow. The branch holds nothing else.
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/record
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git init -q -b news-record
+          git add record.json vercel.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "News record $(date -u +%FT%RZ)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" news-record
+      - name: Refresh the site's own copy
+        # The site renews its copies when someone visits. This visit keeps them recent on quiet days.
+        continue-on-error: true
+        run: |
+          for path in / /live /corrections /api/status; do curl -sS -o /dev/null -m 60 -w "$path %{http_code}\n" "$SITE$path"; done

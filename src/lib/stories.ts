@@ -63,7 +63,7 @@ export function eventCard(e: CurrentEvent): CardData {
   const topic = topicArticle(e);
   return {
     key: `event:${e.date}:${e.id}`, href: eventHref(e), ...entryHeadline(e.text, topic && plainTitle(topic)),
-    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, reports: e.sources.length, date: e.date,
+    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, viaWikipedia: true, reports: e.sources.length, date: e.date,
   };
 }
 
@@ -87,32 +87,47 @@ export function developingCard(s: DevelopingStory): CardData {
   const latest = s.events[0]!;
   return {
     key: `developing:${s.slug}`, href: `/developing/${s.slug}`, ...entryHeadline(latest.text, s.label), hubs: eventClass(latest).hubs, category: s.category,
-    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, reports: s.reports, date: latest.date,
+    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, viaWikipedia: true, reports: s.reports, date: latest.date,
     entries: s.events.length, first: s.first,
   };
 }
 
+const words = new WeakMap<StoryCluster, { title: string[]; more: string[] }>();
+const wordsOf = (c: StoryCluster) => { let w = words.get(c); if (!w) { w = { title: [...new Set(tokens(c.lead.title))], more: tokens(c.lead.summary) }; words.set(c, w); } return w; };
+interface Entry { words: Set<string>; places: string[]; date: string }
+const entryOf = (e: CurrentEvent): Entry => ({ words: new Set(tokens(eventText(e))), places: eventCountries(e), date: e.date });
+
 /**
- * A publisher's report on the newest entry of a story. It must name the same country, come from the same days and
+ * How well a publisher's report matches one cited entry, or 0. It must name the same country, come from the same days and
  * share most of its distinctive words with that one entry, so that a headline is never attached to a different event.
  */
+function matches(c: StoryCluster, e: Entry): number {
+  if (c.lead.category !== "Original reporting" || Math.abs(Date.parse(c.latest.slice(0, 10)) - Date.parse(e.date)) > 2 * 86_400_000) return 0;
+  if (!c.lead.countries.some((iso) => e.places.includes(iso))) return 0;
+  const { title, more } = wordsOf(c);
+  const inTitle = title.filter((w) => e.words.has(w)).length;
+  const inSummary = new Set(more.filter((w) => e.words.has(w))).size;
+  return inTitle < 3 || inTitle / title.length < 0.4 || inTitle + inSummary < 6 ? 0 : inTitle / title.length + inSummary / 10 + c.publishers.length / 10;
+}
+
+/** Publishers' own reports on any entry of a story, newest first. */
+export function reportsOn(clusters: StoryCluster[], events: CurrentEvent[]): StoryCluster[] {
+  const entries = events.map(entryOf);
+  return clusters.filter((c) => entries.some((e) => matches(c, e) > 0)).sort((a, b) => b.latest.localeCompare(a.latest));
+}
+
+/** The best publisher's report on the newest entry of a story. */
 export function reportOn(clusters: StoryCluster[], s: DevelopingStory): StoryCluster | undefined {
-  const entries = s.events.filter((e) => e.date >= s.latest).map((e) => ({ words: new Set(tokens(eventText(e))), places: eventCountries(e) }));
-  const near = (iso: string) => Math.abs(Date.parse(iso.slice(0, 10)) - Date.parse(s.latest)) <= 2 * 86_400_000;
+  const entries = s.events.filter((e) => e.date >= s.latest).map(entryOf);
   let best: { c: StoryCluster; score: number } | undefined;
-  for (const c of clusters) {
-    if (c.lead.category !== "Original reporting" || !near(c.latest)) continue;
-    const title = [...new Set(tokens(c.lead.title))], more = tokens(c.lead.summary);
-    for (const e of entries) {
-      if (!c.lead.countries.some((iso) => e.places.includes(iso))) continue;
-      const inTitle = title.filter((w) => e.words.has(w)).length;
-      const inSummary = new Set(more.filter((w) => e.words.has(w))).size;
-      if (inTitle < 3 || inTitle / title.length < 0.4 || inTitle + inSummary < 6) continue;
-      const score = inTitle / title.length + inSummary / 10 + c.publishers.length / 10;
-      if (!best || score > best.score) best = { c, score };
-    }
-  }
+  for (const c of clusters) for (const e of entries) { const score = matches(c, e); if (score > (best?.score ?? 0)) best = { c, score }; }
   return best?.c;
+}
+
+/** Cited entries that a connected publisher has also reported. Lists show the publisher's report instead. */
+function reportedEntries(events: CurrentEvent[], clusters: StoryCluster[]): Set<string> {
+  const oldest = clusters.map((c) => c.latest).sort()[0]?.slice(0, 10) ?? "9999";
+  return new Set(events.filter((e) => e.date >= oldest).filter((e) => { const entry = entryOf(e); return clusters.some((c) => matches(c, entry) > 0); }).map((e) => e.id));
 }
 
 /* ---------- File photographs for grouped reports ---------- */
@@ -177,18 +192,21 @@ export const getDesk = shared(60, async () => {
     events: list, eventsAt: events.ok ? events.fetchedAt : undefined, eventsError: events.ok ? undefined : events.reason,
     /** Set when some of the four weeks could not be read, so lists built from them may have gaps. */
     eventsIncomplete: events.ok ? events.incomplete : undefined,
+    /** Entries that a connected publisher has reported too. */
+    reported: reportedEntries(list, clusters),
     news, clusters, developing, leading: leadingStories(developing, today, 9), today,
     latestDay: list[0]?.date,
   };
 });
 export type Desk = Awaited<ReturnType<typeof getDesk>>;
 
-/** Countries named in entries from the last seven days. */
-export function countriesInNews(events: CurrentEvent[], latestDay?: string) {
-  if (!latestDay) return [];
-  const from = new Date(Date.parse(latestDay) - 6 * 86_400_000).toISOString().slice(0, 10);
+/** Countries named in the past seven days, counting each story once: publishers' reports first, then cited entries that no connected publisher has reported. */
+export function countriesInNews(desk: Pick<Desk, "clusters" | "events" | "today" | "reported">) {
+  const from = new Date(Date.parse(desk.today) - 6 * 86_400_000).toISOString().slice(0, 10);
   const counts = new Map<string, number>();
-  for (const e of events) if (e.date >= from) for (const iso of eventCountries(e)) counts.set(iso, (counts.get(iso) ?? 0) + 1);
+  const add = (list: Iterable<string>) => { for (const iso of new Set(list)) counts.set(iso, (counts.get(iso) ?? 0) + 1); };
+  for (const c of desk.clusters) if (c.latest >= from) add(c.articles.flatMap((a) => a.countries));
+  for (const e of desk.events) if (e.date >= from && !desk.reported.has(e.id)) add(eventCountries(e));
   return [...counts.entries()].map(([iso3, count]) => ({ iso3, count })).sort((a, b) => b.count - a.count || a.iso3.localeCompare(b.iso3));
 }
 
@@ -222,7 +240,7 @@ export function currentCards(desk: Desk, match: (x: { hubs: HubSlug[]; countries
   addReports(ordered.filter(onTopic));
   for (const e of desk.events) {
     if (out.length >= limit) break;
-    if (skip.has(e.id)) continue;
+    if (skip.has(e.id) || desk.reported.has(e.id)) continue;
     const topic = topicArticle(e) ?? e.id;
     if (skip.has(topic) || !match({ ...eventClass(e), countries: eventCountries(e), category: e.category })) continue;
     out.push(eventCard(e));

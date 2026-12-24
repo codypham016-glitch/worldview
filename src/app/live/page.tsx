@@ -29,7 +29,7 @@ function Row({ card, story, part, isNew, heading: H }: { card: CardData; story?:
       <article>
         <H className={`headline${card.title.length > 130 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
         <div className="meta">
-          <strong>{card.publisher}</strong>
+          {card.viaWikipedia ? <span>Wikipedia, citing <strong>{card.publisher}</strong></span> : <strong>{card.publisher}</strong>}
           {part ? <span className="flag">Update to <Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></span> : isNew && <span className="new">New event</span>}
           {card.kind && <span className="tag">{card.kind}</span>}
           {card.countries[0] && <span>{countryName(card.countries[0])}</span>}
@@ -55,7 +55,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
   const via = (name: string) => name.replace(/^.*\bvia\s+/i, "").trim().toLowerCase();
 
   const fromEvents: CardData[] = f.from ? [] : events
-    .filter((e) => subject(eventClass(e).hubs) && (!f.country || eventCountries(e).includes(f.country)) && (!validDate || e.date === validDate)
+    .filter((e) => (!desk.reported.has(e.id) || validDate || f.publisher) && subject(eventClass(e).hubs) && (!f.country || eventCountries(e).includes(f.country)) && (!validDate || e.date === validDate)
       && (!f.publisher || e.sources.some((s) => via(s.publisher) === f.publisher.toLowerCase())) && (f.kind !== "major" || new Set(e.sources.map((s) => via(s.publisher))).size > 1))
     .map(eventCard);
   const clusters = desk.clusters
@@ -98,8 +98,9 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
     <div className="wrap">
       <SectionTabs of="Today" current="/live" />
       <PageHead title="Live news" intro="What is being reported now, newest first. Every item names its source and time."
-        updated={[desk.news.checkedAt && `Publisher feeds checked ${formatDateTime(desk.news.checkedAt)}.`, desk.eventsAt && `Current Events portal checked ${formatDateTime(desk.eventsAt)}.`].filter(Boolean).join(" ") || undefined} />
+        updated={[desk.news.checkedAt && `Most publisher feeds checked by ${formatDateTime(desk.news.checkedAt)}.`, desk.eventsAt && `Current Events portal checked ${formatDateTime(desk.eventsAt)}.`].filter(Boolean).join(" ") || undefined} />
 
+      {desk.news.state !== "fresh" && <div style={{ marginBottom: 28 }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? `Most publishers were last read ${formatDateTime(desk.news.checkedAt)}. Newer reports may be missing.` : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       {desk.eventsIncomplete && <div style={{ marginBottom: 28 }}><Notice title="Some days are missing.">Part of the past four weeks could not be read from the Current Events portal, so a developing story may be absent or shorter than it should be. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
 
       <div className="filter-bar">

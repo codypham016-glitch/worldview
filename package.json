@@ -17,6 +17,7 @@
     "data:wikipedia": "tsx scripts/snapshot-wikipedia.ts",
     "data:indicators": "tsx scripts/snapshot-indicators.ts",
     "data:us": "NODE_OPTIONS=--conditions=react-server tsx scripts/snapshot-us-series.ts",
+    "record:news": "NODE_OPTIONS=--conditions=react-server tsx scripts/record-news.ts",
     "check:sources": "NODE_OPTIONS=--conditions=react-server tsx scripts/check-sources.ts"
   },
   "dependencies": {

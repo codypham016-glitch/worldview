@@ -13,12 +13,12 @@ export const revalidate = 900;
 
 export default async function MapPage() {
   const desk = await getDesk();
-  const news = countriesInNews(desk.events, desk.latestDay);
+  const news = countriesInNews(desk);
   const regions = [...Map.groupBy(countries, (c) => c.region).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <div className="wrap">
       <PageHead title="World map" intro="See how countries compare, or open any one of them for a full profile." />
-      <WorldMap layers={[...(desk.latestDay ? [newsLayer(news, desk.latestDay)] : []), ...indicatorLayers()]} places={places} />
+      <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
       <div style={{ height: "var(--space)" }} />
       <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}: the UN members, its two observer states, and Kosovo and Taiwan. Inclusion is not a position on any dispute.`}>
         <div className="atlas">

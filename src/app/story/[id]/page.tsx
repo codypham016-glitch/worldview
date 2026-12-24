@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChangeList } from "@/components/changes";
 import { Comparison, CoverageRows } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Context } from "@/components/front";
@@ -54,6 +55,9 @@ export default async function Story({ params }: Params) {
   const series = getUsIndicator(seriesInNews(story) ?? "");
   // Different accounts of the event itself, so the opening does not rest on the lead publisher alone.
   const accounts = reports.filter((a) => a.summary && a.summary !== lead.summary).slice(0, 2);
+  const ids = new Set(story.articles.map((a) => a.id));
+  const changes = desk.news.changes.filter((c) => ids.has(c.articleId));
+  const seen = story.articles.flatMap((a) => (a.firstSeen ? [a.firstSeen] : [])).sort()[0];
   const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
 
   return (
@@ -66,6 +70,7 @@ export default async function Story({ params }: Params) {
           <span>Published <Time iso={lead.published} /></span>
           {story.latest > lead.published && <span>Latest report <Time iso={story.latest} /></span>}
           {lead.category !== "Original reporting" && <span className="tag">{lead.category}</span>}
+          {changes.some((c) => c.kind === "correction") && <span className="flag"><a href="#changes">Corrected by its publisher</a></span>}
           {wider && <span className="flag">Update to <Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
@@ -94,13 +99,14 @@ export default async function Story({ params }: Params) {
           <StoryHistory timeline={history} title={lead.title} />
           {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
           {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
-          {cited.length > 0 && <Section title="Related entries with citations" intro="From Wikipedia’s Current Events portal, each linked to its reports."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
+          {cited.length > 0 && <Section title="Related entries with citations" intro="Written by Wikipedia volunteers, each linked to the reports it cites."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
           {oldestFirst.length > 0 && (
             <Section id="sources" title="Original sources" intro={oldestFirst.length > 1 ? "Every report in this group, first to latest." : undefined}>
               <CoverageRows articles={oldestFirst.slice(0, 8)} summaries />
               {oldestFirst.length > 8 && <details style={{ marginTop: 16 }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: 16 }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
             </Section>
           )}
+          {changes.length > 0 && <Section id="changes" title="What has changed" intro="Differences between what these publishers’ feeds said earlier and now."><ChangeList changes={changes} /></Section>}
           {opinion.length > 0 && (
             <Section title="Opinion" intro={reports.length ? "Commentary, kept apart from reporting." : "This is an argument by its author. No connected publisher has a news report grouped with it, so nothing here is listed as known."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
@@ -108,7 +114,7 @@ export default async function Story({ params }: Params) {
           )}
         </div>
         <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text).filter((t) => t !== history)} explainers={explainersFor(hubs, people)}>
-          <Aside title="Story status"><Facts rows={[["First report", formatDateTime(story.first)], ["Latest report", formatDateTime(story.latest)], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["Feeds checked", desk.news.checkedAt ? formatDateTime(desk.news.checkedAt) : ""]]} /></Aside>
+          <Aside title="Story status"><Facts rows={[["First report", formatDateTime(story.first)], ["Latest report", formatDateTime(story.latest)], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["First seen here", seen ? formatDateTime(seen) : ""], ["Last checked", desk.news.checkedAt ? formatDateTime(desk.news.checkedAt) : ""]]} /></Aside>
         </Connections>
       </div>
     </div>

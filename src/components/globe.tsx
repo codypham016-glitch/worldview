@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import { isoOf, loadShapes, type Place, type Shapes } from "./geo";
 
-export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string } }
+export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string; source: string } }
 
 /** Stronger teal means named more often, on the same scale as the world map. */
 const heat = (share: number) => (share > 0.66 ? "--s6" : share > 0.33 ? "--s5" : share > 0.12 ? "--s4" : "--s3");
@@ -63,7 +63,7 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
       const point = f && geoDistance([f.at[1], f.at[0]], [-spin[0], -spin[1]]) < 1.35 ? projection([f.at[1], f.at[0]]) : null;
       if (f && point) {
         const n = counts.get(f.iso3);
-        const text = n ? `${f.name}, ${n} ${n === 1 ? "entry" : "entries"}` : f.name;
+        const text = n ? `${f.name}, ${n} ${n === 1 ? "story" : "stories"}` : f.name;
         ctx.font = `600 14px "Inter Variable", sans-serif`;
         const w = ctx.measureText(text).width + 20;
         const x = Math.max(4, Math.min(size - w - 4, point[0] - w / 2)), y = Math.max(4, point[1] - 44);
@@ -142,12 +142,12 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
   return (
     <div className="world">
       <canvas ref={canvas} aria-hidden="true" />
-      <ol aria-label={`Countries named most often in cited entries over ${days} days to ${latest}`}>
+      <ol aria-label={`Countries named in the most stories over ${days} days to ${latest}`}>
         {places.slice(0, 6).map((p) => (
           <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
             <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
-            {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}</Link> : <span />}
-            <span className="n">{p.count} {p.count === 1 ? "entry" : "entries"}</span>
+            {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}<small>{p.headline.source}</small></Link> : <span />}
+            <span className="n">{p.count} {p.count === 1 ? "story" : "stories"}</span>
           </li>
         ))}
       </ol>

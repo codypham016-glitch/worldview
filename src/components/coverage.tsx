@@ -19,6 +19,14 @@ function chosen({ reports }: Compared, story: StoryCluster, limit: number) {
 
 const ASKED: Record<Discrepancy["measure"], string> = { killed: "Reports give different numbers of people killed", injured: "Reports give different numbers of people injured" };
 
+/** What the times of the reports say about figures that differ. Nothing is claimed when they say nothing. */
+export function countOrder(d: Discrepancy): string {
+  const newest = (r: Discrepancy["rows"][number]) => r.articles.map((a) => a.published).sort().at(-1)!;
+  const oldest = (r: Discrepancy["rows"][number]) => r.articles.map((a) => a.published).sort()[0]!;
+  const rising = d.rows.every((r, i) => i === 0 || oldest(r) > newest(d.rows[i - 1]!));
+  return rising ? "Each higher figure comes from a later report, so the count may have risen." : "The later reports do not consistently give the higher figure, so time alone does not explain the difference.";
+}
+
 /** Figures that do not match, each with who gave it and when. It never says which one is right. */
 function Differ({ items, heading: H }: { items: Discrepancy[]; heading: "h3" | "h4" }) {
   return (
@@ -34,9 +42,9 @@ function Differ({ items, heading: H }: { items: Discrepancy[]; heading: "h3" | "
               </li>
             ))}
           </ul>
+          <p className="small">{countOrder(d)}</p>
         </div>
       ))}
-      <p className="small">Counts often change as information comes in, so check the time of each report.</p>
     </div>
   );
 }
@@ -46,6 +54,12 @@ export function independence({ publishers: n, independent, shared }: Compared): 
   if (n < 2) return "One publisher has reported this so far.";
   if (independent === n) return `${n} publishers. No two of them credit the same news agency or carry the same text in their feeds.`;
   return `${n} publishers, but some rest on the same agency text or credit (${shared.join(", ")}), so this counts as ${plural(independent, "separate report")}.`;
+}
+
+/** Says so when every report comes from the same country, since the comparison is then narrower than it looks. */
+function oneCountry({ reports }: Compared) {
+  const places = new Set(reports.map((r) => basedIn(r.article.publisherId)));
+  return reports.length > 1 && places.size === 1 ? ` All of them are based in the ${[...places][0]}.`.replace(/the (?!United)/, "") : "";
 }
 
 /**
@@ -71,7 +85,7 @@ export function Comparison({ story, title, limit = 4, heading = "h3", link }: { 
       </ul>
       {c.differ.length > 0 && <Differ items={c.differ} heading={title ? "h4" : "h3"} />}
       <div className="compare-foot">
-        <p>{independence(c)}</p>
+        <p>{independence(c)}{oneCountry(c)}</p>
         {link && <Link href={`/story/${story.id}`}>{left > 0 ? `See all ${c.reports.length} reports and what is known` : "See what is known and what is not"}</Link>}
       </div>
     </div>
@@ -87,7 +101,7 @@ export function CoverageRows({ articles, summaries, heading: H = "h3" }: { artic
         return (
           <li key={a.id}>
             <div className="who">{a.publisher}<Time iso={a.published} />{a.category !== "Original reporting" && <span>{a.category}</span>}</div>
-            <div><H className="headline"><a href={a.url}>{a.title}</a></H>{summaries && a.summary && <p>{a.summary}</p>}{summaries && (agency ? <p className="small">Text credited to {agency}</p> : a.author && <p className="small">By {a.author}</p>)}</div>
+            <div><H className="headline"><a href={a.url}>{a.title}</a></H>{summaries && a.summary && <p>{a.summary}</p>}{summaries && (agency ? <p className="small">Text credited to {agency}</p> : a.author && <p className="small">By {a.author}</p>)}{summaries && a.saved && <p className="small">No longer in the publisher’s feed. Shown from Worldview’s record of its headline.</p>}</div>
           </li>
         );
       })}
