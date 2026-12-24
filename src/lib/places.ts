@@ -3,9 +3,10 @@ import type { MapLayer } from "@/components/world-map";
 import { countryIndicators } from "@/content/indicators";
 import { formatDate } from "./format";
 import { countries, hasIndicator, indicatorData, recentOf } from "./snapshot";
+import { shortened } from "./text";
 import { countriesInNews, eventCountries, eventHref, splitHeadline, type Desk } from "./stories";
 
-export const places = countries.map((c) => ({ iso3: c.iso3, numeric: c.numeric, name: c.name, at: c.latlng }));
+export const places = countries.map((c) => ({ iso3: c.iso3, numeric: c.numeric, name: c.name, at: c.latlng, region: c.region }));
 
 /** Class boundaries chosen per indicator so each class holds a useful number of countries. */
 const CUTS: Record<string, number[]> = {
@@ -50,7 +51,7 @@ export function newsPlaces(desk: Desk): { list: NewsPlace[]; rest: typeof places
     const mainly = about.filter((x) => eventCountries(x)[0] === n.iso3);
     const e = mainly.find((x) => !/^sport/i.test(x.category)) ?? mainly[0] ?? about[0];
     const title = e && splitHeadline(e.text).title;
-    return { ...places.find((p) => p.iso3 === n.iso3)!, count: n.count, headline: e && title ? { title: title.length > 130 ? `${title.slice(0, 126).replace(/\s\S*$/, "")}…` : title, href: eventHref(e) } : undefined };
+    return { ...places.find((p) => p.iso3 === n.iso3)!, count: n.count, headline: e && title ? { title: shortened(title, 120), href: eventHref(e) } : undefined };
   });
   return { list, rest: places.filter((p) => !named.has(p.iso3)) };
 }

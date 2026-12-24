@@ -138,6 +138,10 @@ async function flows() {
       await page.goto(`${BASE}/research/data/gdp`); const path = page.locator(".chart svg path[stroke]").first(); await path.waitFor(); const before = await path.getAttribute("d");
       await page.getByRole("button", { name: "10 yrs", exact: true }).first().click(); await page.waitForTimeout(200); expect((await path.getAttribute("d")) !== before, "line did not change");
     });
+    await check("map ranking follows the region", async (page) => {
+      await page.goto(`${BASE}/map`); await page.getByLabel("Show").selectOption({ label: "Child mortality" }); await page.getByLabel("Region").selectOption({ label: "Europe" });
+      await page.getByText("has the highest figure in Europe").waitFor();
+    });
     await check("map opens a country from the list", async (page) => {
       await page.goto(`${BASE}/map`); const pick = page.getByLabel("Go to a country"); await pick.selectOption({ label: "Kenya" }); await page.getByRole("button", { name: "Open", exact: true }).click(); await page.waitForURL("**/country/ken");
     });

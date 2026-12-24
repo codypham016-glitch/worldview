@@ -3,7 +3,7 @@ import type { Article } from "@/lib/feeds";
 import { compareCoverage, countIn, emphasisOf, independentGroups } from "@/lib/compare";
 import { isSpecific } from "@/lib/cluster";
 import { developingStories, leadingStories, type CurrentEvent } from "@/lib/current-events";
-import { fitsNews } from "@/lib/text";
+import { fitsNews, shortened } from "@/lib/text";
 import { questionFor, timelines } from "@/content/timelines";
 
 const report = (publisher: string, title: string, summary = "", author?: string) => ({ id: publisher + title, publisherId: publisher, publisher, title, summary, author, category: "Original reporting", published: "2026-12-24T10:00:00.000Z" }) as Article;
@@ -69,4 +69,10 @@ it("keeps old and unreadable archive pictures away from current news", () => {
 
 it("gives every timeline a question", () => {
   for (const t of timelines) expect(questionFor(t), t.slug).toMatch(/\?$/);
+});
+
+describe("shortened headlines", () => {
+  it("leaves a short headline alone", () => expect(shortened("Talks resume", 40)).toBe("Talks resume"));
+  it("does not end on a word that needs another", () => expect(shortened("The navy says it destroyed an unmanned vessel in the Gulf of Oman", 54)).toBe("The navy says it destroyed an unmanned vessel…"));
+  it("prefers to stop at a clause", () => expect(shortened("Fighters storm the city after a long siege, killing at least 25 people", 60)).toBe("Fighters storm the city after a long siege…"));
 });

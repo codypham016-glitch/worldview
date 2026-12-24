@@ -447,7 +447,8 @@ cite { font-style: normal; }
 .story-head .standfirst { font-size: var(--t-long); line-height: 1.55; color: var(--body); margin-top: 14px; max-width: 60ch; }
 .story-head .meta { margin-top: 16px; gap: 2px 20px; }
 .story-head .actions { margin-top: 20px; }
-.story-photo { margin-bottom: 40px; --ratio: 21 / 9; }
+.story-photo { margin-bottom: 40px; --ratio: 3 / 1; }
+.story-photo .media .frame > img { object-position: center 62%; }
 @media (max-width: 860px) { .story-top.has-art { grid-template-columns: minmax(0, 1fr); --ratio: 16 / 9; } .story-photo { --ratio: 3 / 2; } }
 .event-photo:has(.frame > .motif) > .media { --ratio: 4 / 1 !important; }
 .reading { max-width: 740px; }

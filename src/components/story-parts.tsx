@@ -107,7 +107,7 @@ export function ReportCertainty({ story }: { story: StoryCluster }) {
   return (
     <KnownAndUnclear
       known={coverage.independent > 1 ? <>
-        <p>{plural(coverage.independent, "separate report")} describe this event.{plain.length > 0 && " Told in the publisher’s own voice, without attributing it to someone else:"}</p>
+        <p>{plural(coverage.independent, "separate report")} describe this event.{plain.length > 0 ? " Told in the publisher’s own voice, without attributing it to someone else:" : " All of them attribute key points to someone else or ask a question."}</p>
         {plain.length > 0 && <ul className="list tight">{plain.slice(0, 4).map(row)}</ul>}
       </> : <p>{names.length > 1 ? `${names.join(" and ")} carry the same text, so the event rests on one report.` : `Only ${names[0]} has reported this among the publishers connected here.`} Treat the details as preliminary until another newsroom confirms them.</p>}
       unclear={<>

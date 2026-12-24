@@ -50,7 +50,9 @@ export default async function Home() {
   const behind = timelinesFor(headlines);
   const line = behind[0] ?? timelines[day % timelines.length]!;
   const guide = explainers.find((x) => behind.some((t) => t.slug === x.timeline) && x.timeline !== line.slug) ?? explainers.filter((x) => x.timeline !== line.slug)[day % (explainers.length - 1)]!;
-  const turning = allEvents.filter((e) => e.turning);
+  // Without an anniversary, a turning point from the timelines behind the news comes before one from any subject.
+  const near = new Set((behind.length ? behind : [line]).map((t) => t.slug));
+  const turning = allEvents.filter((e) => e.turning && near.has(e.timeline.slug));
   const onThisDay = allEvents.find((e) => e.date.length === 10 && e.date.slice(5) === desk.today.slice(5));
   const past = onThisDay ?? turning[day % turning.length]!;
 
@@ -119,7 +121,7 @@ export default async function Home() {
             </li>
             <li className="story">
               <h3 className="headline"><Link href={`/history/${past.timeline.slug}/${past.slug}`}>{past.title}</Link></h3>
-              <div className="meta"><strong>{onThisDay ? "On this day" : "From the archive"}</strong><span>{formatDate(past.date)}</span></div>
+              <div className="meta"><strong>{onThisDay ? "On this day" : "Turning point"}</strong><span>{formatDate(past.date)}</span></div>
             </li>
           </ul>
           <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} />

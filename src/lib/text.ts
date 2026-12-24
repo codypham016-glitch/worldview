@@ -22,6 +22,15 @@ export function excerpt(text: string, max = 240): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 30)).replace(/[,;:.\s]+$/, "")}…`;
 }
 
+/** Shortens a headline at a natural break: a clause if one falls late enough, otherwise a word that can end a phrase. */
+export function shortened(title: string, max: number): string {
+  if (title.length <= max) return title;
+  const cut = title.slice(0, max).replace(/\s+\S*$/, "");
+  const clause = cut.match(/^.*(?=[,;:]\s)/)?.[0];
+  if (clause && clause.length >= max * 0.55) return `${clause}…`;
+  return `${cut.replace(/(?:[\s,;:]+(?:a|an|the|of|in|on|at|to|by|for|from|with|and|or|but|that|which|who|its|his|her|their|under|over|into|as|is|are|was|were|has|have|had|be))+$/i, "")}…`;
+}
+
 /** A file's own caption, when English readers can read it. Many archive files are described only in another script. */
 export function readableCaption(caption?: string): string | undefined {
   const text = caption?.replace(/^Depicted (?:person|place):\s*/i, "").replace(/[\s.。,;:]+$/u, "");
