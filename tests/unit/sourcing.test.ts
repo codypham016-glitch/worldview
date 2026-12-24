@@ -87,6 +87,25 @@ describe("reading feeds with a record", () => {
   });
 });
 
+describe("busy feeds", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.resetModules(); });
+  it("are tried again by jobs, but never keep a reader waiting", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const calls = async (patient: string) => {
+      vi.resetModules(); vi.useFakeTimers(); vi.stubEnv("WORLDVIEW_PATIENT", patient);
+      const seen = new Map<string, number>();
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => { seen.set(url, (seen.get(url) ?? 0) + 1); return new Response("", { status: 503 }); }));
+      const { readFeeds } = await import("@/lib/public-data");
+      const reading = readFeeds();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect((await reading).status.every((s) => !s.ok)).toBe(true);
+      return Math.max(...seen.values());
+    };
+    expect(await calls("1")).toBe(3);
+    expect(await calls("")).toBe(1);
+  });
+});
+
 describe("grouping and counting", () => {
   const at = (h: number) => `2026-12-24T${String(h).padStart(2, "0")}:00:00.000Z`;
   const make = (id: string, title: string, publisherId: string, countries: string[], over: Partial<Article> = {}) => article({ id, title, publisherId, publisher: publisherId, countries, published: at(5 + Number(id)), url: `https://example.org/${id}`, ...over });

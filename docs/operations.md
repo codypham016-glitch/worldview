@@ -2,7 +2,7 @@
 
 ## How news reaches a page
 
-1. **Read.** `readFeeds` in `src/lib/public-data.ts` reads every feed in `src/content/sources.ts`. Requests time out after 8 seconds, and a failed address is left alone for at least a minute.
+1. **Read.** `readFeeds` in `src/lib/public-data.ts` reads every feed in `src/content/sources.ts`. Requests time out after 8 seconds. Builds and jobs try a busy source up to twice more, with growing waits. A failed address is left alone for at least a minute.
 2. **Normalize.** `parseFeed` in `src/lib/feeds.ts` keeps the headline, link, author, times and a short summary. Items without a title, link or date are dropped.
 3. **Fill gaps.** `withRecord` adds headlines from the news record that a feed no longer lists, with their original times.
 4. **Group and compare.** `src/lib/cluster.ts` groups reports by event. `src/lib/compare.ts` finds shared agency text and figures that differ.

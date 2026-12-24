@@ -49,7 +49,7 @@ export function withRecord(live: Article[], record: NewsRecord | undefined): Art
 /** Reads every connected feed. The scheduled job uses this alone, and pages add the record to it. */
 export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
   const results = await Promise.all(publishers.flatMap((publisher) => publisher.feeds.map(async (feed) => {
-    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000 });
+    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000, retries: 2 });
     let items: Article[] = [];
     let reason = res.ok ? undefined : res.reason;
     if (res.ok) {
@@ -74,7 +74,7 @@ export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
 
 async function getRecord(): Promise<NewsRecord | undefined> {
   const url = recordUrl();
-  const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000 }) : undefined;
+  const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000, retries: 2 }) : undefined;
   return res?.ok ? readRecord(res.data) : undefined;
 }
 
