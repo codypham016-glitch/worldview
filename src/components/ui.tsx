@@ -1,0 +1,189 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { profileTypeLabel, type Profile } from "@/content/profiles";
+import type { SourceRef, Timeline } from "@/content/types";
+import { getHub } from "@/content/hubs";
+import type { CardData } from "@/lib/card";
+import { formatDate, plural } from "@/lib/format";
+import { cleanIntro } from "@/lib/text";
+import { articleFor, countryName, imageFor, revisionUrl, type ArticleSnapshot, type ImageInfo } from "@/lib/snapshot";
+import { Icon } from "./icons";
+import { CardImage } from "./media";
+import { SafeImage } from "./safe-image";
+import { Time } from "./time";
+
+/* ---------- Page furniture ---------- */
+
+export type Crumb = [label: string, href: string];
+export function Crumbs({ items }: { items: Crumb[] }) {
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      <ol>{items.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ol>
+    </nav>
+  );
+}
+
+export function PageHead({ title, intro, crumbs, actions, art, artTop, updated }: { title: string; intro?: ReactNode; crumbs?: Crumb[]; actions?: ReactNode; art?: ReactNode; artTop?: boolean; updated?: ReactNode }) {
+  const text = (
+    <div>
+      {crumbs && <Crumbs items={crumbs} />}
+      <h1>{title}</h1>
+      {intro && <p className="intro">{intro}</p>}
+      {actions && <div className="row actions">{actions}</div>}
+      {updated && <p className="updated">{updated}</p>}
+    </div>
+  );
+  return <header className="page-head">{art ? <div className={artTop ? "with-art top" : "with-art"}>{text}{art}</div> : text}</header>;
+}
+
+export function Section({ id, title, intro, more, children, quiet }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode; quiet?: boolean }) {
+  return (
+    <section id={id} className={`section${quiet ? " quiet" : ""}`}>
+      <div className="section-head">
+        <h2>{title}</h2>
+        {more && <Link className="more" href={more.href}>{more.label}</Link>}
+        {intro && <p>{intro}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function OnPage({ items }: { items: [id: string, label: string][] }) {
+  return (
+    <nav className="onpage" aria-label="On this page">
+      <ul>{items.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+    </nav>
+  );
+}
+
+/** Used when a source cannot be reached or a feature is only planned. It always says which. */
+export function Notice({ title, children }: { title: string; children?: ReactNode }) {
+  return <div className="notice"><Icon name="info" size={18} /><p><strong>{title}</strong> {children}</p></div>;
+}
+export const Unavailable = ({ source, url, reason, children }: { source: string; url?: string; reason?: string; children?: ReactNode }) => (
+  <Notice title={`${source} is not available right now.`}>
+    {children ?? "Nothing is shown in its place, because this site never fills gaps with sample data."}{reason ? ` Reason: ${reason.replace(/\.$/, "")}.` : ""}{" "}
+    {url && <a href={url}>Open the source</a>}
+  </Notice>
+);
+
+/* ---------- Stories ---------- */
+
+export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
+  const hub = card.hubs[0] ? getHub(card.hubs[0])?.short : card.category;
+  const places = card.countries.slice(0, 2).map(countryName).join(", ");
+  return (
+    <div className="meta">
+      <strong>{card.publisher}</strong>
+      <span><Time iso={card.date} />{card.updated && !brief && <>, updated <Time iso={card.updated} /></>}</span>
+      {card.kind && <span className="tag">{card.kind}</span>}
+      {card.topic && !brief && <span>{card.topic}</span>}
+      {!brief && hub && <span>{hub}</span>}
+      {!brief && places && <span>{places}</span>}
+      {(!brief || card.reports > 1) && <span>{plural(card.reports, "report")}</span>}
+      {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!, true)}</span>}
+    </div>
+  );
+}
+
+export type CardVariant = "feature" | "image" | "row" | "text" | "brief";
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 640px", row: "(max-width: 760px) 34vw, 200px" };
+
+/** One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only). */
+export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
+  const long = card.title.length > 130;
+  const text = (
+    <>
+      <H className={`headline${long ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
+      {card.summary && variant !== "brief" && variant !== "row" && <p>{card.summary}</p>}
+      <CardMeta card={card} brief={variant === "brief" || variant === "row"} />
+    </>
+  );
+  return (
+    <article className={`story${variant === "row" ? " row-card" : variant === "text" || variant === "image" ? "" : ` ${variant}`}`}>
+      {variant !== "text" && variant !== "brief" && <CardImage card={card} priority={priority} ratio={ratio} sizes={SIZES[variant]} />}
+      {variant === "row" ? <div>{text}</div> : text}
+    </article>
+  );
+}
+
+export const StoryList = ({ cards, variant = "text", heading }: { cards: CardData[]; variant?: "row" | "text" | "brief"; heading?: "h2" | "h3" | "h4" }) => (
+  <ul className={`list${variant === "brief" ? " tight" : ""}`}>{cards.map((c) => <li key={c.key}><StoryCard card={c} variant={variant} heading={heading} /></li>)}</ul>
+);
+
+/* ---------- Entities ---------- */
+
+/** Logos and seals sit whole on white. Photographs fill their frame. */
+export const isLogo = (type: Profile["type"], image?: ImageInfo) => type !== "person" && Boolean(image && /logo|seal|emblem|flag|\.svg/i.test(image.src));
+export function Thumb({ profile }: { profile: Profile }) {
+  const image = imageFor(profile.wiki);
+  const initials = profile.name.replace(/^(The|US|U\.S\.) |\s*\([^)]*\)/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <span className={`thumb${isLogo(profile.type, image) ? " logo" : ""}`} aria-hidden="true">
+      {image ? <SafeImage src={image.src.replace(/\/960px-/, "/120px-")} alt="" fallback={initials} /> : initials}
+    </span>
+  );
+}
+export function ProfileCard({ profile, note }: { profile: Profile; note?: string }) {
+  return (
+    <Link className="entity" href={`/profiles/${profile.slug}`}>
+      <Thumb profile={profile} />
+      <span>
+        <strong>{profile.name}</strong>
+        <span className="about">{note ?? articleFor(profile.wiki)?.description ?? profileTypeLabel[profile.type]}</span>
+      </span>
+    </Link>
+  );
+}
+export const ProfileGrid = ({ items, cols = 3 }: { items: Profile[]; cols?: 2 | 3 }) => (
+  <ul className={`grid cols-${cols}`} style={{ rowGap: 28 }}>{items.map((p) => <li key={p.slug}><ProfileCard profile={p} /></li>)}</ul>
+);
+/** Profiles sorted by the part they play, with the role named beside each group. */
+export const PeopleGroups = ({ groups, heading: H = "h3" }: { groups: { title: string; note?: string; items: Profile[] }[]; heading?: "h2" | "h3" }) => (
+  <div>
+    {groups.filter((g) => g.items.length).map((g) => (
+      <section key={g.title} className="people-group">
+        <div><H>{g.title}</H>{g.note && <p className="small muted" style={{ marginTop: 6 }}>{g.note}</p>}</div>
+        <ProfileGrid items={g.items} />
+      </section>
+    ))}
+  </div>
+);
+
+/** Small thumbnails cannot carry a credit, so pages that use them link to this list of authors and licenses. */
+export const ImageCreditsLink = () => <p className="credit" style={{ marginTop: 24 }}><Link href="/sources/images">Credits for all small images</Link></p>;
+
+/* ---------- Links and sources ---------- */
+
+export interface LinkItem { href: string; title: string; note?: string }
+export function LinkList({ items }: { items: LinkItem[] }) {
+  return <ul className="links">{items.map((x) => <li key={x.href + x.title}><Link className="go" href={x.href}><strong>{x.title}</strong>{x.note && <span>{x.note}</span>}</Link></li>)}</ul>;
+}
+export const timelineLink = (t: Timeline): LinkItem => ({ href: `/history/${t.slug}`, title: t.title, note: `${plural(t.events.length, "event")}, ${t.events[0]!.date.slice(0, 4)} to ${t.events.at(-1)!.date.slice(0, 4)}` });
+
+/** A titled list for side columns. */
+export const Aside = ({ title, id, children }: { title: string; id?: string; children: ReactNode }) => <section id={id}><h2 className="aside-title">{title}</h2>{children}</section>;
+
+export function Sources({ items }: { items: SourceRef[] }) {
+  return (
+    <ul className="links">
+      {items.map((s) => <li key={s.url}><a className="go" href={s.url}><strong>{s.title}</strong><span>{s.category}, {new URL(s.url).hostname.replace(/^www\./, "")}</span></a></li>)}
+    </ul>
+  );
+}
+
+/** Text taken from Wikipedia, always with the exact revision and license. */
+export function WikiText({ article, paragraphs = 2, retrieved }: { article: ArticleSnapshot; paragraphs?: number; retrieved: string }) {
+  const parts = cleanIntro(article.intro).split(/\n+/).filter(Boolean).slice(0, paragraphs);
+  return (
+    <div className="prose">
+      {parts.map((p, i) => <p key={i}>{p}</p>)}
+      <p className="attribution">Opening of Wikipedia&rsquo;s article <a href={revisionUrl(article)}>{article.title}</a>, as it stood on {formatDate(retrieved)}, without pronunciations. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  );
+}
+
+export function Facts({ rows }: { rows: [string, ReactNode][] }) {
+  return <dl className="facts">{rows.filter(([, v]) => v !== "" && v !== undefined && v !== null).map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}

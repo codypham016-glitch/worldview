@@ -1,1 +1,80 @@
-# worldview
+# Worldview
+
+Current events, history, research and data in one place, with every report linked to its publisher.
+
+## Run it
+
+Needs Node.js 22 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:3000. No keys or database are needed. `.env.example` lists two optional settings.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/content/` | Written content: subjects, timelines, profiles, explainers, papers, indicators, publishers |
+| `data/` | Dated snapshots of Wikipedia text and image credits, and World Bank statistics |
+| `src/lib/` | Reading and grouping news, search, charts data |
+| `src/components/` | Shared parts: cards, charts, maps, timeline, header |
+| `src/app/` | One folder per page |
+
+Everything the site says about its own sources is on `/sources`, and planned features are on `/about#roadmap`.
+
+## Keep it current
+
+News, US statistics, government records and new research refresh by themselves. These do not:
+
+| What | How |
+| --- | --- |
+| Country facts, leaders, profiles, background text | `npm run data:wikipedia` |
+| World Bank statistics | `npm run data:indicators` |
+| Timelines, explainers, AI models, group memberships | Edit the files in `src/content/` |
+
+Refresh the snapshots about once a month. Leaders change, and pages show the snapshot's date.
+
+## Add a subject
+
+1. Add its slug to `HUB_SLUGS` in `src/content/types.ts`.
+2. Add an entry to `hubs` in `src/content/hubs.ts`, and remove it from `plannedCategories`.
+3. Give it an illustration in `src/components/motif.tsx` and its own page layout in `src/components/hubs/`, listed in `src/app/explore/[hub]/page.tsx`.
+4. Add timelines, profiles and papers that use the slug. Search, navigation and filters pick them up.
+
+## Design
+
+Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
+
+- IBM Plex Serif is for headlines and years. IBM Plex Sans is for everything else.
+- Sections are separated by a rule and white space. Boxes are only for menus, inputs, buttons and tooltips.
+- Blue marks links, selected items and the newest point in a chart or timeline.
+- A picture that needs its own page's context, such as human remains, gets `ownPageOnly: true` in its timeline, and no other page will use it.
+
+## Checks
+
+```bash
+npm test
+```
+
+```bash
+npm run check:sources
+```
+
+With the site running, and [Playwright](https://playwright.dev) installed, this opens every page and tests links, accessibility and main features:
+
+```bash
+BASE=http://localhost:3000 npm run test:e2e
+```
+
+## Rules the site keeps
+
+- No sample or invented data. If a source is down, the page says so.
+- Only headlines, short summaries, dates and links are taken from publishers.
+- Images appear only with a stated free license, and always with credit.
+- AI-assisted text is labeled.

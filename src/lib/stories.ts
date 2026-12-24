@@ -1,0 +1,311 @@
+import "server-only";
+import { explainers, type Explainer } from "@/content/explainers";
+import { getHub } from "@/content/hubs";
+import { profiles, type Profile } from "@/content/profiles";
+import { timelines } from "@/content/timelines";
+import type { HubSlug, Timeline } from "@/content/types";
+import type { CardData } from "./card";
+import { classify, countriesIn, hubScores, hubsForCategory } from "./classify";
+import { clusterArticles, prominence, rankClusters, type StoryCluster } from "./cluster";
+import { developingStories, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
+import { getNews } from "./public-data";
+import { shared } from "./shared";
+import { imageFor, type ImageInfo } from "./snapshot";
+import { excerpt, phraseRegex, tokens } from "./text";
+import { getArticles, getRecentEvents, type LiveArticle } from "./wikipedia";
+
+/* ---------- Places and subjects ---------- */
+
+export const eventText = (e: CurrentEvent) => `${e.topics.map((t) => t.label).join(". ")}. ${e.text}`;
+export const eventCountries = (e: CurrentEvent) => countriesIn(eventText(e));
+
+/** Countries of a story, led by the one that most of its entries name. */
+export function storyCountries(events: CurrentEvent[]): string[] {
+  const counts = new Map<string, number>();
+  for (const e of events) for (const iso of eventCountries(e)) counts.set(iso, (counts.get(iso) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([iso]) => iso);
+}
+
+/** Portal sections decide the subject where they can. Keywords add the finer subtopics. */
+export function eventClass(e: CurrentEvent) {
+  const known = hubsForCategory(e.category);
+  const text = eventText(e);
+  if (/^(Sports?|Arts and culture)$/i.test(e.category)) return { hubs: [] as HubSlug[], subtopics: [] as string[] };
+  if (/^Science/i.test(e.category)) {
+    // One portal section covers both hubs, so the words decide between them.
+    const score = hubScores(text);
+    const of = (h: HubSlug) => score.get(h) ?? 0;
+    return classify(text, [of("technology") > of("science") ? "technology" : of("science") === 0 && of("business") > 0 ? "business" : "science"]);
+  }
+  return classify(text, known);
+}
+
+/* ---------- Cards ---------- */
+
+export const eventHref = (e: CurrentEvent) => `/event/${e.date}/${e.id}`;
+
+/** Uses the first sentence as the headline when it is short enough to read as one. Nothing is said twice. */
+export function splitHeadline(text: string): { title: string; summary: string } {
+  const first = text.match(/^.{25,170}?[.!?]["”]?(?=\s+[A-Z“"])/)?.[0];
+  if (first && first.length <= 165 && !/\b(U\.S|Mr|Mrs|Dr|St|Gen|Sen|Rep|Gov|No|vs)\.$/.test(first)) return { title: first.replace(/\.$/, ""), summary: text.slice(first.length).trim() };
+  return { title: excerpt(text, 260).replace(/\.$/, ""), summary: "" };
+}
+
+/** An entry that opens with a short sentence supplies its own headline. A longer one is titled with the story it belongs to. */
+function entryHeadline(text: string, topic?: string): Pick<CardData, "title" | "summary" | "topic"> {
+  const own = splitHeadline(text);
+  if (!topic) return own;
+  return own.title.length <= 125 && !own.title.endsWith("…") ? { ...own, topic } : { title: topic, summary: text };
+}
+const plainTitle = (article: string) => article.replace(/ \([^)]*\)$/, "");
+
+export function eventCard(e: CurrentEvent): CardData {
+  const topic = topicArticle(e);
+  return {
+    key: `event:${e.date}:${e.id}`, href: eventHref(e), ...entryHeadline(e.text, topic && plainTitle(topic)),
+    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, reports: e.sources.length, date: e.date,
+  };
+}
+
+/** Subjects that at least half of a group's reports share, so one publisher's label cannot decide for all. */
+export const clusterHubs = (c: StoryCluster): HubSlug[] => {
+  const counts = new Map<HubSlug, number>();
+  for (const a of c.articles) for (const h of a.hubs) counts.set(h, (counts.get(h) ?? 0) + 1);
+  return [...counts.entries()].filter(([, n]) => n * 2 >= c.articles.length).sort((a, b) => b[1] - a[1]).map(([h]) => h);
+};
+
+export function clusterCard(c: StoryCluster): CardData {
+  const countries = [...new Set(c.articles.flatMap((a) => a.countries))];
+  return {
+    key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c).slice(0, 2), countries,
+    publisher: c.lead.publisher, reports: c.articles.length, date: c.lead.published, updated: c.latest > c.lead.published ? c.latest : c.lead.updated,
+    kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo)?.photo,
+  };
+}
+
+export function developingCard(s: DevelopingStory): CardData {
+  const latest = s.events[0]!;
+  return {
+    key: `developing:${s.slug}`, href: `/developing/${s.slug}`, ...entryHeadline(latest.text, s.label), hubs: eventClass(latest).hubs, category: s.category,
+    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, reports: s.reports, date: latest.date,
+    entries: s.events.length, first: s.first,
+  };
+}
+
+/**
+ * A publisher's report on the newest entry of a story. It must name the same country, come from the same days and
+ * share most of its distinctive words with that one entry, so that a headline is never attached to a different event.
+ */
+export function reportOn(clusters: StoryCluster[], s: DevelopingStory): StoryCluster | undefined {
+  const entries = s.events.filter((e) => e.date >= s.latest).map((e) => ({ words: new Set(tokens(eventText(e))), places: eventCountries(e) }));
+  const near = (iso: string) => Math.abs(Date.parse(iso.slice(0, 10)) - Date.parse(s.latest)) <= 2 * 86_400_000;
+  let best: { c: StoryCluster; score: number } | undefined;
+  for (const c of clusters) {
+    if (c.lead.category !== "Original reporting" || !near(c.latest)) continue;
+    const title = [...new Set(tokens(c.lead.title))], more = tokens(c.lead.summary);
+    for (const e of entries) {
+      if (!c.lead.countries.some((iso) => e.places.includes(iso))) continue;
+      const inTitle = title.filter((w) => e.words.has(w)).length;
+      const inSummary = new Set(more.filter((w) => e.words.has(w))).size;
+      if (inTitle < 3 || inTitle / title.length < 0.4 || inTitle + inSummary < 6) continue;
+      const score = inTitle / title.length + inSummary / 10 + c.publishers.length / 10;
+      if (!best || score > best.score) best = { c, score };
+    }
+  }
+  return best?.c;
+}
+
+/* ---------- File photographs for grouped reports ---------- */
+
+const usable = (i?: ImageInfo) => Boolean(i && !/\.(svg|gif)|logo|seal|flag|emblem|coat_of_arms|signature|map/i.test(i.src) && i.width / i.height > 0.55);
+
+/** Proper names in a headline written in sentence case. Headlines In Title Case give no clue and return nothing. */
+export function namesIn(headline: string): string[] {
+  const words = headline.split(/\s+/);
+  if (words.length > 4 && words.filter((w) => /^\p{Lu}/u.test(w)).length / words.length > 0.6) return [];
+  const runs = headline.match(/\p{Lu}[\p{L}'’.-]*(?:\s+(?:(?:of|the|de|da|al|bin|van|von)\s+)?\p{Lu}[\p{L}'’.-]*)+/gu) ?? [];
+  const clean = (n: string) => n.replace(/['’]s?$/, "").replace(/[.,]$/, "");
+  return [...new Set(runs.flatMap((r) => { const rest = r.split(/\s+/).slice(1).join(" "); return [clean(r), ...(/\s/.test(rest) ? [clean(rest)] : [])]; }))];
+}
+
+/** A page is about the person or place in the report only if its introduction shares the report's own terms, not just the name. */
+const sameSubject = (name: string, about: string, report: string) => {
+  const own = new Set(tokens(name)), words = new Set(tokens(about));
+  return new Set(tokens(report).filter((w) => w.length > 3 && !own.has(w) && words.has(w))).size >= 2;
+};
+
+/** Cards for grouped reports, each with a licensed file photograph of someone or something its headline names, when one exists. */
+export async function clusterCards(clusters: StoryCluster[], developing: DevelopingStory[] = []): Promise<CardData[]> {
+  const rows = clusters.map((c) => {
+    const text = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
+    const profile = profilesFor(c.lead.title).find((p) => usable(imageFor(p.wiki)));
+    const story = developing.find((s) => reportOn([c], s));
+    return { c, text, profile, story, names: profile ? [] : namesIn(c.lead.title) };
+  });
+  const titles = [...new Set(rows.flatMap((r) => [...(r.story ? [r.story.article] : []), ...r.names]))].slice(0, 20).sort();
+  const live = titles.length ? await getArticles(titles.join("|")) : new Map<string, LiveArticle>();
+  return rows.map(({ c, text, profile, story, names }) => {
+    const card = clusterCard(c);
+    if (card.image) return card;
+    const event = story && live.get(story.article);
+    if (event && usable(event.image)) return { ...card, image: event.image };
+    if (profile) return { ...card, image: imageFor(profile.wiki), pictured: profile.name };
+    const found = names.map((n) => ({ n, a: live.get(n) })).find(({ n, a }) => a && usable(a.image) && sameSubject(n, `${a.description ?? ""} ${a.intro}`, text))?.a;
+    return found ? { ...card, image: found.image, pictured: found.title.replace(/ \([^)]*\)$/, "") } : card;
+  });
+}
+
+/** Adds the licensed lead image of each story's own Wikipedia article. */
+export async function withImages(cards: { card: CardData; article?: string }[]): Promise<CardData[]> {
+  const titles = [...new Set(cards.flatMap((c) => (c.article ? [c.article] : [])))].sort();
+  const articles = titles.length ? await getArticles(titles.slice(0, 20).join("|")) : new Map();
+  return cards.map(({ card, article }) => ({ ...card, image: article ? articles.get(article)?.image : undefined }));
+}
+export const topicArticle = (e: CurrentEvent) => [...e.topics].reverse().find((t) => t.article)?.article;
+
+/* ---------- The news desk: everything current, assembled at most once a minute ---------- */
+
+export const getDesk = shared(60, async () => {
+  const [events, news] = await Promise.all([getRecentEvents(), getNews()]);
+  const list = events.ok ? events.data : [];
+  const today = new Date().toISOString().slice(0, 10);
+  const developing = developingStories(list);
+  const clusters = rankClusters(clusterArticles(news.articles));
+  return {
+    events: list, eventsAt: events.ok ? events.fetchedAt : undefined, eventsError: events.ok ? undefined : events.reason,
+    /** Set when some of the four weeks could not be read, so lists built from them may have gaps. */
+    eventsIncomplete: events.ok ? events.incomplete : undefined,
+    news, clusters, developing, leading: leadingStories(developing, today, 9), today,
+    latestDay: list[0]?.date,
+  };
+});
+export type Desk = Awaited<ReturnType<typeof getDesk>>;
+
+/** Countries named in entries from the last seven days. */
+export function countriesInNews(events: CurrentEvent[], latestDay?: string) {
+  if (!latestDay) return [];
+  const from = new Date(Date.parse(latestDay) - 6 * 86_400_000).toISOString().slice(0, 10);
+  const counts = new Map<string, number>();
+  for (const e of events) if (e.date >= from) for (const iso of eventCountries(e)) counts.set(iso, (counts.get(iso) ?? 0) + 1);
+  return [...counts.entries()].map(([iso3, count]) => ({ iso3, count })).sort((a, b) => b.count - a.count || a.iso3.localeCompare(b.iso3));
+}
+
+/**
+ * Order for a subject's own page. A publisher's business feed also carries local items, so reports that
+ * mention the subject's topics come before reports that are only filed under it.
+ */
+function byTopic(clusters: StoryCluster[], hub: HubSlug): StoryCluster[] {
+  const topics = new Set(getHub(hub)!.subtopics.map((t) => t.slug));
+  const now = Date.now();
+  const score = (c: StoryCluster) => prominence(c, now) * (0.15 + Math.min(3, new Set(c.articles.flatMap((a) => a.subtopics).filter((t) => topics.has(t))).size)) * (c.lead.category === "Official statement" ? 0.7 : 1);
+  return clusters.map((c) => ({ c, s: score(c) })).sort((a, b) => b.s - a.s).map((x) => x.c);
+}
+
+/** Current cards for a hub, a country or a subtopic: grouped reports first, then cited entries. */
+export function currentCards(desk: Desk, match: (x: { hubs: HubSlug[]; countries: string[]; subtopics: string[]; category?: string }) => boolean, limit: number, skip: Set<string> = new Set(), subject?: HubSlug): CardData[] {
+  const out: CardData[] = [];
+  const addReports = (clusters: StoryCluster[]) => {
+    for (const c of clusters) {
+      if (out.length >= limit) break;
+      if (skip.has(c.id) || !match({ hubs: clusterHubs(c), countries: c.lead.countries, subtopics: c.lead.subtopics })) continue;
+      out.push(clusterCard(c));
+      skip.add(c.id);
+    }
+  };
+  // On a subject's page, reports that mention its topics come first and cited entries second. Reports that only share
+  // a publisher's section, such as a local item in a health feed, fill what is left.
+  const topics = new Set(subject ? getHub(subject)!.subtopics.map((t) => t.slug) : []);
+  const onTopic = (c: StoryCluster) => !subject || c.articles.some((a) => a.subtopics.some((t) => topics.has(t)));
+  const ordered = subject ? byTopic(desk.clusters, subject) : desk.clusters;
+  addReports(ordered.filter(onTopic));
+  for (const e of desk.events) {
+    if (out.length >= limit) break;
+    if (skip.has(e.id)) continue;
+    const topic = topicArticle(e) ?? e.id;
+    if (skip.has(topic) || !match({ ...eventClass(e), countries: eventCountries(e), category: e.category })) continue;
+    out.push(eventCard(e));
+    skip.add(e.id).add(topic);
+  }
+  addReports(ordered.filter((c) => !onTopic(c)));
+  return out;
+}
+
+/** Adds pictures to mixed cards: a file photograph for grouped reports, the story's own image for cited entries. */
+export async function pictured(desk: Desk, cards: CardData[]): Promise<CardData[]> {
+  const clusters = cards.flatMap((c) => desk.clusters.find((x) => c.key === `story:${x.id}`) ?? []);
+  const entries = cards.flatMap((card) => { const e = desk.events.find((x) => card.key === `event:${x.date}:${x.id}`); return e ? [{ card, article: topicArticle(e) ?? e.articles[0] }] : []; });
+  const done = new Map([...(await clusterCards(clusters, desk.developing)), ...(await withImages(entries))].map((c) => [c.key, c]));
+  return cards.map((c) => done.get(c.key) ?? c);
+}
+
+/* ---------- Connections ---------- */
+
+const byWiki = new Map(profiles.map((p) => [p.wiki, p]));
+/** Single surnames and short names match too much ordinary text. */
+const matchable = profiles.filter((p) => !p.historical && (p.name.includes(" ") || p.name.length > 5 || /^[A-Z]{3,}$/.test(p.name))).map((p) => ({ p, re: phraseRegex([p.name, p.wiki.replace(/ \([^)]*\)$/, "")], "") }));
+
+/** Grouped reports that name a profile. A name that is also an ordinary word, such as Apple, counts only within its own subjects. */
+export function clustersNaming(clusters: StoryCluster[], p: Profile): StoryCluster[] {
+  const re = phraseRegex([p.name, plainTitle(p.wiki)], ""), distinct = matchable.some((m) => m.p === p);
+  return clusters.filter((c) => c.articles.some((a) => re.test(`${a.title}. ${a.summary}`) && (distinct || a.hubs.some((h) => p.hubs.includes(h)))));
+}
+
+export function profilesFor(text: string, articles: string[] = []): Profile[] {
+  const found = new Map<string, Profile>();
+  for (const a of articles) { const p = byWiki.get(a); if (p) found.set(p.slug, p); }
+  for (const { p, re } of matchable) if (re.test(text)) found.set(p.slug, p);
+  return [...found.values()];
+}
+
+/** Drops the parts that only say who is speaking, as in "according to the United Nations" or "UN warns that". */
+export const withoutSources = (text: string) => text
+  .replace(/\b(according to|citing)\s+(the\s+)?[^,.;:]+/gi, "")
+  .replace(/(^|[.;:]\s+)(the\s+)?[A-Z][\w’'&-]*(\s+[\w’'&-]+){0,4}?\s+(says?|said|warns?|warned|reports?|reported|estimates?|estimated)\b/g, "$1");
+
+/** History worth reading alongside a story, chosen by the terms, people and institutions it is about. */
+export function timelinesFor(text: string): Timeline[] {
+  const about = withoutSources(text);
+  const slugs = new Set(profilesFor(about).map((p) => p.slug));
+  return timelines
+    .map((t) => {
+      const named = phraseRegex([t.title, t.wiki]).test(about) ? 3 : 0;
+      return { t, score: named + t.profiles.filter((p) => slugs.has(p)).length };
+    })
+    .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3).map((x) => x.t);
+}
+export const explainersFor = (hubs: HubSlug[], related: Profile[]): Explainer[] => {
+  const slugs = new Set(related.map((p) => p.slug));
+  return explainers.filter((x) => x.profiles.some((p) => slugs.has(p)) || (x.timeline && hubs.includes(x.hub) && related.some((p) => p.tags.length && x.profiles.includes(p.slug)))).slice(0, 2);
+};
+
+export function relatedDeveloping(desk: Desk, articles: string[], except?: string): DevelopingStory[] {
+  const mine = new Set(articles);
+  return desk.developing
+    .filter((s) => s.article !== except)
+    .map((s) => ({ s, shared: new Set([s.article, ...s.parents, ...s.events.flatMap((e) => e.articles)].filter((a) => mine.has(a))).size + (mine.has(s.article) ? 3 : 0) }))
+    .filter((x) => x.shared > 0).sort((a, b) => b.shared - a.shared || b.s.latest.localeCompare(a.s.latest)).slice(0, 5).map((x) => x.s);
+}
+
+/**
+ * The timeline a story continues. Only the headline counts, because the text of a story names many things it is not
+ * about, and showing the wrong history would mislead.
+ */
+export function historyOf(title: string, hubs: HubSlug[], subtopics: string[]): Timeline | undefined {
+  const t = timelinesFor(title)[0];
+  return t && hubs.includes(t.hub) && subtopics.includes(t.subtopics[0]!) ? t : undefined;
+}
+
+/** A current report that belongs to a timeline. */
+export function currentFor(desk: Desk, t: Timeline): { href: string; title: string } | undefined {
+  const fits = (title: string, hubs: HubSlug[], subtopics: string[]) => historyOf(title, hubs, subtopics) === t;
+  const c = desk.clusters.slice(0, 80).find((x) => x.lead.category === "Original reporting" && fits(x.lead.title, clusterHubs(x), x.lead.subtopics));
+  if (c) return { href: `/story/${c.id}`, title: c.lead.title };
+  const s = desk.leading.find((x) => { const { hubs, subtopics } = eventClass(x.events[0]!); return fits(x.label, hubs, subtopics); });
+  return s && { href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label };
+}
+
+/** Words that signal a claim is attributed or contested rather than established. */
+export const CONTESTED = /\b(accus\w+|alleg\w+|claim(?:s|ed)?|den(?:y|ies|ied)|disput\w+|reportedly|unconfirmed|suspected|purported\w*|unclear|unverified|conflicting)\b/i;
+/** Words that signal the entry repeats one side's account, however many publishers carry it. */
+export const ATTRIBUTED = /\b(says?|said|states? that|stated|according to|attributed to|describe[sd]?|reports? that|insists?|warns? that|blames?|calls? it)\b/i;
+
