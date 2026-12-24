@@ -6,7 +6,7 @@ import { Connections, EntrySources, EntryText, LiveBackground, StoryHistory, Sto
 import { Aside, Facts, PageHead, Section, Unavailable } from "@/components/ui";
 import { storySlug } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
-import { ATTRIBUTED, CONTESTED, eventCard, eventClass, eventCountries, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, timelinesFor, topicArticle } from "@/lib/stories";
+import { ATTRIBUTED, CONTESTED, eventCard, eventClass, eventCountries, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, timelinesFor, topicArticle } from "@/lib/stories";
 import { getHub } from "@/content/hubs";
 import { countryName } from "@/lib/snapshot";
 import { excerpt } from "@/lib/text";
@@ -40,6 +40,7 @@ export default async function EventPage({ params }: Params) {
   const main = topic ?? event.articles[0];
   const background = main ? (await getArticles(main)).get(main) : undefined;
   const card = eventCard(event);
+  const image = newsImage(background?.image);
   const countries = eventCountries(event);
   const { hubs, subtopics } = eventClass(event);
   const text = eventText(event);
@@ -50,7 +51,7 @@ export default async function EventPage({ params }: Params) {
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["Live feed", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
         title={card.title}
         meta={<>
           <span>Reported by <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>
@@ -58,16 +59,16 @@ export default async function EventPage({ params }: Params) {
           {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
         </>}
         actions={<>{topic && siblings > 0 && <Link className="btn" href={`/developing/${storySlug(topic)}`}>All {siblings + 1} updates on this story</Link>}<SaveButton item={{ key: card.key, href: card.href, title: card.title, type: "News entry" }} /></>}
-        picture={{ image: background?.image, alt: background?.image?.caption ?? background?.title ?? "", hub: hubs[0], country: countries[0] }}
+        picture={{ image, alt: image?.caption ?? background?.title ?? "", hub: hubs[0], country: countries[0] }}
       />
       <div className="split">
         <div>
           <Section title="What happened">
-            <p className="prose"><EntryText event={event} /></p>
+            <p className="report-text reading"><EntryText event={event} /></p>
             <div style={{ marginTop: 14 }}><EntrySources event={event} /></div>
           </Section>
-          <Section title="How well it is supported">
-            <p className="prose">{publishers > 1 ? `The entry cites ${plural(publishers, "publisher")}.` : "The entry rests on one report, so treat details as preliminary until others confirm them."}{CONTESTED.test(event.text) ? " It contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " It repeats what one side says." : ""} Read the originals before relying on it.</p>
+          <Section title="What is known, and how well">
+            <p className="reading">{publishers > 1 ? `The entry cites ${plural(publishers, "publisher")}.` : "The entry rests on one report, so treat details as preliminary until others confirm them."}{CONTESTED.test(event.text) ? " It contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " It repeats what one side says." : ""} Read the originals before relying on it.</p>
             <ul className="links" style={{ marginTop: 20, maxWidth: 680 }}>{event.sources.map((s) => <li key={s.url}><a className="go" href={s.url}><strong>{s.publisher}</strong><span>{new URL(s.url).hostname.replace(/^www\./, "")}</span></a></li>)}</ul>
           </Section>
           <StoryHistory timeline={historyOf(card.title, hubs, subtopics)} title={card.title} />

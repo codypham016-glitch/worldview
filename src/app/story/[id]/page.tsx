@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { oneEach, CoverageRows } from "@/components/coverage";
+import { Comparison, CoverageRows } from "@/components/coverage";
+import { UsChart } from "@/components/data-parts";
+import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
 import { Connections, ReportCertainty, StoryHistory, StoryTop } from "@/components/story-parts";
 import { Time } from "@/components/time";
 import { Aside, Facts, LinkList, Section, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
+import { getUsIndicator } from "@/content/indicators";
+import { oneEach } from "@/lib/compare";
 import { formatDateTime, plural } from "@/lib/format";
 import { matchText } from "@/lib/search";
-import { articleFor, countryName, site } from "@/lib/snapshot";
-import { clusterCards, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, timelinesFor } from "@/lib/stories";
+import { articleFor, site } from "@/lib/snapshot";
+import { clusterCards, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
 
 export const revalidate = 600;
 type Params = { params: Promise<{ id: string }> };
@@ -44,41 +48,66 @@ export default async function Story({ params }: Params) {
   const related = relatedDeveloping(desk, cited.flatMap((e) => e.topics.flatMap((t) => (t.article ? [t.article] : []))));
   // Someone or something the headline itself names, so the background is about the story and not a passing mention.
   const subject = profilesFor(lead.title).find((p) => articleFor(p.wiki));
-  const several = story.publishers.length > 1;
+  const context = await contextFor(desk, story);
+  const wider = continues(desk, story);
+  const history = historyOf(lead.title, hubs, subtopics);
+  const series = getUsIndicator(seriesInNews(story) ?? "");
+  // Different accounts of the event itself, so the opening does not rest on the lead publisher alone.
+  const accounts = reports.filter((a) => a.summary && a.summary !== lead.summary).slice(0, 2);
+  const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
 
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["Today", "/"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [])]}
         title={lead.title}
-        standfirst={lead.summary}
         meta={<>
-          <span>Headline and summary: <strong>{lead.publisher}</strong></span>
+          <span>Headline from <strong>{lead.publisher}</strong></span>
           <span>Published <Time iso={lead.published} /></span>
           {story.latest > lead.published && <span>Latest report <Time iso={story.latest} /></span>}
-          {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
           {lead.category !== "Original reporting" && <span className="tag">{lead.category}</span>}
+          {wider && <span className="flag">Update to <Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
         picture={{ image: card!.image, pictured: card!.pictured, alt: card!.pictured ?? card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
       />
+      {(lead.summary || accounts.length > 0 || context) && (
+        <div className={`section${context ? " split wide-side" : ""}`}>
+          <section id="happened">
+            <h2 className="half-title">What happened</h2>
+            <div className="reading">
+              {lead.summary ? <p className="report-text">{lead.summary} <cite className="small muted">{lead.publisher}</cite></p> : accounts.length === 0 && <p>{lead.publisher} gives no summary with its headline. Open the report for the details.</p>}
+              {accounts.map((a) => <p key={a.id} className="report-text">{a.summary} <cite className="small muted">{a.publisher}</cite></p>)}
+            </div>
+          </section>
+          {context && <section id="why"><Context context={context} heading="h2" /></section>}
+        </div>
+      )}
+      {reports.length > 1 && (
+        <Section id="coverage" title="How different sources report it" intro="The same event in each publisher’s own headline.">
+          <Comparison story={story} />
+        </Section>
+      )}
       <div className="split">
         <div>
-          {reports.length > 0 && <Section id="coverage" title={several ? "What happened, newsroom by newsroom" : "What happened"} intro={several ? "The same event in each publisher’s own words. Compare what they put first and what they leave out." : undefined}>
-            <CoverageRows articles={reports} summaries />
-            {more.length > 0 && <details style={{ marginTop: 18 }}><summary>{plural(more.length, "more report")} from the same publishers</summary><CoverageRows articles={more} summaries /></details>}
-          </Section>}
           {reports.length > 0 && <ReportCertainty story={story} />}
+          <StoryHistory timeline={history} title={lead.title} />
+          {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
+          {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
+          {cited.length > 0 && <Section title="Related entries with citations" intro="From Wikipedia’s Current Events portal, each linked to its reports."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
+          {oldestFirst.length > 0 && (
+            <Section id="sources" title="Original sources" intro={oldestFirst.length > 1 ? "Every report in this group, first to latest." : undefined}>
+              <CoverageRows articles={oldestFirst.slice(0, 8)} summaries />
+              {oldestFirst.length > 8 && <details style={{ marginTop: 16 }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: 16 }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
+            </Section>
+          )}
           {opinion.length > 0 && (
             <Section title="Opinion" intro={reports.length ? "Commentary, kept apart from reporting." : "This is an argument by its author. No connected publisher has a news report grouped with it, so nothing here is listed as known."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
             </Section>
           )}
-          <StoryHistory timeline={historyOf(lead.title, hubs, subtopics)} title={lead.title} />
-          {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
-          {cited.length > 0 && <Section title="Related entries with citations" intro="From Wikipedia’s Current Events portal, each linked to its reports."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
         </div>
-        <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text)} explainers={explainersFor(hubs, people)}>
+        <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text).filter((t) => t !== history)} explainers={explainersFor(hubs, people)}>
           <Aside title="Story status"><Facts rows={[["First report", formatDateTime(story.first)], ["Latest report", formatDateTime(story.latest)], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["Feeds checked", desk.news.checkedAt ? formatDateTime(desk.news.checkedAt) : ""]]} /></Aside>
         </Connections>
       </div>

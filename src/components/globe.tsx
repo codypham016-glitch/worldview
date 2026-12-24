@@ -7,8 +7,8 @@ import { isoOf, loadShapes, type Place, type Shapes } from "./geo";
 
 export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string } }
 
-/** Lighter means named more often. */
-const heat = (share: number) => (share > 0.66 ? "#d2e4ff" : share > 0.33 ? "#8bbcff" : share > 0.12 ? "#4f97f7" : "#2b70d6");
+/** Stronger teal means named more often, on the same scale as the world map. */
+const heat = (share: number) => (share > 0.66 ? "--s6" : share > 0.33 ? "--s5" : share > 0.12 ? "--s4" : "--s3");
 
 /**
  * Turns to whichever country the reader points at in the list. It never spins on its own.
@@ -38,36 +38,39 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     const path = geoPath(projection, ctx);
     const grid = geoGraticule10();
 
+    const styles = getComputedStyle(document.documentElement);
+    const color = (name: string) => styles.getPropertyValue(name).trim();
     const draw = () => {
       if (!size) return;
+      const sea = color("--bg-2"), ink = color("--ink");
       const c = size / 2;
       projection.translate([c, c]).scale(size * 0.485).rotate([spin[0], spin[1]]);
       ctx.clearRect(0, 0, size, size);
-      ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "#12223d"; ctx.fill();
-      ctx.beginPath(); path(grid); ctx.strokeStyle = "rgb(125 178 255 / 0.12)"; ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = sea; ctx.fill();
+      ctx.beginPath(); path(grid); ctx.strokeStyle = color("--grid"); ctx.lineWidth = 0.7; ctx.stroke();
       for (const f of shapes?.features ?? []) {
         const iso = isoOf(f, byNumeric);
         const n = iso ? counts.get(iso) : undefined;
         ctx.beginPath(); path(f);
-        ctx.fillStyle = n ? heat(n / max) : "#2c4265";
+        ctx.fillStyle = n ? color(heat(n / max)) : color("--land");
         ctx.fill();
-        ctx.strokeStyle = iso && iso === focus ? "#fff" : "#12223d";
+        ctx.strokeStyle = iso && iso === focus ? ink : sea;
         ctx.lineWidth = iso && iso === focus ? 1.8 : 0.6;
         ctx.stroke();
       }
-      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "#5f7294"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = color("--line-2"); ctx.lineWidth = 1; ctx.stroke();
       const f = focus ? info.get(focus) : undefined;
       const point = f && geoDistance([f.at[1], f.at[0]], [-spin[0], -spin[1]]) < 1.35 ? projection([f.at[1], f.at[0]]) : null;
       if (f && point) {
         const n = counts.get(f.iso3);
         const text = n ? `${f.name}, ${n} ${n === 1 ? "entry" : "entries"}` : f.name;
-        ctx.font = `600 15px "IBM Plex Sans Variable", sans-serif`;
+        ctx.font = `600 14px "Inter Variable", sans-serif`;
         const w = ctx.measureText(text).width + 20;
         const x = Math.max(4, Math.min(size - w - 4, point[0] - w / 2)), y = Math.max(4, point[1] - 44);
-        ctx.beginPath(); ctx.moveTo(point[0], point[1]); ctx.lineTo(point[0], y + 28); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.beginPath(); ctx.arc(point[0], point[1], 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(point[0], point[1]); ctx.lineTo(point[0], y + 28); ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(point[0], point[1], 3.5, 0, 7); ctx.fillStyle = ink; ctx.fill();
         ctx.beginPath(); ctx.roundRect(x, y, w, 28, 4); ctx.fill();
-        ctx.fillStyle = "#071426"; ctx.textBaseline = "middle"; ctx.fillText(text, x + 10, y + 15);
+        ctx.fillStyle = color("--bg"); ctx.textBaseline = "middle"; ctx.fillText(text, x + 10, y + 15);
       }
     };
     const glide = (target: [number, number], ms: number) => {
@@ -98,6 +101,8 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
       draw();
     });
     ro.observe(el);
+    const theme = new MutationObserver(draw);
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     loadShapes("countries-110m", "countries").then((s) => { if (stop) return; shapes = s; draw(); turnTo.current(); }, () => {});
 
     let drag: { x: number; y: number; from: [number, number]; moved: boolean } | undefined;
@@ -129,7 +134,7 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     const cancel = () => { drag = undefined; };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", cancel);
     return () => {
-      stop = true; cancelAnimationFrame(frame); ro.disconnect();
+      stop = true; cancelAnimationFrame(frame); ro.disconnect(); theme.disconnect();
       el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel);
     };
   }, [all, places, router]);
@@ -138,7 +143,7 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     <div className="world">
       <canvas ref={canvas} aria-hidden="true" />
       <ol aria-label={`Countries named most often in cited entries over ${days} days to ${latest}`}>
-        {places.slice(0, 7).map((p) => (
+        {places.slice(0, 6).map((p) => (
           <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
             <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
             {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}</Link> : <span />}

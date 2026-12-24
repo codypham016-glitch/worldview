@@ -14,6 +14,9 @@ export interface StoryCluster {
 
 const WINDOW_MS = 60 * 3_600_000;
 
+/** A headline that names the event, rather than asking about it, collecting live updates or introducing a video. */
+export const isSpecific = (title: string) => !/\?|^(why|how|what|who|when|where|watch|video|listen|live|in pictures|analysis|explainer|opinion)\b|\b(live updates?|as it happened|liveblog|what we know|what to know|explained)\b|[–-] live$/i.test(title);
+
 /**
  * Groups reports of the same event. Headlines are compared by the rarity of the
  * words they share, so "says" counts for nothing and "Gopalganj" for a lot.
@@ -65,7 +68,7 @@ export function clusterArticles(articles: Article[], threshold = 0.34): StoryClu
     const newest = [...items].sort((a, b) => b.published.localeCompare(a.published));
     const reporting = newest.filter((a) => a.category === "Original reporting" && a.summary.length > 40);
     return {
-      id: items[0]!.id, lead: reporting[0] ?? newest[0]!, articles: newest, publishers: [...new Set(newest.map((a) => a.publisher))],
+      id: items[0]!.id, lead: reporting.find((a) => isSpecific(a.title)) ?? reporting[0] ?? newest[0]!, articles: newest, publishers: [...new Set(newest.map((a) => a.publisher))],
       first: items[0]!.published, latest: newest[0]!.published,
     };
   }).sort((a, b) => b.latest.localeCompare(a.latest));

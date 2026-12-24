@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { profileTypeLabel, type Profile } from "@/content/profiles";
 import type { SourceRef, Timeline } from "@/content/types";
-import { getHub } from "@/content/hubs";
 import type { CardData } from "@/lib/card";
 import { formatDate, plural } from "@/lib/format";
 import { cleanIntro } from "@/lib/text";
@@ -36,9 +35,9 @@ export function PageHead({ title, intro, crumbs, actions, art, artTop, updated }
   return <header className="page-head">{art ? <div className={artTop ? "with-art top" : "with-art"}>{text}{art}</div> : text}</header>;
 }
 
-export function Section({ id, title, intro, more, children, quiet }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode; quiet?: boolean }) {
+export function Section({ id, title, intro, more, children }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section id={id} className={`section${quiet ? " quiet" : ""}`}>
+    <section id={id} className="section">
       <div className="section-head">
         <h2>{title}</h2>
         {more && <Link className="more" href={more.href}>{more.label}</Link>}
@@ -68,31 +67,47 @@ export const Unavailable = ({ source, url, reason, children }: { source: string;
   </Notice>
 );
 
+/** Pages that belong together, one level below the main navigation. */
+const TABS = {
+  Today: [["Briefing", "/"], ["Live feed", "/live"]],
+  Library: [["Saved", "/saved"], ["Following", "/following"]],
+  Research: [["Explainers and papers", "/research"], ["History", "/history"], ["Country data", "/research/data"], ["US economy", "/economy"]],
+} satisfies Record<string, Crumb[]>;
+export function SectionTabs({ of, current }: { of: keyof typeof TABS; current: string }) {
+  return (
+    <nav className="tabs" aria-label={`${of} pages`}>
+      <ul>{TABS[of].map(([label, href]) => <li key={href}><Link href={href!} aria-current={href === current ? "page" : undefined}>{label}</Link></li>)}</ul>
+    </nav>
+  );
+}
+
 /* ---------- Stories ---------- */
 
+/** Source and time lead every card. A brief card adds only the number of reports, a fuller one the place and any longer story. */
 export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
-  const hub = card.hubs[0] ? getHub(card.hubs[0])?.short : card.category;
-  const places = card.countries.slice(0, 2).map(countryName).join(", ");
+  const place = card.countries[0] && countryName(card.countries[0]);
   return (
     <div className="meta">
       <strong>{card.publisher}</strong>
       <span><Time iso={card.date} />{card.updated && !brief && <>, updated <Time iso={card.updated} /></>}</span>
       {card.kind && <span className="tag">{card.kind}</span>}
-      {card.topic && !brief && <span>{card.topic}</span>}
-      {!brief && hub && <span>{hub}</span>}
-      {!brief && places && <span>{places}</span>}
-      {(!brief || card.reports > 1) && <span>{plural(card.reports, "report")}</span>}
+      {!brief && place && <span>{place}</span>}
+      {card.reports > 1 && <span>{plural(card.reports, "report")}</span>}
       {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!, true)}</span>}
     </div>
   );
 }
 
 export type CardVariant = "feature" | "image" | "row" | "text" | "brief";
-const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 640px", row: "(max-width: 760px) 34vw, 200px" };
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "(max-width: 760px) 34vw, 200px" };
 
-/** One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only). */
+/**
+ * One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only).
+ * A story without a suitable picture is set in type alone, whatever the variant.
+ */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
   const long = card.title.length > 130;
+  const art = Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
       <H className={`headline${long ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
@@ -100,10 +115,11 @@ export function StoryCard({ card, variant = "text", heading: H = "h3", priority,
       <CardMeta card={card} brief={variant === "brief" || variant === "row"} />
     </>
   );
+  const style = variant === "row" ? (art ? " row-card" : " brief") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
   return (
-    <article className={`story${variant === "row" ? " row-card" : variant === "text" || variant === "image" ? "" : ` ${variant}`}`}>
-      {variant !== "text" && variant !== "brief" && <CardImage card={card} priority={priority} ratio={ratio} sizes={SIZES[variant]} />}
-      {variant === "row" ? <div>{text}</div> : text}
+    <article className={`story${style}`}>
+      {art && <CardImage card={card} priority={priority} ratio={ratio} sizes={SIZES[variant]} />}
+      {art && variant === "row" ? <div>{text}</div> : text}
     </article>
   );
 }

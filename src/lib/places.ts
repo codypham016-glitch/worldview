@@ -1,7 +1,9 @@
+import type { NewsPlace } from "@/components/globe";
 import type { MapLayer } from "@/components/world-map";
 import { countryIndicators } from "@/content/indicators";
 import { formatDate } from "./format";
 import { countries, hasIndicator, indicatorData, recentOf } from "./snapshot";
+import { countriesInNews, eventCountries, eventHref, splitHeadline, type Desk } from "./stories";
 
 export const places = countries.map((c) => ({ iso3: c.iso3, numeric: c.numeric, name: c.name, at: c.latlng }));
 
@@ -12,13 +14,18 @@ const CUTS: Record<string, number[]> = {
   "internet-users": [20, 40, 60, 80, 90], "military-spending": [1, 1.5, 2, 3, 5], "co2-per-person": [1, 2, 5, 8, 15],
 };
 
+/** The question each layer answers, used as its title. */
+const QUESTIONS: Record<string, string> = {
+  "population": "Where do most people live?", "gdp": "Which economies are the largest?", "gdp-per-capita": "Where is output per person highest?", "inflation": "Where are prices rising fastest?", "gdp-growth": "Which economies are growing fastest?", "unemployment": "Where is unemployment highest?", "trade": "Which economies depend most on trade?", "life-expectancy": "Where do people live longest?", "child-mortality": "Where are young children most at risk?", "internet-users": "Where is internet use most common?", "military-spending": "Which countries devote the most of their economy to defense?", "co2-per-person": "Where are emissions per person highest?",
+};
+
 /** Latest value per country. Values more than five years older than the newest are left out. */
 export function indicatorLayers(): MapLayer[] {
   return countryIndicators.filter((i) => hasIndicator(i.code)).map((i) => {
     const latest = countries.flatMap((c) => { const p = recentOf(i.code, c.iso3); return p ? [[c.iso3, p] as const] : []; });
     const newest = Math.max(...latest.map(([, p]) => p[0]));
     return {
-      id: i.slug, label: i.name, about: `${i.definition}`, date: `Latest value for each country, up to ${newest}`, cuts: CUTS[i.slug]!, format: i.format,
+      id: i.slug, label: i.name, title: QUESTIONS[i.slug] ?? i.name, about: `${i.definition}`, date: `Latest value for each country, up to ${newest}`, cuts: CUTS[i.slug]!, format: i.format,
       source: { name: `World Bank, retrieved ${formatDate(indicatorData.retrieved)}`, url: `https://data.worldbank.org/indicator/${i.code}` },
       values: Object.fromEntries(latest.map(([iso, p]) => [iso, p[1]])),
     };
@@ -28,8 +35,22 @@ export function indicatorLayers(): MapLayer[] {
 export function newsLayer(counts: { iso3: string; count: number }[], latestDay: string): MapLayer {
   const max = Math.max(1, ...counts.map((c) => c.count));
   return {
-    id: "news", label: "Countries in the news", about: "How many cited news entries named each country.", date: `Seven days to ${formatDate(latestDay)}`,
+    id: "news", label: "Countries in the news", title: "Which countries are in the news?", about: "How many cited news entries named each country.", date: `Seven days to ${formatDate(latestDay)}`,
     cuts: [2, 4, 8, 15].filter((c) => c <= max), format: "number", noun: ["entry", "entries"],
     source: { name: "Wikipedia Current Events", url: "https://en.wikipedia.org/wiki/Portal:Current_events" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
   };
+}
+
+/** Countries named most in the last seven days, each with the latest entry that is mainly about it. */
+export function newsPlaces(desk: Desk): { list: NewsPlace[]; rest: typeof places } {
+  const news = countriesInNews(desk.events, desk.latestDay);
+  const named = new Set(news.map((n) => n.iso3));
+  const list = news.map((n) => {
+    const about = desk.events.filter((x) => eventCountries(x).includes(n.iso3));
+    const mainly = about.filter((x) => eventCountries(x)[0] === n.iso3);
+    const e = mainly.find((x) => !/^sport/i.test(x.category)) ?? mainly[0] ?? about[0];
+    const title = e && splitHeadline(e.text).title;
+    return { ...places.find((p) => p.iso3 === n.iso3)!, count: n.count, headline: e && title ? { title: title.length > 130 ? `${title.slice(0, 126).replace(/\s\S*$/, "")}…` : title, href: eventHref(e) } : undefined };
+  });
+  return { list, rest: places.filter((p) => !named.has(p.iso3)) };
 }

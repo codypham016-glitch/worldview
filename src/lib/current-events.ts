@@ -88,6 +88,10 @@ export interface DevelopingStory {
   reports: number;
   publishers: { name: string; count: number; urls: string[] }[];
   parents: string[];
+  /** Narrower stories filed under this one. */
+  children: string[];
+  /** An umbrella such as a regional crisis, which gathers separate events. It is offered as context and never as one story. */
+  broad: boolean;
 }
 
 export const storySlug = (article: string) => article.replace(/ /g, "_");
@@ -111,13 +115,15 @@ export function groupPublishers(events: CurrentEvent[]) {
 
 /** Topics that keep returning become stories. Each keeps every entry filed under it. */
 export function developingStories(events: CurrentEvent[], { minEvents = 2 } = {}): DevelopingStory[] {
-  const byArticle = new Map<string, { label: string; events: CurrentEvent[]; parents: Set<string> }>();
+  const byArticle = new Map<string, { label: string; events: CurrentEvent[]; parents: Set<string>; children: Map<string, number> }>();
   for (const event of events) {
     event.topics.forEach((topic, i) => {
       if (!topic.article || NOT_A_STORY.test(topic.article)) return;
-      const row = byArticle.get(topic.article) ?? { label: topic.label, events: [], parents: new Set<string>() };
+      const row = byArticle.get(topic.article) ?? { label: topic.label, events: [], parents: new Set<string>(), children: new Map<string, number>() };
       row.events.push(event);
       for (const parent of event.topics.slice(0, i)) if (parent.article) row.parents.add(parent.article);
+      const child = event.topics.slice(i + 1).find((t) => t.article && !NOT_A_STORY.test(t.article))?.article;
+      if (child) row.children.set(child, (row.children.get(child) ?? 0) + 1);
       byArticle.set(topic.article, row);
     });
   }
@@ -133,6 +139,7 @@ export function developingStories(events: CurrentEvent[], { minEvents = 2 } = {}
         first: sorted.at(-1)!.date, latest: sorted[0]!.date, days: new Set(sorted.map((e) => e.date)).size,
         reports: new Set(sorted.flatMap((e) => e.sources.map((s) => s.url))).size,
         publishers: groupPublishers(sorted), parents: [...row.parents],
+        children: [...row.children.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name), broad: row.children.size > 1,
       };
     })
     .sort((a, b) => b.latest.localeCompare(a.latest) || b.events.length - a.events.length);
@@ -143,7 +150,7 @@ export const FRESH_DAYS = 5;
 
 /**
  * Picks prominent stories without repeating the same news at two levels: once a story
- * is chosen, stories that contain it or sit inside it are skipped.
+ * is chosen, stories that contain it or sit inside it are skipped. Umbrellas give way to the stories inside them.
  */
 export function leadingStories(stories: DevelopingStory[], today: string, limit: number): DevelopingStory[] {
   const age = (d: string) => (Date.parse(today) - Date.parse(d)) / 86_400_000;
@@ -154,7 +161,7 @@ export function leadingStories(stories: DevelopingStory[], today: string, limit:
   };
   const perCategory = new Map<string, number>();
   const chosen: DevelopingStory[] = [];
-  for (const s of [...stories].filter((x) => x.days > 1 && age(x.latest) <= FRESH_DAYS).sort((a, b) => score(b) - score(a))) {
+  for (const s of [...stories].filter((x) => !x.broad && x.days > 1 && age(x.latest) <= FRESH_DAYS).sort((a, b) => score(b) - score(a))) {
     if (chosen.length >= limit) break;
     if (chosen.some((c) => c.parents.includes(s.article) || s.parents.includes(c.article))) continue;
     const used = perCategory.get(s.category) ?? 0;

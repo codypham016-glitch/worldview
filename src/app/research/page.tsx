@@ -3,12 +3,11 @@ import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { Columns } from "@/components/front";
 import { Picture } from "@/components/media";
-import { LinkList, PageHead, Section } from "@/components/ui";
-import { explainers } from "@/content/explainers";
-import { getHub } from "@/content/hubs";
+import { LinkList, PageHead, Section, SectionTabs } from "@/components/ui";
+import { explainers, readingMinutes } from "@/content/explainers";
 import { countryIndicators, getIndicator } from "@/content/indicators";
 import { models, papers, reports } from "@/content/library";
-import { getTimeline } from "@/content/timelines";
+import { getTimeline, questionFor, timelines } from "@/content/timelines";
 import { plural } from "@/lib/format";
 import { getMedicalResearch, getPreprints } from "@/lib/public-data";
 import { hasIndicator, imageFor } from "@/lib/snapshot";
@@ -28,16 +27,21 @@ export default async function Research() {
   const mortality = getIndicator("child-mortality")!;
   return (
     <div className="wrap">
+      <SectionTabs of="Research" current="/research" />
       <PageHead title="Research and data" intro="Go past the headline to the evidence. Everything here names its author or institution, and links to the original." />
-      <Section title="Start from the beginning" intro="Long explainers for readers new to a subject. Each follows the same ten parts, from origins to open questions." quiet>
+      <Section title="Start with a question" intro="Explainers for readers new to a subject, from its origins to what is still unresolved.">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <article className="story feature">
-            <Picture image={lead.image} alt={lead.image?.caption ?? lead.x.title} hub={lead.x.hub} priority sizes="(max-width: 760px) 100vw, 640px" />
-            <h3 className="headline"><Link href={`/research/explainers/${lead.x.slug}`}>{lead.x.title}</Link></h3>
-            <p>{lead.x.question}</p>
+            {lead.image && <Picture image={lead.image} alt={lead.image.caption ?? lead.x.title} hub={lead.x.hub} priority sizes="(max-width: 760px) 100vw, 580px" ratio="16 / 9" />}
+            <h3 className="headline"><Link href={`/research/explainers/${lead.x.slug}`}>{lead.x.question}</Link></h3>
+            <div className="meta"><strong>{lead.x.title}</strong><span>{readingMinutes(lead.x)} min read</span></div>
           </article>
-          <ul className="list">{guides.filter((g) => g !== lead).map(({ x }) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.title}</Link></h3><p>{x.question}</p><div className="meta"><span>{getHub(x.hub)!.name}</span></div></li>)}</ul>
+          <ul className="list">{guides.filter((g) => g !== lead).map(({ x }) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3><div className="meta"><strong>{x.title}</strong><span>{readingMinutes(x)} min read</span></div></li>)}</ul>
         </Columns>
+        <div className="sub">
+          <h3 className="column-title">Answered by a timeline</h3>
+          <p className="inline-links">{timelines.filter((t) => !explainers.some((x) => x.timeline === t.slug)).slice(0, 6).map((t) => <Link key={t.slug} href={`/history/${t.slug}`}>{questionFor(t)}</Link>)}</p>
+        </div>
       </Section>
 
       <Section title="Explore the data" more={{ href: "/research/data", label: "Data library" }} intro="Official statistics by country and year. Every chart can be read as a table.">

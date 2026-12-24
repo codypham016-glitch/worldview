@@ -43,7 +43,7 @@ export function LeadNews({ hub, desk, cards }: HubProps) {
   if (!lead) return <Section id="now" title="Current developments"><NoNews desk={desk} /></Section>;
   return (
     <>
-      <div id="now"><LeadStory card={lead} /></div>
+      <div id="now" className="section"><LeadStory card={lead} /></div>
       <Section title="Current developments" more={allNews(hub)}>
         <Columns at="repeat(3, minmax(0, 1fr))">
           {[0, 1].map((i) => rest[i] && <ul className="list tight" key={rest[i].key}><li><StoryCard card={rest[i]} /></li>{rest[i + 6] && <li><StoryCard card={rest[i + 6]!} variant="brief" /></li>}</ul>)}

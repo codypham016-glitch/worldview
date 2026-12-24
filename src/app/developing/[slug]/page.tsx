@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Activity } from "@/components/hub-parts";
 import { Certainty, Connections, CoverageTable, EntryList, EntryText, EntrySources, LiveBackground, StoryHistory, StoryTop } from "@/components/story-parts";
-import { Aside, Facts, Notice, OnPage, PageHead, Section, Unavailable } from "@/components/ui";
+import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, Unavailable } from "@/components/ui";
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
 import { formatDate, formatDateTime, plural } from "@/lib/format";
-import { eventClass, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, storyCountries, timelinesFor } from "@/lib/stories";
+import { eventClass, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, storyCountries, timelinesFor } from "@/lib/stories";
 import { getArticles, WINDOW_DAYS } from "@/lib/wikipedia";
 
 export const revalidate = 900;
@@ -42,11 +42,15 @@ export default async function Developing({ params }: Params) {
 
   const timeline = historyOf(title, hubs, [...new Set(events.flatMap((e) => eventClass(e).subtopics))]);
   const about = background?.description;
+  const image = newsImage(background?.image);
+  const self = desk.developing.find((s) => s.article === article);
+  // An umbrella topic gathers separate events, so the narrower stories inside it are offered first.
+  const threads = self?.broad ? desk.developing.filter((s) => self.children.includes(s.article)).slice(0, 8) : [];
 
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live", "/live"], ["Developing stories", "/live#developing"]]}
+        crumbs={[["Live feed", "/live"], [self?.broad ? "Wider situations" : "Ongoing stories", "/live#developing"]]}
         title={title}
         standfirst={about ? about[0]!.toUpperCase() + about.slice(1) : undefined}
         meta={<>
@@ -57,26 +61,30 @@ export default async function Developing({ params }: Params) {
         </>}
         actions={<><FollowButton item={{ kind: "story", id: article.replace(/ /g, "_"), title, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}` }} />
           <SaveButton item={{ key: `developing:${article}`, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}`, title, type: "Developing story" }} /></>}
-        picture={{ image: background?.image, alt: background?.image?.caption ?? title, hub: hubs[0], country: countries[0] }}
+        picture={{ image, alt: image?.caption ?? title, hub: hubs[0], country: countries[0] }}
       />
-      <OnPage items={[["happened", "What happened"], ["known", "What we know"], ["unclear", "Still unclear"], ["latest", "Updates"], ["coverage", "Coverage"], ...(timeline ? [["history", "History"] as [string, string]] : []), ["background", "Background"]]} />
+      <OnPage items={[["happened", "What happened"], ...(threads.length ? [["threads", "Stories inside it"] as [string, string]] : []), ...(background ? [["background", "Background"] as [string, string]] : []), ["known", "Known"], ["unclear", "Uncertain"], ["latest", "Updates"], ...(timeline ? [["history", "Timeline"] as [string, string]] : []), ["coverage", "Sources"]]} />
       <div className="split">
         <div>
           <Section id="happened" title="What happened most recently">
-            <p className="prose"><EntryText event={latest!} /></p>
+            <p className="report-text reading"><EntryText event={latest!} /></p>
             <div style={{ marginTop: 14 }}><EntrySources event={latest!} /></div>
           </Section>
+          {threads.length > 0 && (
+            <Section id="threads" title="Separate stories inside it" intro="This topic covers several events at once. Each of these has its own page.">
+              <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }))} />
+            </Section>
+          )}
+          {background && <Section id="background" title="Background"><LiveBackground article={background} paragraphs={2} /></Section>}
           <Certainty events={events} />
           <Section id="latest" title="Every update" intro={`Cited entries filed under this story in the past ${WINDOW_DAYS} days, newest first.`}>
             <EntryList events={events} />
           </Section>
-          <Section id="coverage" title="Coverage comparison" intro="Which publishers the entries rely on. More reports do not make a claim more reliable, so open the originals.">
+          <StoryHistory timeline={timeline} title={title} />
+          <Section id="coverage" title="Original sources" intro="Which publishers the entries rely on. More reports do not make a claim more reliable, so open the originals.">
             <CoverageTable rows={publishers} caption={`${plural(reports, "report")} from ${plural(publishers.length, "publisher")}`} />
           </Section>
-          <StoryHistory timeline={timeline} title={title} />
-          <Section id="background" title="Historical background">
-            {background ? <LiveBackground article={background} /> : <Notice title="No background article could be loaded.">Wikipedia did not return one just now. <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`}>Look for it on Wikipedia</a></Notice>}
-          </Section>
+          {!background && <Notice title="No background article could be loaded.">Wikipedia did not return one just now. <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`}>Look for it on Wikipedia</a></Notice>}
         </div>
         <Connections people={people} countries={countries} developing={relatedDeveloping(desk, articles, article)} timelines={timelinesFor(text)} explainers={explainersFor(hubs, people)}>
           <Aside title="Story status">

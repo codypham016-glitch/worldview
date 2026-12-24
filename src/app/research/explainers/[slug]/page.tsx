@@ -5,7 +5,7 @@ import { CountryChart, UsChart } from "@/components/data-parts";
 import { SaveButton } from "@/components/keep-buttons";
 import { HistoryLine, pointsOf } from "@/components/history-line";
 import { Aside, ImageCreditsLink, LinkList, OnPage, PageHead, ProfileGrid, Section, Sources } from "@/components/ui";
-import { EXPLAINER_PARTS, explainers, getExplainer, type ExplainerPart } from "@/content/explainers";
+import { EXPLAINER_PARTS, explainers, getExplainer, readingMinutes, type ExplainerPart } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
 import { getIndicator, getUsIndicator } from "@/content/indicators";
 import { getProfile } from "@/content/profiles";
@@ -36,7 +36,7 @@ export default async function ExplainerPage({ params }: Params) {
   });
   return (
     <div className="wrap">
-      <PageHead title={x.title} intro={x.question} crumbs={[["Research", "/research"], [hub.short, `/explore/${hub.slug}`]]} updated={`Last reviewed ${formatDate(x.reviewed)}`}
+      <PageHead title={x.title} intro={x.question} crumbs={[["Research", "/research"], [hub.short, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read. Last reviewed ${formatDate(x.reviewed)}`}
         actions={<SaveButton item={{ key: `explainer:${x.slug}`, href: `/research/explainers/${x.slug}`, title: x.title, type: "Explainer" }} />} />
       {timeline && <div style={{ paddingBottom: 40 }}><HistoryLine points={pointsOf(timeline, 5)} now={<Link href={`/history/${timeline.slug}`}>Full timeline: {timeline.title}</Link>} /></div>}
       <OnPage items={EXPLAINER_PARTS.map(([id, label]) => [id, SHORT[id] ?? label])} />

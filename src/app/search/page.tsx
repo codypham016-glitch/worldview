@@ -16,6 +16,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const q = await read(searchParams);
   return { title: q ? `Search: ${q}` : "Search", robots: { index: false } };
 }
+const idOf = (group: string) => group.toLowerCase().replace(/\s+/g, "-");
 const EXAMPLES = ["What is happening in Taiwan?", "History of the Federal Reserve", "How has AI developed since 2010?", "Japan", "Major developments in neuroscience", "European Union"];
 
 export default async function Search({ searchParams }: Props) {
@@ -39,23 +40,27 @@ export default async function Search({ searchParams }: Props) {
   const country = best?.group === "Countries" ? getCountry(best.href.split("/").at(-1)!) : undefined;
   const timeline = best?.group === "Timelines" ? getTimeline(best.href.split("/").at(-1)!) : undefined;
   const newsSection = (
-    <Section key="news" title="Latest news" more={country ? { href: `/live?country=${country.iso3}`, label: "All news" } : undefined}>
+    <Section key="news" id="news" title="Latest news" more={country ? { href: `/live?country=${country.iso3}`, label: "All news" } : undefined}>
       {news.length ? <StoryList cards={news} /> : <Notice title="No recent report matches.">Reports from the past four weeks were searched{desk.eventsError ? ", but the news source did not respond" : ""}.</Notice>}
     </Section>
   );
-  const library = groups.map((g) => ({ ...g, docs: g.docs.filter((d) => d !== best) })).filter((g) => g.docs.length).map((g) => <Section key={g.group} title={g.group}><LinkList items={g.docs.map((d) => ({ href: d.href, title: d.title, note: d.sub }))} /></Section>);
+  const kinds = groups.map((g) => ({ group: g.group, n: g.docs.filter((d) => d !== best).length })).filter((g) => g.n);
+  const library = groups.map((g) => ({ ...g, docs: g.docs.filter((d) => d !== best) })).filter((g) => g.docs.length).map((g) => <Section key={g.group} id={idOf(g.group)} title={g.group}><LinkList items={g.docs.map((d) => ({ href: d.href, title: d.title, note: d.sub }))} /></Section>);
   return (
     <div className="wrap">
       <header className="page-head"><h1>Results for &ldquo;{q}&rdquo;</h1><div style={{ maxWidth: 760, marginTop: 20 }}><SearchBox key={q} initial={q} /></div><p className="updated" role="status">{plural(total, "library result")} and {plural(news.length, "recent report")}{news.length === 6 ? " or more" : ""}</p></header>
       {total === 0 && news.length === 0 ? (
         <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word. Worldview&rsquo;s library covers five subjects so far, so some topics are not in it yet.</p><p className="inline-links stacked" style={{ marginTop: 16 }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
       ) : (
+        <>
+        {(kinds.length > 1 || news.length > 0) && <nav className="jump" aria-label="Types of result">{news.length > 0 && <a className="chip" href="#news">Latest news <span className="n">{news.length}</span></a>}{kinds.map((k) => <a key={k.group} className="chip" href={`#${idOf(k.group)}`}>{k.group} <span className="n">{k.n}</span></a>)}</nav>}
         <div className="split">
           <div>
             {best && (
-              <div className="story feature" style={{ marginBottom: "var(--space)" }}>
-                <h2 className="headline" style={{ fontSize: "var(--h-page)" }}><Link href={best.href}>{best.title}</Link></h2>
-                <p>{best.sub ? `${best.sub.replace(/\.?$/, ".")} ` : ""}Best match in {best.group.toLowerCase()}.</p>
+              <div className="story best">
+                <p className="kind">Best match in {best.group.toLowerCase()}</p>
+                <h2 className="headline"><Link href={best.href}>{best.title}</Link></h2>
+                {best.sub && <p>{best.sub}</p>}
                 {country && <><div style={{ margin: "16px 0" }}><Facts rows={[["Capital", listOf(country.capital)], ...country.leaders.slice(0, 2).map((l) => [l.title, l.name] as [string, string]), ["Government", country.government]]} /></div><p className="small muted">As of {formatDate(countriesRetrieved)}</p><p className="inline-links" style={{ marginTop: 8 }}>{[["Government", "government"], ["Economy", "economy"], ["History", "history"], ["Statistics", "statistics"]].map(([l, id]) => <Link key={id} href={`${best.href}#${id}`}>{l}</Link>)}</p></>}
                 {timeline && <ol className="agenda" style={{ marginTop: 22 }}>{timeline.events.filter((e) => (from ? Number(e.date.slice(0, 4)) >= from : e.turning)).slice(0, 8).map((e) => <li key={e.slug}><span className="d">{e.date.slice(0, 4)}</span><Link href={`/history/${timeline.slug}/${e.slug}`}>{e.title}</Link></li>)}</ol>}
               </div>
@@ -67,6 +72,7 @@ export default async function Search({ searchParams }: Props) {
             <Aside title="What was searched"><p className="small muted">Worldview&rsquo;s own library of profiles, timelines, countries, papers and data, plus news from the past four weeks. It does not search the wider web.</p></Aside>
           </aside>
         </div>
+        </>
       )}
     </div>
   );

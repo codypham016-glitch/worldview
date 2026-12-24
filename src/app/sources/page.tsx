@@ -24,16 +24,22 @@ export default async function SourcesPage() {
   return (
     <div className="wrap">
       <PageHead title="Sources and methods" intro="Worldview does not claim to be neutral or always right. It can show you where each claim comes from, how it was put together and where the gaps are." />
-      <OnPage items={[["stories", "Stories"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["history", "History"], ["missing", "Not connected"], ["limits", "Limits"]]} />
+      <OnPage items={[["stories", "Stories"], ["compare", "Comparison"], ["pictures", "Pictures"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["history", "History"], ["missing", "Not connected"], ["limits", "Limits"]]} />
       <div className="prose">
         <h2 id="stories">How stories are found and grouped</h2>
         <p>The core of the news is Wikipedia&rsquo;s Current Events portal, where volunteers list notable events and cite a published report for each. Worldview reads the past four weeks, keeps only entries that carry a citation, and credits the cited publisher.</p>
         <p>Entries filed under the same topic become one developing story. Its page shows every entry in date order with the publishers behind it. The homepage favors stories with more reports and more publishers, and drops any story with no new entry for five days. If only part of the four weeks could be read, the live page says so. No editor picks them, and no payment affects them.</p>
+        <p>A topic that gathers several narrower stories, such as a regional crisis, is listed as a wider situation and never leads the site. Its page points to the separate stories inside it. The live feed marks a report “New event” when more than one publisher first reported it within the last 24 hours, and “Update to” when it adds to a story already being followed.</p>
         <p>Headlines from publishers&rsquo; own feeds are grouped when their wording is similar and they appeared within a few days of each other. This is automatic, so two reports on one event can be missed and unrelated ones occasionally joined.</p>
-        <h3>What we know, and what is unclear</h3>
-        <p>On story pages, &ldquo;What we know&rdquo; lists entries that cite at least two publishers and do not rest on what one side says. &ldquo;What is still unclear&rdquo; lists entries that use words such as says, accused, denied or reportedly. Where a story has only publishers&rsquo; headlines and summaries, the same rules are applied to those words. They are mechanical, and do not judge whether a claim is true.</p>
+        <h3>What is known, and what remains uncertain</h3>
+        <p>On story pages, &ldquo;What is known&rdquo; lists entries that cite at least two publishers and do not rest on what one side says. &ldquo;What remains uncertain&rdquo; lists entries that use words such as says, accused, denied or reportedly. Where a story has only publishers&rsquo; headlines and summaries, the same rules are applied to those words. They are mechanical, and do not judge whether a claim is true.</p>
         <h3>Subjects and countries</h3>
         <p>Reports are matched to subjects and countries by the words they contain. A mistake here puts a report in the wrong place but never changes its text or source.</p>
+        <h2 id="compare">How coverage is compared</h2>
+        <p>The comparison reads only the headline and short summary in each publisher&rsquo;s feed. Fixed rules on wording label what a headline puts first, such as a death toll, an accusation or a question. The label appears only when headlines differ, and it can be wrong. When publishers give different numbers of people killed or injured, each number is shown with its publisher and time. Worldview does not say which is right.</p>
+        <p>Reports that credit the same news agency, or whose text is nearly identical, count as one report and not as separate confirmation. An agency story that a publisher does not credit in its feed can still be missed.</p>
+        <h2 id="pictures">How pictures are chosen</h2>
+        <p>News stories use licensed pictures of the event, or a labeled file photo of someone or something the headline names. Archive pictures of an event taken more than about a year before it are left out, as are satellite plates and collages. When nothing suitable exists, the story appears without a picture, or with a map of the country on its own page.</p>
       </div>
       <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? `Feed status when last checked, ${formatDateTime(news.checkedAt)}.` : "No feed has responded yet."}>
         <div className="table-wrap folds" tabIndex={0} role="region" aria-label="Publisher feeds">

@@ -52,9 +52,12 @@ Refresh the snapshots about once a month. Leaders change, and pages show the sna
 
 Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
 
-- IBM Plex Serif is for headlines and years. IBM Plex Sans is for everything else.
-- Sections are separated by a rule and white space. Boxes are only for menus, inputs, buttons and tooltips.
-- Blue marks links, selected items and the newest point in a chart or timeline.
+- Source Serif 4 is for headlines and years. Inter is for everything else.
+- Sections are separated by white space and type. The one raised surface is `.panel`, used for the coverage comparison.
+- Blue marks links, buttons and the current page. Teal is for data. Amber is for uncertain or developing information. Red is for errors.
+- The header and footer keep the dark ground in both themes, because the logo is drawn for it.
+- A story without a suitable picture is set in type alone. `fitsNews` in `src/lib/text.ts` decides which archive pictures may stand beside news.
+- The labels and figures in the coverage comparison come from the fixed rules in `src/lib/compare.ts`, which `tests/unit/compare.test.ts` covers.
 - A picture that needs its own page's context, such as human remains, gets `ownPageOnly: true` in its timeline, and no other page will use it.
 
 ## Checks

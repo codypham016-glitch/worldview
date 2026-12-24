@@ -20,7 +20,7 @@ export async function ScienceHub(props: HubProps) {
     <>
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
-        <div className="story-photo"><Picture image={imageFor("Artemis II")} alt="Earth setting behind the curved edge of the Moon, seen from the Orion spacecraft" hub={hub.slug} priority pictured="Earth sets behind the Moon, photographed by the Artemis II crew on 6 April 2026" sizes="(max-width: 1400px) 100vw, 1320px" /></div>
+        <div className="story-photo"><Picture image={imageFor("Artemis II")} alt="Earth setting behind the curved edge of the Moon, seen from the Orion spacecraft" hub={hub.slug} priority pictured="Earth sets behind the Moon, photographed by the Artemis II crew on 6 April 2026" sizes="(max-width: 1260px) 100vw, 1200px" /></div>
         <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 

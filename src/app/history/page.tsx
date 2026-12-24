@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Picture } from "@/components/media";
 import { TimelineExplorer } from "@/components/timeline-explorer";
-import { PageHead, Section } from "@/components/ui";
-import { getHub } from "@/content/hubs";
+import { PageHead, Section, SectionTabs } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
-import { allEvents, timelines } from "@/content/timelines";
+import { allEvents, questionFor, timelines } from "@/content/timelines";
 import { formatDate, formatValue, plural } from "@/lib/format";
 import { eventImage, imageFor, latestOf, seriesFor } from "@/lib/snapshot";
 
@@ -32,34 +31,36 @@ export default function History() {
   });
   return (
     <div className="wrap">
+      <SectionTabs of="Research" current="/history" />
       <PageHead title="History" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
-      <article className="lead-story">
-        <Picture image={image} alt={image?.caption ?? lead.title} hub={lead.timeline.hub} ratio="4 / 3" priority sizes="(max-width: 860px) 100vw, 760px" />
-        <div>
-          <p className="muted">Around this date: {formatDate(lead.date)}</p>
-          <h2 className="headline" style={{ marginTop: 10 }}><Link href={href(lead)}>{lead.title}</Link></h2>
-          <p className="standfirst">{lead.summary}</p>
-          <div className="updates">
-            <h3>Also at this time of year</h3>
-            <ul>{near.map((e) => <li key={href(e)}><span>{formatDate(e.date, true)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
-          </div>
-        </div>
-      </article>
-
-      <Section id="topics" title="Timelines" intro="Each one runs from the origins of a subject to the situation today.">
-        <ul>
+      <Section id="topics" title="Start with a question" intro="Each timeline runs from the origins of a subject to the situation today.">
+        <ul className="grid cols-2">
           {timelines.map((t) => {
             const pictured = imageFor(t.wiki) ?? t.events.filter((e) => e.turning).map(eventImage).find(Boolean);
             return (
               <li key={t.slug} className="topic-row">
-                <Picture image={pictured} alt={pictured?.caption ?? t.title} hub={t.hub} sizes="(max-width: 860px) 116px, 220px" quiet />
-                <div><h3 className="headline"><Link href={`/history/${t.slug}`}>{t.title}</Link></h3><p>{t.summary}</p></div>
-                <p className="span">{t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}<small>{plural(t.events.length, "event")}, {getHub(t.hub)!.short}</small></p>
+                <Picture image={pictured} alt="" hub={t.hub} sizes="112px" quiet />
+                <div>
+                  <h3 className="headline"><Link href={`/history/${t.slug}`}>{questionFor(t)}</Link></h3>
+                  <p><span style={{ color: "var(--ink)" }}>{t.title}</span>, <span className="span">{t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}, {plural(t.events.length, "event")}</span></p>
+                </div>
               </li>
             );
           })}
         </ul>
-        <p className="credit" style={{ marginTop: 20 }}><Link href="/sources/images">Credits for these images</Link></p>
+        <p className="credit" style={{ marginTop: 24 }}><Link href="/sources/images">Credits for these images</Link></p>
+      </Section>
+
+      <Section title="Around this date in history">
+        <article className={`lead-story${image ? " has-art" : ""}`}>
+          <div>
+            <p className="muted small">{formatDate(lead.date)}</p>
+            <h3 className="headline" style={{ fontSize: "var(--t-section)", marginTop: 6 }}><Link href={href(lead)}>{lead.title}</Link></h3>
+            <p className="standfirst">{lead.summary}</p>
+            <ul className="agenda" style={{ marginTop: 24 }}>{near.map((e) => <li key={href(e)}><span className="d">{formatDate(e.date, true)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
+          </div>
+          {image && <Picture image={image} alt={image.caption ?? lead.title} hub={lead.timeline.hub} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 500px" />}
+        </article>
       </Section>
 
       <Section id="then" title="The world then and now" more={{ href: "/history/then-and-now", label: "Choose a country and two years" }}>

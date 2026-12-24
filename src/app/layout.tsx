@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import "@fontsource-variable/ibm-plex-sans/wght.css";
-import "@fontsource/ibm-plex-serif/500.css";
-import "@fontsource/ibm-plex-serif/600.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { hubs } from "@/content/hubs";
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
   description: "Current events, history, research and data in one place, with every claim linked to its source.",
   openGraph: { siteName: "Worldview", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#071426" };
+export const viewport: Viewport = { themeColor: "#0b1624" };
 
 /** Navy is the brand ground, so it is the default until the reader picks a theme. Runs before the first paint to avoid a flash. */
 const THEME = `(function(){var t;try{t=localStorage.getItem("worldview.theme")}catch(e){}document.documentElement.dataset.theme=t==="light"?"light":"dark"})()`;
@@ -32,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="cols">
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/worldview-logo-tagline.webp" alt="Worldview" width={900} height={282} loading="lazy" style={{ width: 230 }} />
+                <img src="/brand/worldview-logo-tagline.webp" alt="Worldview" width={900} height={282} loading="lazy" style={{ width: 200 }} />
                 <p style={{ marginTop: 14, maxWidth: "40ch" }}>Don&rsquo;t just learn what happened. See why it matters, how it developed and what it connects to.</p>
               </div>
               <div>
@@ -40,9 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <ul>{hubs.map((h) => <li key={h.slug}><Link href={`/explore/${h.slug}`}>{h.name}</Link></li>)}</ul>
               </div>
               <div>
-                <h2>Reference</h2>
+                <h2>News and reference</h2>
                 <ul>
-                  <li><Link href="/map">Countries</Link></li><li><Link href="/profiles">People and organizations</Link></li><li><Link href="/history">Timelines</Link></li>
+                  <li><Link href="/live">Live feed</Link></li><li><Link href="/following">Following</Link></li><li><Link href="/map">Countries</Link></li><li><Link href="/profiles">People and organizations</Link></li><li><Link href="/history">Timelines</Link></li>
                   <li><Link href="/elections">Elections</Link></li><li><Link href="/economy">US economy</Link></li><li><Link href="/research/data">Country data</Link></li>
                 </ul>
               </div>

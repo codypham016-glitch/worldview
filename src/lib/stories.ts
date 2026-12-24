@@ -11,7 +11,7 @@ import { developingStories, leadingStories, type CurrentEvent, type DevelopingSt
 import { getNews } from "./public-data";
 import { shared } from "./shared";
 import { imageFor, type ImageInfo } from "./snapshot";
-import { excerpt, phraseRegex, tokens } from "./text";
+import { cleanIntro, excerpt, fitsNews, phraseRegex, tokens } from "./text";
 import { getArticles, getRecentEvents, type LiveArticle } from "./wikipedia";
 
 /* ---------- Places and subjects ---------- */
@@ -55,7 +55,7 @@ export function splitHeadline(text: string): { title: string; summary: string } 
 function entryHeadline(text: string, topic?: string): Pick<CardData, "title" | "summary" | "topic"> {
   const own = splitHeadline(text);
   if (!topic) return own;
-  return own.title.length <= 125 && !own.title.endsWith("…") ? { ...own, topic } : { title: topic, summary: text };
+  return own.title.length <= 150 && !own.title.endsWith("…") ? { ...own, topic } : { title: topic, summary: text };
 }
 const plainTitle = (article: string) => article.replace(/ \([^)]*\)$/, "");
 
@@ -117,6 +117,8 @@ export function reportOn(clusters: StoryCluster[], s: DevelopingStory): StoryClu
 
 /* ---------- File photographs for grouped reports ---------- */
 
+/** An article's lead picture, unless it is too old to stand beside news. */
+export const newsImage = (i?: ImageInfo) => (i && fitsNews(i) ? i : undefined);
 const usable = (i?: ImageInfo) => Boolean(i && !/\.(svg|gif)|logo|seal|flag|emblem|coat_of_arms|signature|map/i.test(i.src) && i.width / i.height > 0.55);
 
 /** Proper names in a headline written in sentence case. Headlines In Title Case give no clue and return nothing. */
@@ -148,18 +150,18 @@ export async function clusterCards(clusters: StoryCluster[], developing: Develop
     const card = clusterCard(c);
     if (card.image) return card;
     const event = story && live.get(story.article);
-    if (event && usable(event.image)) return { ...card, image: event.image };
+    if (event?.image && usable(event.image) && fitsNews(event.image)) return { ...card, image: event.image };
     if (profile) return { ...card, image: imageFor(profile.wiki), pictured: profile.name };
     const found = names.map((n) => ({ n, a: live.get(n) })).find(({ n, a }) => a && usable(a.image) && sameSubject(n, `${a.description ?? ""} ${a.intro}`, text))?.a;
     return found ? { ...card, image: found.image, pictured: found.title.replace(/ \([^)]*\)$/, "") } : card;
   });
 }
 
-/** Adds the licensed lead image of each story's own Wikipedia article. */
+/** Adds the licensed lead image of each story's own Wikipedia article, unless it is too old to stand beside news. */
 export async function withImages(cards: { card: CardData; article?: string }[]): Promise<CardData[]> {
   const titles = [...new Set(cards.flatMap((c) => (c.article ? [c.article] : [])))].sort();
   const articles = titles.length ? await getArticles(titles.slice(0, 20).join("|")) : new Map();
-  return cards.map(({ card, article }) => ({ ...card, image: article ? articles.get(article)?.image : undefined }));
+  return cards.map(({ card, article }) => { const image: ImageInfo | undefined = article ? articles.get(article)?.image : undefined; return { ...card, image: newsImage(image) }; });
 }
 export const topicArticle = (e: CurrentEvent) => [...e.topics].reverse().find((t) => t.article)?.article;
 
@@ -293,6 +295,51 @@ export function relatedDeveloping(desk: Desk, articles: string[], except?: strin
 export function historyOf(title: string, hubs: HubSlug[], subtopics: string[]): Timeline | undefined {
   const t = timelinesFor(title)[0];
   return t && hubs.includes(t.hub) && subtopics.includes(t.subtopics[0]!) ? t : undefined;
+}
+
+export interface StoryContext { title: string; text: string; href: string; label: string; source?: { name: string; url: string } }
+const sentences = (text: string, max: number) => {
+  let out = "";
+  for (const s of text.split(/(?<=[.!?])\s+(?=[A-Z“"])/)) { if (out && out.length + s.length > max) break; out += `${out ? " " : ""}${s}`; }
+  return out;
+};
+/**
+ * A short account of why a report matters, taken from something already written and sourced: the site's own timeline or
+ * profile, or the opening of the Wikipedia article on the longer story. Returns nothing when none of them fits.
+ */
+export async function contextFor(desk: Desk, c: StoryCluster): Promise<StoryContext | undefined> {
+  const t = historyOf(c.lead.title, clusterHubs(c), c.lead.subtopics);
+  if (t) return { title: "Why it matters", text: t.summary, href: `/history/${t.slug}`, label: `Timeline: ${t.title}` };
+  const s = desk.developing.find((x) => reportOn([c], x));
+  if (s) {
+    const article = (await getArticles(s.article)).get(s.article);
+    const about = article && sentences(cleanIntro(article.intro).split(/\n+/)[0]!, 300);
+    if (about && about.length <= 420) return { title: "The wider story", text: about, href: `/developing/${encodeURIComponent(s.slug)}`, label: `${s.events.length} updates: ${s.label}`, source: { name: "Wikipedia", url: article.url } };
+  }
+  const p = profilesFor(c.lead.title)[0];
+  if (p) return { title: `Why ${p.name} matters`, text: p.why, href: `/profiles/${p.slug}`, label: `Profile: ${p.name}` };
+  // Otherwise, what the first person, place or thing named in the headline is.
+  const names = namesIn(c.lead.title).slice(0, 4).sort();
+  if (!names.length) return undefined;
+  const found = await getArticles(names.join("|"));
+  const report = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
+  const about = names.map((n) => ({ n, a: found.get(n) })).find(({ n, a }) => a && sameSubject(n, `${a.description ?? ""} ${a.intro}`, report))?.a;
+  const text = about && sentences(cleanIntro(about.intro).split(/\n+/)[0]!, 340);
+  return text && text.length <= 420 ? { title: `Background: ${about!.title}`, text, href: `/search?q=${encodeURIComponent(about!.title)}`, label: `More on Worldview about ${about!.title}`, source: { name: "Wikipedia", url: about!.url } } : undefined;
+}
+
+/** Whether a grouped report opens something new or adds to a story that is already being followed. */
+export const continues = (desk: Desk, c: StoryCluster): DevelopingStory | undefined => {
+  const running = desk.developing.filter((s) => s.days > 1 && reportOn([c], s));
+  return running.find((s) => !s.broad) ?? running[0];
+};
+
+/** The official US series a headline is about, so that a report on inflation carries the inflation figures. */
+export function seriesInNews(c: StoryCluster): string | undefined {
+  const t = c.lead.title;
+  if (!c.lead.countries.includes("USA") && !/\b(the Fed|Federal Reserve)\b/.test(t)) return undefined;
+  return /\binflation|consumer prices?\b/i.test(t) ? "us-inflation" : /\b(interest rates?|rate (cut|hike)|the Fed\b|Federal Reserve)/i.test(t) ? "us-interest-rate" : /\b(unemployment|jobless|jobs report)\b/i.test(t) ? "us-unemployment"
+    : /\btrade (deficit|gap|balance)\b/i.test(t) ? "us-trade-balance" : /\b(housing starts|homebuild\w+)\b/i.test(t) ? "us-housing" : /\b(national|federal) debt\b/i.test(t) ? "us-debt" : undefined;
 }
 
 /** A current report that belongs to a timeline. */

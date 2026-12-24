@@ -44,6 +44,19 @@ export function photoNote(image: { page: string; src: string; date?: string }): 
   return `Photo from ${[MONTHS[Number(month) - 1], year].filter(Boolean).join(" ")}.`;
 }
 
+/**
+ * Whether an archive picture may stand beside current news. A picture taken long before the event suggests something that
+ * is not true, however it is labeled, and a satellite plate or collage says nothing at the size of a card.
+ */
+export function fitsNews(image: { page: string; src: string; date?: string; caption?: string; width?: number }, today = new Date().toISOString()): boolean {
+  if (!image.page.includes("commons.wikimedia.org")) return true;
+  if (/\.gif\b|copernicus|sentinel-?\d|landsat|satellite (?:image|view)|collage|montage/i.test(`${decodeURIComponent(image.src)} ${image.caption ?? ""}`)) return false;
+  // Maps, seals and other drawings do not claim to show the moment.
+  if (/\.svg/i.test(image.src)) return true;
+  const year = Number(image.date?.match(/\b(1[89]\d\d|20\d\d)\b/)?.[1]);
+  return !year || Number(today.slice(0, 4)) - year <= 1;
+}
+
 export const foldAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const STOP = new Set(

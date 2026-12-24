@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FollowingFeed } from "@/components/following-feed";
-import { LinkList, PageHead, Section } from "@/components/ui";
+import { LinkList, PageHead, Section, SectionTabs } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { getProfile } from "@/content/profiles";
 import { formatDate, plural } from "@/lib/format";
@@ -14,6 +14,7 @@ export default async function Following() {
   const desk = await getDesk();
   return (
     <div className="wrap">
+      <SectionTabs of="Library" current="/following" />
       <PageHead title="Following" intro="New reports on the subjects, places, people and stories you choose. Your choices stay in this browser, and there is no account." />
       <FollowingFeed suggestions={[
         ...hubs.map((h) => ({ kind: "hub" as const, id: h.slug, title: h.name, href: `/explore/${h.slug}` })),
