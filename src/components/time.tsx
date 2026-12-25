@@ -19,6 +19,13 @@ export function Time({ iso, prefix = "" }: { iso: string; prefix?: string }) {
   return <time dateTime={iso} title={exact}>{prefix}{relative}</time>;
 }
 
+/** The time of day alone, for a list already grouped by day, with how long ago it was under it. */
+export function Clock({ iso }: { iso: string }) {
+  const now = useSyncExternalStore(tick, minute, () => 0), d = new Date(iso);
+  const age = now ? now - Math.floor(Date.parse(iso) / 60_000) : Infinity;
+  return <><time dateTime={iso} title={now ? local(iso) : formatDateTime(iso)}>{now ? localClock(d) : `${iso.slice(11, 16)} UTC`}</time>{age < 1440 && <span>{age < 1 ? "just now" : age < 60 ? `${age} min ago` : `${Math.floor(age / 60)} hr ago`}</span>}</>;
+}
+
 /** The exact moment, in the reader's time zone. */
 export function Moment({ iso }: { iso: string }) {
   const ready = useLocal();
@@ -27,9 +34,9 @@ export function Moment({ iso }: { iso: string }) {
 }
 
 /** The same without the year, for a line that says when a page was updated. */
-export function Updated({ iso }: { iso: string }) {
+export function Updated({ iso, word = "Updated" }: { iso: string; word?: string }) {
   const ready = useLocal(), d = new Date(iso);
-  return <>Updated <time dateTime={iso}>{(ready ? local(iso) : formatDateTime(iso)).replace(/ \d{4},/, d.getUTCFullYear() === new Date().getUTCFullYear() ? "," : "$&")}</time></>;
+  return <>{word} <time dateTime={iso}>{(ready ? local(iso) : formatDateTime(iso)).replace(/ \d{4},/, d.getUTCFullYear() === new Date().getUTCFullYear() ? "," : "$&")}</time></>;
 }
 
 /** Says when figures were read, and whether they are a stored copy standing in for a source that did not answer. */

@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:e2e": "node tests/e2e/smoke.mjs",
     "data:wikipedia": "tsx scripts/snapshot-wikipedia.ts",
+    "data:pictures": "tsx scripts/snapshot-pictures.ts",
     "data:indicators": "tsx scripts/snapshot-indicators.ts",
     "data:us": "NODE_OPTIONS=--conditions=react-server tsx scripts/snapshot-us-series.ts",
     "record:news": "NODE_OPTIONS=--conditions=react-server tsx scripts/record-news.ts",

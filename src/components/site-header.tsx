@@ -6,20 +6,21 @@ import { Icon } from "./icons";
 import { SearchBox } from "./search-box";
 
 type Entry = [label: string, href: string];
-/** Pages under Topics that are not one of the five subjects. */
+/** Pages under Explore that are not one of the five subjects. */
 const REFERENCE: Entry[] = [["Timelines", "/history"], ["People and organizations", "/profiles"], ["Elections", "/elections"], ["All topics", "/explore"]];
-/** The main sections, each with the start of every address that belongs to it. Topics opens a menu of the subjects. */
+/** The main sections, each with the start of every address that belongs to it. Explore opens a menu of the subjects. */
 const NAV: [...Entry, within: string[]][] = [
-  ["News", "/live", ["/story", "/event", "/developing"]],
-  ["Topics", "/explore", ["/history", "/profiles", "/elections"]],
-  ["Countries", "/map", ["/country"]],
-  ["Data", "/research", ["/economy"]],
+  ["Today", "/", []],
+  ["Live", "/live", ["/story", "/event", "/developing"]],
+  ["Explore", "/explore", ["/history", "/profiles", "/elections"]],
+  ["Map", "/map", ["/country"]],
+  ["Research", "/research", ["/economy"]],
+  ["Saved", "/saved", ["/following"]],
 ];
-const KEPT: Entry[] = [["Following", "/following"], ["Saved", "/saved"]];
 /** Starting points shown under the empty search field. */
 const TRY = ["Ukraine", "Inflation", "Supreme Court", "How do large language models work?"];
 export interface HeaderSubject { slug: string; name: string }
-type Panel = "menu" | "search" | "topics" | "kept";
+type Panel = "menu" | "search" | "topics";
 const subscribe = (cb: () => void) => { const o = new MutationObserver(cb); o.observe(document.documentElement, { attributeFilter: ["data-theme"] }); return () => o.disconnect(); };
 
 function ThemeToggle() {
@@ -79,11 +80,7 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
           </ul>
         </nav>
         <div className="bar-tools">
-          <button className="icon-btn" aria-label="Search" {...opener("search", "site-search")}><Icon name={panel === "search" ? "close" : "search"} /></button>
-          <div className="kept">
-            <button className="icon-btn" aria-label="Following and saved" aria-current={KEPT.some(([, href]) => inside(href)) ? "true" : undefined} {...opener("kept", "site-kept")}><Icon name="bookmark" /></button>
-            <div id="site-kept" className="popover end" hidden={panel !== "kept"}><ul>{KEPT.map(link)}</ul></div>
-          </div>
+          <button className="search-btn" aria-label="Search" {...opener("search", "site-search")}><Icon name={panel === "search" ? "close" : "search"} size={18} /><span aria-hidden="true">Search</span></button>
           <ThemeToggle />
           <button className="icon-btn menu-btn" aria-label="Menu" {...opener("menu", "site-menu")}><Icon name={panel === "menu" ? "close" : "menu"} /></button>
         </div>
@@ -98,8 +95,8 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
       </div>
       <nav id="site-menu" className="sheet mobile-menu" aria-label="Menu" hidden={panel !== "menu"}>
         <div className="wrap">
-          <ul>{NAV.filter(([, href]) => href !== "/explore").map(([label, href]) => link([label, href]))}{KEPT.map(link)}</ul>
-          <h2>Topics</h2>
+          <ul>{NAV.filter(([, href]) => href !== "/explore").map(([label, href]) => link([label, href]))}{link(["Following", "/following"])}</ul>
+          <h2>Explore</h2>
           <ul>{subjects.map((s) => link([s.name, `/explore/${s.slug}`]))}{REFERENCE.map(link)}</ul>
         </div>
       </nav>

@@ -78,16 +78,16 @@ export function CoverageBar({ reports }: { reports: Compared["reports"] }) {
 }
 
 /**
- * Two newsrooms on the same event, facing each other.
+ * Up to three newsrooms on the same event, side by side.
  * Labels on emphasis and figures come from fixed rules in lib/compare.
  */
 export function Comparison({ story }: { story: StoryCluster }) {
   const c = compareCoverage(story);
-  const shown = chosen(c, story, 2);
+  const shown = chosen(c, story, 3);
   return (
     <div className="comparison">
       <CoverageBar reports={c.reports} />
-      <ul className="versions">
+      <ul className="versions" data-n={shown.length}>
         {shown.map(({ article: a, emphasis, agency }) => (
           <li key={a.id}>
             <p className="who">{a.publisher}{basedIn(a.publisherId) && <span>{basedIn(a.publisherId)}</span>}</p>

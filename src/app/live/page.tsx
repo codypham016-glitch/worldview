@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
-import { Moment, Time, Updated } from "@/components/time";
-import { Aside, Developing, LinkList, Notice, PageHead, Section, SourceCount, StoryCard, Unavailable } from "@/components/ui";
+import { CardImage } from "@/components/media";
+import { Clock, Moment, Updated } from "@/components/time";
+import { Aside, Developing, ImageCreditsLink, LinkList, Notice, PageHead, SourceCount, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
 import type { CardData } from "@/lib/card";
@@ -10,8 +11,10 @@ import type { StoryCluster } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { groupPublishers, type DevelopingStory } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
+import { illustrate } from "@/lib/pictures";
 import { countries, countryName, getCountry } from "@/lib/snapshot";
-import { clusterCard, clusterHubs, continues, developingCard, eventCard, eventCountries, eventClass, getDesk } from "@/lib/stories";
+import { clusterCard, clusterHubs, continues, eventCard, eventCountries, eventClass, getDesk } from "@/lib/stories";
+import { firstSentences } from "@/lib/text";
 import { getEventsOn } from "@/lib/wikipedia";
 
 export const metadata: Metadata = { title: "Live news and developing stories", description: "Cited reports from many publishers, grouped by story and filtered by subject, country, publisher and date." };
@@ -19,18 +22,20 @@ type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 80) ?? "";
 const PAGE = 30;
 
-/** One row of the feed: when, what, who. Other publishers' versions open in place. */
-function Row({ card, story, part, isNew, heading: H }: { card: CardData; story?: StoryCluster; part?: DevelopingStory; isNew: boolean; heading: "h3" | "h4" }) {
+/** One row of the feed: when, what, who, and one small picture where there is a fitting one. Other publishers' versions open in place. */
+function Row({ card, story, part, status, heading: H }: { card: CardData; story?: StoryCluster; part?: DevelopingStory; status?: string; heading: "h3" | "h4" }) {
   const others = story ? oneEach(story).filter((a) => a.publisherId !== story.lead.publisherId) : [];
   return (
-    <li>
-      <p className="when">{(card.updated ?? card.date).length > 10 ? <Time iso={card.updated ?? card.date} /> : "Date only"}</p>
+    <li className={card.art && card.art.kind !== "none" ? "pictured" : undefined}>
+      <p className="when">{(card.updated ?? card.date).length > 10 ? <Clock iso={card.updated ?? card.date} /> : "Date only"}</p>
       <article>
         <H className="headline"><Link href={card.href}>{card.title}</Link></H>
-        <div className="meta one-line"><span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>{!others.length && <SourceCount names={card.sources} />}</div>
-        {part ? <p className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p> : isNew && <p className="new">New event</p>}
+        {card.summary && story && others.length > 0 && <p className="text">{firstSentences(card.summary, 1, 32)}</p>}
+        <div className="meta one-line"><span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>{!others.length && <SourceCount names={card.sources} />}{status && <span className="status">{status}</span>}</div>
+        {part && <p className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p>}
         {others.length > 0 && <details><summary>{others.length + 1} sources</summary><CoverageRows articles={others} heading="h4" /></details>}
       </article>
+      {card.art && card.art.kind !== "none" && <CardImage card={card} ratio="4 / 3" sizes="(max-width: 600px) 104px, 136px" />}
     </li>
   );
 }
@@ -60,18 +65,18 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
   const byKey = new Map(clusters.map((c) => [`story:${c.id}`, c]));
   const entryStory = new Map<string, DevelopingStory>(desk.developing.filter((s) => !s.broad && s.days > 1).flatMap((s) => s.events.filter((e) => e.date > s.first).map((e) => [`event:${e.date}:${e.id}`, s] as const)));
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-  const days = new Map<string, { card: CardData; story?: StoryCluster; part?: DevelopingStory; isNew: boolean }[]>();
-  for (const card of cards.slice(0, show)) {
+  const days = new Map<string, { card: CardData; story?: StoryCluster; part?: DevelopingStory; status?: string }[]>();
+  for (const card of illustrate(cards.slice(0, show))) {
     const story = byKey.get(card.key), d = (card.updated ?? card.date).slice(0, 10);
     const part = story ? continues(desk, story) : entryStory.get(card.key);
-    days.set(d, [...(days.get(d) ?? []), { card, story, part, isNew: Boolean(story && oneEach(story).length > 1 && story.first > dayAgo) }]);
+    days.set(d, [...(days.get(d) ?? []), { card, story, part, status: !story ? undefined : card.updated && card.updated > story.first ? "Updated" : story.first > dayAgo ? "New story" : undefined }]);
   }
 
   const matching = desk.developing.filter((s) => s.days > 1 && subject(eventClass(s.events[0]!).hubs) && (!f.country || s.events.some((e) => eventCountries(e).includes(f.country))));
   // Umbrella topics are listed apart, so a regional crisis does not stand in for the separate events inside it.
   const broad = matching.filter((s) => s.broad), specific = matching.filter((s) => !s.broad);
   const leading = desk.leading.filter((s) => specific.includes(s));
-  const running = [...leading, ...specific.filter((s) => !leading.includes(s))].slice(0, 6);
+  const running = [...leading, ...specific.filter((s) => !leading.includes(s))].slice(0, 7);
   const more = specific.filter((s) => !running.includes(s)).slice(0, 24);
   const showStories = !validDate && !f.publisher && !f.kind && !f.from;
   const storyLinks = (list: DevelopingStory[]) => list.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }));
@@ -90,14 +95,14 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div className="wrap">
-      <PageHead title="News" updated={(desk.news.checkedAt ?? desk.eventsAt) && <Updated iso={(desk.news.checkedAt ?? desk.eventsAt)!} />} />
+      <PageHead title="Live news" updated={(desk.news.checkedAt ?? desk.eventsAt) && <Updated word="Last checked" iso={(desk.news.checkedAt ?? desk.eventsAt)!} />} />
 
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       {desk.eventsIncomplete && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title="Some days are missing.">Part of the past four weeks could not be read. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
 
       <div className="filter-bar">
       <nav aria-label="Subjects"><ul className="chips">
-        {[["", "Everything"], ...hubs.map((h) => [h.slug, h.name]), ["other", "Other"]].map(([slug, label]) => <li key={slug}><Link className="chip" href={subjectLink(slug!)} aria-current={f.subject === slug ? "true" : undefined}>{label}</Link></li>)}
+        {[["", "All"], ...hubs.map((h) => [h.slug, h.name]), ["other", "Other"]].map(([slug, label]) => <li key={slug}><Link className="chip" href={subjectLink(slug!)} aria-current={f.subject === slug ? "true" : undefined}>{label}</Link></li>)}
       </ul></nav>
       <details className="filter-fold" open={Object.entries(f).some(([k, v]) => v && k !== "subject")}>
         <summary>More filters<span>{chosenFilters.length ? chosenFilters.join(", ") : "Showing everything"}</span></summary>
@@ -114,15 +119,6 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
       </div>
 
-      {showStories && (
-        <Section id="developing" title="Ongoing stories">
-          {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="tile" /></li>)}</ul>
-            : desk.eventsError ? <Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>It is what tracks stories over several days.</Unavailable> : <p>No ongoing story matches these filters.</p>}
-          {more.length > 0 && <details style={{ marginTop: "var(--sp-24)" }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
-          {broad.length > 0 && <details style={{ marginTop: "var(--sp-4)" }}><summary>{plural(broad.length, "wider situation")} that gather several stories</summary><LinkList items={storyLinks(broad)} /></details>}
-        </Section>
-      )}
-
       <section className="section" id="feed">
         <div className="section-head">
           <h2>{validDate ? `Reports from ${formatDate(validDate)}` : "Latest reports"}</h2>
@@ -135,9 +131,18 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
             <div className="stack-lg">
               {[...days.entries()].map(([d, list]) => <div key={d}>{!validDate && <h3 className="day">{formatDate(d)}</h3>}<ul className="updates">{list.map((x) => <Row key={x.card.key} {...x} heading={validDate ? "h3" : "h4"} />)}</ul></div>)}
             </div>
+            <ImageCreditsLink />
             {cards.length > show && <p style={{ marginTop: "var(--sp-32)" }}><Link className="btn quiet" href={`${link({ show: String(show + PAGE * 2) })}#feed`} scroll={false}>Show more reports</Link></p>}
           </div>
           <aside className="stack-lg">
+            {showStories && (
+              <Aside id="developing" title="Ongoing stories">
+                {running.length ? <LinkList items={storyLinks(running)} />
+                  : desk.eventsError ? <Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>It is what tracks stories over several days.</Unavailable> : <p>No ongoing story matches these filters.</p>}
+                {more.length > 0 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
+                {broad.length > 0 && <details style={{ marginTop: "var(--sp-4)" }}><summary>{plural(broad.length, "wider situation")}</summary><LinkList items={storyLinks(broad)} /></details>}
+              </Aside>
+            )}
             <Aside title="Most mentioned countries">
               <ul className="links">{countries.filter((c) => mentions.has(c.iso3)).map((c) => ({ c, n: mentions.get(c.iso3)! })).sort((a, b) => b.n - a.n).slice(0, 8).map(({ c, n }) => <li key={c.iso3}><Link className="go" href={`/live?country=${c.iso3}`} aria-current={f.country === c.iso3 ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", gap: "var(--sp-16)", paddingBlock: "var(--sp-8)" }}><strong>{c.name}</strong><span>{n}</span></Link></li>)}</ul>
             </Aside>

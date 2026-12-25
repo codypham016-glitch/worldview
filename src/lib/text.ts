@@ -60,7 +60,7 @@ export function tokens(text: string): string[] {
     .map(stem);
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Matches any of the phrases as whole words. */
 export const phraseRegex = (phrases: string[], flags = "i") =>
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...phrases].sort((a, b) => b.length - a.length).map(escapeRe).join("|")})(?![\\p{L}\\p{N}])`, `u${flags}`);

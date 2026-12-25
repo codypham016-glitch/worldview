@@ -28,6 +28,8 @@ export interface CardData {
   kind?: SourceCategory;
   /** The publisher's own photograph of the event, where its policy allows reuse. */
   image?: ImageInfo;
+  /** The picture chosen for this card within its list, by lib/pictures. Unset where a page chooses for itself. */
+  art?: { kind: "own" | "none" } | { kind: "file"; of: string; image: ImageInfo } | { kind: "place"; iso: string };
 }
 
 /**

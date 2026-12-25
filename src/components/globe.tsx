@@ -7,7 +7,7 @@ import { isoOf, loadShapes, type Place, type Shapes } from "./geo";
 
 export interface GlobeStory { key: string; href: string; title: string; update: string; date: string; dateLabel: string; iso3?: string }
 
-const SUN = "#ffc83d", RAD = Math.PI / 180;
+const SUN = "#ffd05a", RAD = Math.PI / 180;
 
 /** The world picture as raw pixels, read once per visit. */
 let world: Promise<ImageData> | undefined;
@@ -85,7 +85,7 @@ export function Globe({ stories, places }: { stories: GlobeStory[]; places: Plac
       for (const f of shapes?.features ?? []) {
         const mine = isoOf(f, byNumeric) === focus;
         ctx.beginPath(); path(f);
-        if (mine) { ctx.fillStyle = "rgba(255,200,61,.28)"; ctx.fill(); }
+        if (mine) { ctx.fillStyle = "rgba(255,208,90,.28)"; ctx.fill(); }
         ctx.strokeStyle = mine ? SUN : "rgba(255,255,255,.26)"; ctx.lineWidth = mine ? 2 : 0.6; ctx.stroke();
       }
       ctx.beginPath(); ctx.arc(c, c, R + 1, 0, 7); ctx.strokeStyle = "#6fa3c9"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -102,7 +102,7 @@ export function Globe({ stories, places }: { stories: GlobeStory[]; places: Plac
         ctx.beginPath(); ctx.moveTo(at[0], at[1]); ctx.lineTo(at[0], y + 30); ctx.strokeStyle = SUN; ctx.lineWidth = 2; ctx.stroke();
         ctx.beginPath(); ctx.arc(at[0], at[1], 5, 0, 7); ctx.fillStyle = SUN; ctx.fill();
         ctx.fillRect(x, y, w, 32);
-        ctx.fillStyle = "#0b1a27"; ctx.textBaseline = "middle"; ctx.fillText(p.name, x + 12, y + 17);
+        ctx.fillStyle = "#14283a"; ctx.textBaseline = "middle"; ctx.fillText(p.name, x + 12, y + 17);
       }
     };
     const glide = (target: [number, number]) => {
