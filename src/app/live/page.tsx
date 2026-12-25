@@ -26,7 +26,7 @@ function Row({ card, story, part, isNew, heading: H }: { card: CardData; story?:
     <li>
       <p className="when">{(card.updated ?? card.date).length > 10 ? <Time iso={card.updated ?? card.date} /> : "Date only"}</p>
       <article>
-        <H className={`headline${card.title.length > 130 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
+        <H className="headline"><Link href={card.href}>{card.title}</Link></H>
         <div className="meta one-line"><span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>{!others.length && <SourceCount names={card.sources} />}</div>
         {part ? <p className="flag">Update to <Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p> : isNew && <p className="new">New event</p>}
         {others.length > 0 && <details><summary>{others.length + 1} sources</summary><CoverageRows articles={others} heading="h4" /></details>}

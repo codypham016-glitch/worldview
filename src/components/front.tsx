@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CardData } from "@/lib/card";
 import type { StoryContext } from "@/lib/stories";
+import { firstSentences } from "@/lib/text";
 import { Picture } from "./media";
 import { CardMeta } from "./ui";
 
@@ -19,13 +20,15 @@ export function Context({ context, plain }: { context: StoryContext;
 }
 
 /** The one story a page opens with. The headline comes first. Beside it stands the publisher's own photograph of the event, or a map of where it happened. */
-export function LeadStory({ card, heading: H = "h2", context, compare }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; sources: number } }) {
+export function LeadStory({ card, heading: H = "h2", context, compare, front }: { card: CardData; heading?: "h2" | "h3";
+  /** The homepage lead, set larger than anything else on the site. */
+  front?: boolean; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const art = card.image || card.countries[0];
   return (
-    <article className={`lead-story${art ? " has-art" : ""}`}>
-      <H className={`headline${card.title.length > 100 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
+    <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}`}>
+      <H className="headline"><Link href={card.href}>{card.title}</Link></H>
       <div>
-        {card.summary && <p className="standfirst">{card.summary}</p>}
+        {card.summary && <p className="standfirst">{front ? firstSentences(card.summary, 2, 40) : card.summary}</p>}
         {card.note && <p className="figure-note">{card.note}.</p>}
         <CardMeta card={card} />
         {context && <Context context={context} />}

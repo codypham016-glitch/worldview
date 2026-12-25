@@ -112,11 +112,10 @@ const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760p
  * A story without a suitable picture is set in type alone, whatever the variant.
  */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
-  const long = card.title.length > 130;
   const art = Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
-      <H className={`headline${long ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
+      <H className="headline"><Link href={card.href}>{card.title}</Link></H>
       {card.summary && variant !== "brief" && variant !== "row" && <p>{card.summary}</p>}
       {card.note && <p className="figure-note">{card.note}.</p>}
       <CardMeta card={card} />

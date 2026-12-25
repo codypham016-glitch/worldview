@@ -23,7 +23,7 @@ export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, pict
     <div className={`story-top${image || country ? " has-art" : ""}${photo ? " wide-art" : ""}`}>
       <header className="story-head">
         <Crumbs items={crumbs} />
-        <h1 className={title.length > 95 ? "long" : undefined}>{title}</h1>
+        <h1>{title}</h1>
         {standfirst && <p className="standfirst">{standfirst}</p>}
         <div className="meta one-line">{meta}</div>
         {flags && <div className="meta flags">{flags}</div>}
