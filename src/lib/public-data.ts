@@ -9,6 +9,7 @@ import { getJson, getText, type Fetched } from "./http";
 import { XMLParser } from "fast-xml-parser";
 import { excerpt, stripHtml } from "./text";
 import { halfReadBy, readRecord, stateOf, type Change, type FeedState, type NewsRecord } from "./record";
+import { storedRecord } from "./record-store";
 import { shared } from "./shared";
 
 /* ---------- News feeds ---------- */
@@ -25,7 +26,7 @@ export interface News {
   recordedAt?: string; recordingSince?: string;
 }
 
-/** Address of the news record. On Vercel it follows from the repository. Without one the site still works, but cannot show changes. */
+/** Address of the copy of the news record that GitHub keeps. On Vercel it follows from the repository. Without one the site still works, but cannot show changes. */
 export function recordUrl(): string | undefined {
   const { NEWS_RECORD_URL, VERCEL_GIT_PROVIDER, VERCEL_GIT_REPO_OWNER, VERCEL_GIT_REPO_SLUG } = process.env;
   if (NEWS_RECORD_URL) return NEWS_RECORD_URL;
@@ -47,9 +48,9 @@ export function withRecord(live: Article[], record: NewsRecord | undefined): Art
 }
 
 /** Reads every connected feed. The scheduled job uses this alone, and pages add the record to it. */
-export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
+export async function readFeeds({ fresh = false } = {}): Promise<Pick<News, "articles" | "status">> {
   const results = await Promise.all(publishers.flatMap((publisher) => publisher.feeds.map(async (feed) => {
-    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000, retries: 2 });
+    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000, retries: 2, fresh });
     let items: Article[] = [];
     let reason = res.ok ? undefined : res.reason;
     if (res.ok) {
@@ -72,11 +73,14 @@ export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
   return { articles: [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)), status: results.map((r) => r.status) };
 }
 
-async function getRecord(): Promise<NewsRecord | undefined> {
+export async function githubRecord({ fresh = false } = {}): Promise<NewsRecord | undefined> {
   const url = recordUrl();
-  const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000, retries: 2 }) : undefined;
+  const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000, retries: 2, fresh }) : undefined;
   return res?.ok ? readRecord(res.data) : undefined;
 }
+
+/** The record the timer on Vercel saves, or GitHub's copy when there is none. */
+const getRecord = async () => (await storedRecord()) ?? githubRecord();
 
 export const getNews = shared(60, async (): Promise<News> => {
   const [live, record] = await Promise.all([readFeeds(), getRecord()]);
