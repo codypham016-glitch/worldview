@@ -141,7 +141,9 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
   return (
     <div className="world">
       <canvas ref={canvas} aria-hidden="true" />
-      <ol aria-label={`Countries named in the most stories over ${days} days to ${latest}`}>
+      <div>
+      <p className="world-label" id="most-covered">Most covered this week</p>
+      <ol aria-labelledby="most-covered" title={`${days} days to ${latest}`}>
         {places.slice(0, 6).map((p) => (
           <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
             <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
@@ -150,6 +152,7 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
           </li>
         ))}
       </ol>
+      </div>
     </div>
   );
 }

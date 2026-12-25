@@ -24,7 +24,7 @@ export async function ScienceHub(props: HubProps) {
         <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 
-        <Section id="new-research" title="New research" intro="Two lists, kept apart because the evidence differs.">
+        <Section id="new-research" title="New research">
           <Columns at="repeat(2, minmax(0, 1fr))">
             <div><h3 className="column-title">Published trials and reviews</h3><ResearchList result={medical} source="PubMed" url="https://pubmed.ncbi.nlm.nih.gov/" note="Randomized trials, systematic reviews and meta-analyses from leading medical journals. Peer reviewed, though a single study rarely settles a question." /></div>
             <div><h3 className="column-title">Early findings, not yet reviewed</h3><ResearchList result={preprints} source="arXiv" url="https://arxiv.org/" note="Neuroscience, genomics, planetary science and chemistry. Treat every result as provisional." /></div>

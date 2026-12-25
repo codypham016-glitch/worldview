@@ -63,7 +63,7 @@ export default async function Topic({ params }: Params) {
           <Aside title="Related timelines"><LinkList items={t.related.flatMap((s) => getTimeline(s) ?? []).map(timelineLink)} /></Aside>
         </aside>
       </div>
-      <Section id="timeline" title="Timeline" intro="Choose a dot to read about an event, or filter the list by period.">
+      <Section id="timeline" title="Timeline">
         <TimelineExplorer today={new Date().toISOString().slice(0, 10)} items={t.events.map((e) => ({ id: e.slug, date: e.date, end: e.end, title: e.title, summary: e.summary, href: `/history/${t.slug}/${e.slug}`, turning: e.turning }))} />
       </Section>
       <Section id="turning" title="Major turning points">

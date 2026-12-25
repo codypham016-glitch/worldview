@@ -17,7 +17,7 @@ export default async function MapPage() {
   const regions = [...Map.groupBy(countries, (c) => c.region).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <div className="wrap">
-      <PageHead title="Countries" intro="See how countries compare, or open any one of them for a full profile." />
+      <PageHead title="Countries" />
       <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
       <div style={{ height: "var(--space)" }} />
       <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}: the UN members, its two observer states, and Kosovo and Taiwan. Inclusion is not a position on any dispute.`}>
@@ -30,7 +30,7 @@ export default async function MapPage() {
           ))}
         </div>
       </Section>
-      <Section id="groups" title="Groups and alliances" intro={`Who belongs to what. Memberships checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
+      <Section id="groups" title="Groups and alliances" intro={`Checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
         <dl className="terms">
           {groups.map((g) => (
             <div key={g.slug} id={`group-${g.slug}`}>

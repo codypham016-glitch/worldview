@@ -12,7 +12,7 @@ import { groupPublishers, type DevelopingStory } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
 import { countries, countryName, getCountry } from "@/lib/snapshot";
 import { clusterCard, clusterHubs, continues, developingCard, eventCard, eventCountries, eventClass, getDesk } from "@/lib/stories";
-import { getEventsOn, WINDOW_DAYS } from "@/lib/wikipedia";
+import { getEventsOn } from "@/lib/wikipedia";
 
 export const metadata: Metadata = { title: "Live news and developing stories", description: "Cited reports from many publishers, grouped by story and filtered by subject, country, publisher and date." };
 type Search = Record<string, string | string[] | undefined>;
@@ -90,7 +90,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div className="wrap">
-      <PageHead title="News" intro="What is being reported now, newest first. Every item names its source and time."
+      <PageHead title="News"
         updated={<>{desk.news.checkedAt && <>Most publisher feeds checked by <Moment iso={desk.news.checkedAt} />. </>}{desk.eventsAt && <>Current Events portal checked <Moment iso={desk.eventsAt} />.</>}</>} />
 
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
@@ -116,7 +116,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
       </div>
 
       {showStories && (
-        <Section id="developing" title="Ongoing stories" intro={`Specific stories with cited entries on more than one day in the past ${WINDOW_DAYS} days.`}>
+        <Section id="developing" title="Ongoing stories">
           {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="brief" /></li>)}</ul>
             : desk.eventsError ? <Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>It is what tracks stories over several days.</Unavailable> : <p>No ongoing story matches these filters.</p>}
           {more.length > 0 && <details style={{ marginTop: "var(--sp-24)" }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
@@ -127,7 +127,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
       <section className="section" id="feed">
         <div className="section-head">
           <h2>{validDate ? `Reports from ${formatDate(validDate)}` : "Latest reports"}</h2>
-          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}. “New event” marks something several publishers first reported in the last 24 hours. “Update to” marks a report that adds to an ongoing story.</p>
+          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}</p>
         </div>
         <div className="split">
           <div>

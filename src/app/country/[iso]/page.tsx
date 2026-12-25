@@ -55,7 +55,7 @@ export default async function CountryPage({ params }: Params) {
       <PageHead title={c.name} intro={c.overview?.description ? [c.overview.description, c.capital[0] ? `Capital: ${listOf(c.capital)}` : ""].filter(Boolean).map((x) => x.replace(/\.?$/, ".")).join(" ") : undefined} crumbs={[["Countries", "/map"], [c.region, "/map#countries"]]}
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
         art={<Picture alt={`Map locating ${c.name}`} country={c.iso3} ratio="8 / 5" priority />}
-        updated={<>Reference text and leaders as of {formatDate(countriesRetrieved)}.{desk.eventsAt && <> News checked <Moment iso={desk.eventsAt} />.</>}</>} />
+        updated={<>Updated {desk.eventsAt ? <Moment iso={desk.eventsAt} /> : formatDate(countriesRetrieved)}</>} />
       <OnPage items={[["news", "News"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
 
       <div className="split">

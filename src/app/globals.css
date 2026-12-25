@@ -644,8 +644,12 @@ summary:hover { text-decoration: underline; }
 .scale li { font-size: var(--fs-13); }
 .scale i { display: block; height: 10px; min-width: 50px; background: var(--k); }
 .scale span { display: block; padding: var(--sp-4) var(--sp-8) 0 0; }
-.world { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--sp-32) var(--sp-48); align-items: center; }
-.world canvas { width: 100%; max-width: 380px; margin-inline: auto; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.world { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-32) var(--sp-48); align-items: center; }
+.world-label { font-size: var(--fs-13); font-weight: 600; color: var(--text-muted); margin-bottom: var(--sp-8); }
+.world ol { counter-reset: place; }
+.world ol > li { counter-increment: place; }
+.world ol .place::before { content: counter(place) ". "; color: var(--text-muted); font-weight: 400; }
+.world canvas { width: 100%; max-width: 480px; margin-inline: auto; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
 .world canvas:active { cursor: grabbing; }
 .world ol > li { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: var(--sp-4) var(--sp-24); align-items: baseline; padding-block: var(--sp-12); border-top: 1px solid var(--border); }
 .world ol > li:first-child { border-top: 0; }

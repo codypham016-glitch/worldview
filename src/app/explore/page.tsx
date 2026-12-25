@@ -19,7 +19,7 @@ export default async function Explore() {
   const behind = timelinesFor(headlines);
   return (
     <div className="wrap">
-      <PageHead title="Topics" intro="Each subject brings together current news, long-running issues, history, people, data and research. Start with one that interests you." />
+      <PageHead title="Topics" />
       <ul className="shelves">
         {hubs.map((h) => (
           <li key={h.slug}>

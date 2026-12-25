@@ -32,7 +32,7 @@ export default function History() {
   return (
     <div className="wrap">
       <PageHead title="Timelines" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
-      <Section id="topics" title="Start with a question" intro="Each timeline runs from the origins of a subject to the situation today.">
+      <Section id="topics" title="Start with a question">
         <ul className="grid cols-2">
           {timelines.map((t) => {
             const pictured = imageFor(t.wiki) ?? t.events.filter((e) => e.turning).map(eventImage).find(Boolean);
@@ -72,7 +72,7 @@ export default function History() {
         <p className="source">Source: World Bank, World Development Indicators. Money is in current US dollars and is not adjusted for inflation.</p>
       </Section>
 
-      <Section id="events" title="Search every event" intro="Filter by topic, period or decade. Coverage starts with the five launch subjects and is not a complete history of the world.">
+      <Section id="events" title="Search every event">
         <TimelineExplorer today={today} order="desc" topics={timelines.map((t) => ({ slug: t.slug, title: t.title }))}
           items={allEvents.map((e) => ({ id: `${e.timeline.slug}/${e.slug}`, date: e.date, end: e.end, title: e.title, summary: e.summary, href: href(e), turning: e.turning, topic: { slug: e.timeline.slug, title: e.timeline.title } }))} />
       </Section>

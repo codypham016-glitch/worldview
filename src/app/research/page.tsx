@@ -28,8 +28,8 @@ export default async function Research() {
   return (
     <div className="wrap">
       <SectionTabs of="Data" current="/research" />
-      <PageHead title="Data and research" intro="Go past the headline to the evidence. Everything here names its author or institution, and links to the original." />
-      <Section title="Start with a question" intro="Explainers for readers new to a subject, from its origins to what is still unresolved.">
+      <PageHead title="Data and research" />
+      <Section title="Start with a question">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <article className="story feature">
             {lead.image && <Picture image={lead.image} alt={lead.image.caption ?? lead.x.title} hub={lead.x.hub} priority sizes="(max-width: 760px) 100vw, 580px" ratio="16 / 9" />}
@@ -44,7 +44,7 @@ export default async function Research() {
         </div>
       </Section>
 
-      <Section title="Explore the data" more={{ href: "/research/data", label: "Data library" }} intro="Official statistics by country and year. Every chart can be read as a table.">
+      <Section title="Explore the data" more={{ href: "/research/data", label: "Data library" }}>
         <Columns at="minmax(0, 8fr) minmax(0, 4fr)">
           <CountryChart indicator={mortality} isos={["WLD", "IND", "NGA", "USA"]} title="Child deaths have fallen almost everywhere, but not equally" />
           <div className="stack-lg">
@@ -54,7 +54,7 @@ export default async function Research() {
         </Columns>
       </Section>
 
-      <Section title="Papers that changed a field" more={{ href: "/research/papers", label: `All ${papers.length} papers` }} intro="What each one found, and where its limits are.">
+      <Section title="Papers that changed a field" more={{ href: "/research/papers", label: `All ${papers.length} papers` }}>
         <ol className="years">
           {[...papers].filter((p) => LANDMARKS.includes(p.slug)).sort((a, b) => a.year - b.year).map((p) => (
             <li key={p.slug}><span className="when">{p.year}</span><div><h3><Link href={`/research/papers#${p.slug}`}>{p.title}</Link></h3><p>{p.finding}</p><p className="small">{p.authors}, {p.venue}. {p.status}.</p></div></li>
@@ -62,14 +62,14 @@ export default async function Research() {
         </ol>
       </Section>
 
-      <Section title="New research" intro="Read from the original archives. A single new study is evidence, not a settled answer.">
+      <Section title="New research">
         <div className="halves">
           <div><h3 className="column-title">Medicine, peer reviewed</h3><ResearchList limit={4} result={medical} source="PubMed" url="https://pubmed.ncbi.nlm.nih.gov/" note="Trials and reviews from leading medical journals." /></div>
           <div><h3 className="column-title">AI and computing, preprints</h3><ResearchList limit={4} result={preprints} source="arXiv" url="https://arxiv.org/list/cs.AI/recent" note="Not peer reviewed. Treat every result as provisional." /></div>
         </div>
       </Section>
 
-      <Section title="Regular reports" more={{ href: "/research/papers#reports", label: `All ${reports.length} reports` }} intro="Publications that governments and institutions update on a schedule.">
+      <Section title="Regular reports" more={{ href: "/research/papers#reports", label: `All ${reports.length} reports` }}>
         <ul className="terms">{reports.slice(0, 7).map((r) => <li key={r.url}><a href={r.url}>{r.title}</a><span>{r.about} {r.publisher}, {inSentence(r.cadence)}.</span></li>)}</ul>
       </Section>
     </div>
