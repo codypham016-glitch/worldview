@@ -17,7 +17,7 @@ export function BusinessHub(props: HubProps) {
         <Section id="dashboard" title="The US economy now" more={{ href: "/economy", label: "All nine measures" }}>
           <IndicatorTable indicators={["us-inflation", "us-unemployment", "us-interest-rate", "us-gdp-growth", "us-trade-balance"].map((s) => getUsIndicator(s)!)} />
         </Section>
-        <OnPage items={[["dashboard", "US economy"], ["now", "Now"], ["rates", "Interest rates"], ["world-economy", "World economy"], ["industries", "Companies"], ["history", "History"], ["topics", "Topics"], ["research", "Research"]]} />
+        <OnPage items={[["dashboard", "US economy"], ["now", "Now"], ["rates", "Interest rates"], ["world-economy", "World economy"], ["history", "History"], ["issues", "Questions"], ["research", "Research"], ["industries", "Companies"], ["people", "People"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 
         <Section id="rates" title="What money costs">
@@ -43,10 +43,12 @@ export function BusinessHub(props: HubProps) {
       <HubHistory hub={hub} desk={desk} main="financial-crises" />
 
       <div className="wrap">
-        <Section id="industries" title="Companies by industry" more={{ href: "/profiles?type=company", label: "All companies" }}>
+        <Issues hub={hub} desk={desk} />
+        <Reading hub={hub} />
+        <Section reference id="industries" title="Companies by industry" more={{ href: "/profiles?type=company", label: "All companies" }}>
           <PeopleGroups groups={industries.map(([title, items]) => ({ title, items: items!.slice(0, 9) }))} />
         </Section>
-        <Section id="people" title="Who sets policy">
+        <Section reference id="people" title="Who sets policy">
           <PeopleGroups groups={[
             { title: "Central banks and statistics", items: ["federal-reserve", "european-central-bank", "bureau-of-labor-statistics"].flatMap((s) => profiles.find((p) => p.slug === s) ?? []) },
             { title: "People", items: profiles.filter((p) => p.hubs[0] === "business" && p.type === "person" && !p.historical) },
@@ -54,9 +56,7 @@ export function BusinessHub(props: HubProps) {
           ]} />
           <ImageCreditsLink />
         </Section>
-        <Issues hub={hub} desk={desk} />
         <Topics hub={hub} />
-        <Reading hub={hub} />
         <References hub={hub} />
       </div>
     </>

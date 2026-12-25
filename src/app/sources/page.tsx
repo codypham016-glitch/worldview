@@ -56,7 +56,7 @@ export default async function SourcesPage() {
         <h2 id="limits">Known limits</h2>
         <ul><li>Every connected feed is in English. {publishers.filter((p) => p.based === "United States").length} of {publishers.length} publishers are based in the United States and {publishers.filter((p) => p.region === "Europe").length} cover the world from Europe. Sub-Saharan Africa, East Asia, South Asia and the Pacific have no connected publisher of their own.</li><li>A long list of publishers does not mean many independent confirmations. Several may repeat one agency report.</li><li>Country memberships and leaders are checked by hand or snapshot and can be out of date.</li><li>Small events and slow changes are easy to miss in any news list.</li></ul>
       </div>
-      <Section title="More"><LinkList items={[{ href: "/how-it-works", title: "How it works" }, { href: "/sources/images", title: "Image credits" }, { href: "/about", title: "About and roadmap" }]} /></Section>
+      <Section reference title="More"><LinkList items={[{ href: "/how-it-works", title: "How it works" }, { href: "/sources/images", title: "Image credits" }, { href: "/about", title: "About and roadmap" }]} /></Section>
     </div>
   );
 }

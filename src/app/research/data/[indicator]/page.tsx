@@ -50,7 +50,7 @@ export default async function IndicatorPage({ params, searchParams }: Props) {
         <details style={{ marginTop: "var(--sp-24)" }}><summary>All {rows.length} countries</summary><div className="table-wrap tall" tabIndex={0} role="region" aria-label={`${i.name}, all countries`}><table><thead><tr><th scope="col" className="num">Rank</th><th scope="col">Country</th><th scope="col" className="num">{i.short}</th><th scope="col">Year</th></tr></thead><tbody>{rows.map((r, n) => <tr key={r.c.iso3}><td className="num">{n + 1}</td><th scope="row"><Link href={`/country/${r.c.iso3.toLowerCase()}`}>{r.c.name}</Link></th><td className="num">{formatValue(r.v, i.format)}</td><td>{r.year}</td></tr>)}</tbody></table></div></details>
         <p className="source"><WorldBankSource indicator={i} /></p>
       </Section>
-      <Section title="Other measures"><LinkList items={[...countryIndicators.filter((x) => x !== i && hasIndicator(x.code)).slice(0, 4).map((x) => ({ href: `/research/data/${x.slug}`, title: x.name })), { href: `/explore/${hub.slug}`, title: hub.name }]} /></Section>
+      <Section reference title="Other measures"><LinkList items={[...countryIndicators.filter((x) => x !== i && hasIndicator(x.code)).slice(0, 4).map((x) => ({ href: `/research/data/${x.slug}`, title: x.name })), { href: `/explore/${hub.slug}`, title: hub.name }]} /></Section>
     </div>
   );
 }

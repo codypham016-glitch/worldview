@@ -28,7 +28,7 @@ export default async function Elections() {
       <Section id="news" title="Election news" more={{ href: "/live?subject=politics", label: "All politics news" }}>
         {top ? <Columns at="minmax(0, 6fr) minmax(0, 6fr)"><StoryCard card={top} variant="feature" /><StoryList cards={rest.slice(0, 6)} variant="brief" /></Columns> : <Notice title="No election report was found in the past four weeks." />}
       </Section>
-      <Section id="planned" title="Planned" intro="Worldview does not have these yet.">
+      <Section reference id="planned" title="Planned" intro="Worldview does not have these yet.">
         <dl className="terms">
           <div><dt>Polling averages</dt><dd>These need a licensed source that names each pollster, its field dates and its sample size.</dd></div>
           <div><dt>Congressional, governor and local races</dt><dd>Candidate lists and filings are public, but connecting them reliably for every state takes separate work.</dd></div>

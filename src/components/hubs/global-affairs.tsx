@@ -31,7 +31,7 @@ export function GlobalAffairsHub(props: HubProps) {
         <section id="map" className="section" aria-label="World map">
           <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
         </section>
-        <OnPage items={[["map", "Map"], ["now", "Now"], ["crises", "Conflicts and crises"], ["regions", "Regions"], ["organizations", "Organizations"], ["history", "History"], ["topics", "Topics"], ["research", "Research"]]} />
+        <OnPage items={[["map", "Map"], ["now", "Now"], ["crises", "Conflicts and crises"], ["history", "History"], ["issues", "Questions"], ["research", "Research"], ["regions", "Regions"], ["organizations", "Organizations"], ["people", "People"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 
         <Section id="crises" title="Conflicts and crises" intro="Bars show reports per day, not severity.">
@@ -53,15 +53,21 @@ export function GlobalAffairsHub(props: HubProps) {
           ) : <Unavailable source="Wikipedia's Current Events portal, which this list is built from," url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} />}
         </Section>
 
-        <Section id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }}>
+      </div>
+
+      <HubHistory hub={hub} desk={desk} main="united-nations" />
+
+      <div className="wrap">
+        <Issues hub={hub} desk={desk} stories={false} />
+        <Reading hub={hub} title="Reports and explainers" />
+        <Section reference id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }}>
           <dl className="terms">
             {regions.map(([region, list]) => (
               <div key={region}><dt>{region}</dt><dd className="inline-links" style={{ maxWidth: "none" }}>{[...list!].sort((a, b) => (count.get(b.iso3) ?? 0) - (count.get(a.iso3) ?? 0) || people(b.iso3) - people(a.iso3)).slice(0, 9).map((c) => <Link key={c.iso3} href={`/country/${c.iso3.toLowerCase()}`}>{c.name}</Link>)}</dd></div>
             ))}
           </dl>
         </Section>
-
-        <Section id="organizations" title="International organizations">
+        <Section reference id="organizations" title="International organizations">
           <div className="table-wrap folds">
             <table className="big-table">
               <thead><tr><th scope="col">Organization</th><th scope="col">What it does</th><th scope="col">Founded</th><th scope="col">Members</th><th scope="col">Seat</th></tr></thead>
@@ -77,21 +83,14 @@ export function GlobalAffairsHub(props: HubProps) {
           </div>
           <p className="source">From each organization&rsquo;s Wikipedia article.</p>
         </Section>
-      </div>
-
-      <HubHistory hub={hub} desk={desk} main="united-nations" />
-
-      <div className="wrap">
-        <Section id="people" title="People in international affairs" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
+        <Section reference id="people" title="People in international affairs" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
           <PeopleGroups groups={[
             { title: "In office or recently in office", note: "Dates are on each page.", items: ["antonio-guterres", "ursula-von-der-leyen", "volodymyr-zelenskyy", "vladimir-putin", "xi-jinping", "narendra-modi"].flatMap((s) => profiles.find((p) => p.slug === s) ?? []) },
             { title: "Historical figures", items: ["eleanor-roosevelt", "nelson-mandela"].flatMap((s) => profiles.find((p) => p.slug === s) ?? []) },
           ]} />
           <ImageCreditsLink />
         </Section>
-        <Issues hub={hub} desk={desk} stories={false} />
         <Topics hub={hub} />
-        <Reading hub={hub} title="Reports and explainers" />
         <References hub={hub} />
       </div>
     </>

@@ -50,7 +50,7 @@ export default async function Home() {
   const direct = new Set(running.filter((s) => reportsOn(desk.clusters, s.events).length));
   const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))].slice(0, 9);
   const lead = !first && ongoing[0] ? developingCard(ongoing[0]) : undefined;
-  const developing = (first ? ongoing : ongoing.slice(1)).slice(0, 8);
+  const developing = (first ? ongoing : ongoing.slice(1)).slice(0, 6);
 
   const { list: inNews } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
 
