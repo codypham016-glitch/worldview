@@ -693,6 +693,22 @@ summary:hover { text-decoration: underline; }
 .topic-row .span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .topic-row { grid-template-columns: 84px minmax(0, 1fr); } }
 
+/* Phones ------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  /* Rows that scroll sideways fade at the right edge, and end with room for the fade. */
+  .tabs ul, .onpage ul, .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: var(--sp-32); mask-image: linear-gradient(to right, #000 calc(100% - var(--sp-32)), transparent); }
+  .chips > li { flex: none; }
+  .table-wrap:not(.folds) { mask-image: linear-gradient(to right, #000 calc(100% - var(--sp-24)), transparent); }
+  .table-wrap:not(.folds) > table { width: calc(100% + var(--sp-24)); border-right: var(--sp-24) solid transparent; }
+  .btn, .btn.sm, .chip, .ranges button, .search button[type="submit"], summary, .links a.go, .brand { min-height: 44px; }
+  summary { display: flex; align-items: center; }
+  .site-footer li a, .crumbs a, .inline-links a, .agenda a, .place { display: inline-flex; align-items: center; min-height: 44px; }
+  .inline-links { row-gap: 0; }
+  /* Short links keep their look and take taps from 44 pixels around them. */
+  .headline a, .more, .credit a, .meta a, .flag a, .compare-foot a, .context a, .source a, .small a, .muted a, .terms a, .source-count summary, .hline a, h3 > a, h2 > a, th > a, td > a, dd > a, li > a:not(.go):not(.chip):not(.nav-link), .sub a, .section > p > a { position: relative; }
+  .headline a::after, .more::after, .credit a::after, .meta a::after, .flag a::after, .compare-foot a::after, .context a::after, .source a::after, .small a::after, .muted a::after, .terms a::after, .source-count summary::after, .hline a::after, h3 > a::after, h2 > a::after, th > a::after, td > a::after, dd > a::after, li > a:not(.go):not(.chip):not(.nav-link)::after, .sub a::after, .section > p > a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+}
+
 @media print { .site-header, .site-footer, .onpage, .filters { display: none; } }
 @media (forced-colors: active) { .strip-dots button::before, .bars .b i, .scale i, .legend i, .hline > li::after { forced-color-adjust: none; } }
 
