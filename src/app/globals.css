@@ -70,6 +70,8 @@ a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 0
 a:hover, a:focus-visible { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* A press shows at once, on every button and on links that act as one. */
+button:active, .btn:active, .nav-link:active, .icon-btn:active { opacity: .7; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 0; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -145,7 +147,7 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .site-header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--border); }
 .bar { display: flex; align-items: center; gap: var(--sp-24); height: 60px; }
 .brand { flex: none; }
-.brand img { width: 32px; height: 32px; }
+.brand img { width: 36px; height: 30px; object-fit: contain; }
 .wordmark { display: flex; align-items: center; gap: var(--sp-8); font: 600 var(--fs-21)/1 var(--serif); color: var(--text); text-decoration: none; }
 .main-nav > ul { display: flex; }
 .nav-link { position: relative; display: flex; align-items: center; gap: var(--sp-8); height: 60px; padding: 0 var(--sp-12); border: 0; background: none; color: var(--text-muted); text-decoration: none; font-size: var(--fs-15); font-weight: 500; white-space: nowrap; transition: color var(--ease); }
@@ -292,18 +294,26 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .home .section { padding: 0; border: 0; }
 .home .section-head h2 { font-size: var(--fs-40); }
 .strip-top { padding-top: var(--sp-32); padding-bottom: var(--space); display: grid; gap: var(--sp-32); }
-.secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-32) var(--sp-24); }
-.secondary .headline { font-size: 1.1875rem; line-height: 1.25; }
+/* Headlines side by side, in type alone, so no card is heavier than its neighbor. */
+.secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-24); }
+.secondary > li { padding-top: var(--sp-16); border-top: 2px solid var(--text); }
+.secondary .headline { font-size: 1.25rem; line-height: 1.25; }
 .story.tile > .media { margin-bottom: var(--sp-12); }
-/* A story with no place to show stands on a plain ground of the same height. */
-.story.plain { display: flex; height: 100%; padding: var(--sp-16); border-radius: var(--radius-media); background: var(--mist); }
-.secondary .plain .headline { font-size: var(--fs-21); }
-@media (max-width: 1000px) { .secondary { grid-template-columns: repeat(6, minmax(0, 1fr)); } .secondary > li { grid-column: span 2; } .secondary > li:nth-child(-n + 2) { grid-column: span 3; } }
+/* Cards in a row are equally tall, with the publisher and time on one line across the row. */
+.story.tile { display: flex; flex-direction: column; height: 100%; }
+.story.tile > div { flex: 1; display: flex; flex-direction: column; }
+.story.tile .meta { margin-top: auto; padding-top: var(--sp-8); }
+@media (max-width: 1000px) {
+  .secondary { grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
+  .secondary > li + li { border-top: 1px solid var(--border); }
+}
 @media (max-width: 760px) {
-  .secondary { grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
-  .secondary > li:nth-child(n) { grid-column: auto; }
-  .secondary .tile:not(.plain) { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
+  .story.tile { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
   .story.tile > .media { margin: 0; --ratio: 1 / 1 !important; }
+  /* The publisher is never cut short beside a small picture. */
+  .running .tile .place-name { display: none; }
+  .running .tile .meta { flex-wrap: wrap; row-gap: var(--sp-4); }
+  .running .tile .meta .by { flex-basis: 100%; }
   .home .section-head h2 { font-size: var(--fs-28); }
 }
 /* The globe is the way in to the stories still running. */
@@ -337,13 +347,14 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .media.earth .frame { position: relative; background: #0b2238; }
 .media.earth .frame > img { object-position: center; }
 .place-name { position: absolute; left: var(--sp-12); bottom: var(--sp-12); padding: 2px var(--sp-8); border-radius: 3px; background: #071a2c; color: #fff; font: 600 var(--fs-13)/1.5 var(--sans); }
-.row-card .place-name, .page-head .place-name, .world .place-name, .home .secondary .place-name { display: none; }
+.row-card .place-name, .page-head .place-name, .world .place-name { display: none; }
 .media figcaption, .credit { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-muted); margin-top: var(--sp-8); }
 .media figcaption .credit { margin: 0; }
 /* One line. A long author name is cut before the license is. */
 .media figcaption .credit { display: flex; white-space: pre; }
 .credit .by { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .media figcaption a, .credit a { color: inherit; }
+.media.drawn { background: none; }
 .motif { background: var(--surface-2); }
 
 /* Stories ----------------------------------------------------------------- */
@@ -373,7 +384,6 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .source-count ul { min-width: 220px; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
 .masthead-line { font: 400 var(--fs-17)/1.4 var(--serif); color: var(--text); }
-.masthead { display: flex; flex-wrap: wrap; gap: 0 var(--sp-24); margin-top: var(--sp-4); font-size: var(--fs-15); color: var(--text-muted); }
 .lead-story { display: grid; gap: var(--sp-24) var(--sp-48); align-items: start; }
 .lead-story.has-art { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
 .lead-story .headline { font-size: var(--fs-40); line-height: 1.12; letter-spacing: var(--track); text-wrap: balance; }
@@ -382,10 +392,40 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .lead-story .actions { margin-top: var(--sp-24); }
 /* The biggest thing on the site. It is never cut short: the text under it gives way instead. */
 .lead-story.front .headline { font-size: var(--h-lead); letter-spacing: -0.025em; line-height: 1.06; margin-top: var(--sp-32); }
+/* The line about the site stands apart from the story under it. */
+.lead-story.front .masthead-line + p { margin-top: var(--sp-24); }
+.lead-story.front .masthead-line + p + .headline { margin-top: var(--sp-8); }
 .lead-story.front .standfirst { font-size: 1.1875rem; }
 .lead-story.front .lead-text { padding-block: var(--sp-32) var(--sp-48); }
 .lead-story.front .context { font-size: var(--fs-15); }
 @media (max-width: 860px) { .lead-story.has-art { grid-template-columns: minmax(0, 1fr); } .lead-story.front .lead-text { padding-bottom: 0; } }
+/* Stories that take turns share one space, as tall as the tallest, so the page never jumps. */
+.rotator { position: relative; overflow-x: clip; }
+.slides { display: grid; }
+.slide { grid-area: 1 / 1; display: grid; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 0s 400ms; }
+.slide > .wrap { width: 100%; }
+.slide[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 400ms ease; }
+.slide .lead-story { height: 100%; }
+.rotator .lead-story.front .lead-text { padding-bottom: 104px; }
+.rotator-bar { position: absolute; inset: auto 0 var(--sp-24); pointer-events: none; }
+.rotator-bar > div { display: inline-flex; align-items: center; margin-left: -12px; pointer-events: auto; }
+.turn-back svg { transform: rotate(90deg); }
+.turn-on svg { transform: rotate(-90deg); }
+.tick { width: 48px; height: 44px; padding: 0 var(--sp-4); border: 0; background: none; }
+.tick i { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: #47637c; }
+.tick:hover i { background: var(--text-muted); }
+.tick b { display: block; height: 100%; }
+.tick[aria-current] b { background: var(--sun); }
+.rotator[data-playing="true"] .tick[aria-current] b { transform-origin: left; animation: fill 9s linear both; }
+.rotator:is(:hover, :focus-within) .tick b { animation-play-state: paused !important; }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (max-width: 860px) {
+  .rotator .lead-story.front .lead-text { padding-bottom: 0; }
+  .rotator .lead-story { grid-template-rows: 1fr auto; }
+  .rotator-bar { position: static; padding-block: var(--sp-8); }
+  .tick { flex: 1; }
+  .rotator-bar > div { display: flex; margin-right: -12px; }
+}
 /* A satellite picture at the opening of a page fills its half of the band, out to the edge of the screen. */
 @media (min-width: 861px) {
   .lead-story.front > .earth, .story-top > .earth, .page-head .with-art > .earth { align-self: stretch; margin-right: calc(-1 * max(var(--pad), (100vw - 1200px) / 2)); min-height: 360px; position: relative; }
@@ -599,6 +639,7 @@ caption { text-align: left; padding-bottom: var(--sp-16); color: var(--text-mute
 /* Subjects down the page, name beside text -------------------------- */
 .shelves { padding-bottom: var(--space); }
 .shelves > li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--sp-24) var(--gap); align-items: start; padding-block: var(--sp-32); border-top: 1px solid var(--border); }
+.lead-story > .hub-art { align-self: center; }
 .hub-art { max-width: 440px; justify-self: end; width: 100%; }
 .hub-art .motif { width: 100%; background: none; }
 @media (max-width: 860px) { .hub-art { display: none; } }

@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="cols">
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <p className="brand wordmark"><img src="/brand/globe.webp" alt="" width={32} height={32} loading="lazy" />Worldview</p>
+                <p className="brand wordmark"><img src="/brand/globe.webp" alt="" width={36} height={30} loading="lazy" />Worldview</p>
                 <p style={{ marginTop: "var(--sp-16)", maxWidth: "40ch" }}>Don&rsquo;t just learn what happened. See why it matters, how it developed and what it connects to.</p>
               </div>
               <div>
