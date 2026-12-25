@@ -416,7 +416,7 @@ cite { font-style: normal; }
 .story-top.wide-art { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .story-head { max-width: 800px; }
 .story-head .standfirst { font-size: var(--fs-17); line-height: var(--lh-body); color: var(--text); margin-top: var(--sp-16); max-width: 60ch; }
-.story-head .meta { margin-top: var(--sp-16); gap: var(--sp-4) var(--sp-24); }
+.story-head .meta { flex-wrap: wrap; white-space: normal; margin-top: var(--sp-16); gap: var(--sp-4) var(--sp-24); }
 .story-head .flags { margin-top: var(--sp-4); }
 .story-head .flags:empty { display: none; }
 .story-head .actions { margin-top: var(--sp-24); }

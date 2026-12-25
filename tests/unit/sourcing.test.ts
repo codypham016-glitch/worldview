@@ -132,8 +132,8 @@ describe("grouping and counting", () => {
   });
   it("explains differing figures only as far as the times allow", () => {
     const a = make("1", "Blast kills 19 people", "npr", []), b = make("2", "Blast kills 27 people", "france24", []);
-    expect(countOrder(discrepancies([a, b])[0]!)).toContain("may have risen");
-    expect(countOrder(discrepancies([{ ...a, published: at(9) }, b])[0]!)).toContain("does not explain");
+    expect(countOrder(discrepancies([a, b])[0]!)).toBe("Later reports give the higher figure.");
+    expect(countOrder(discrepancies([{ ...a, published: at(9) }, b])[0]!)).toBe("Later reports do not always give the higher figure.");
   });
 });
 
