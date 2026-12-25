@@ -9,6 +9,8 @@ export interface FetchOptions {
   revalidate: number;
   timeoutMs?: number;
   retries?: number;
+  /** Asks the source now, ignoring saved copies, and waits for a slow one. For scheduled jobs, never for pages. */
+  fresh?: boolean;
 }
 
 const USER_AGENT = "WorldviewSite/0.1 (educational news and reference site)";
@@ -38,11 +40,15 @@ function troubleSince(host: string): number | undefined {
 const failed = new Map<string, { until: number; reason: string }>();
 const running = new Map<string, Promise<Fetched<string>>>();
 
-async function request(url: string, { revalidate, timeoutMs = 10_000, retries = 0 }: FetchOptions): Promise<Fetched<string>> {
+/** A job that asks for a fresh copy must not be handed the answer a page is waiting for. */
+const keyOf = (url: string, fresh = false) => (fresh ? `fresh ${url}` : url);
+
+async function request(url: string, { revalidate, timeoutMs = 10_000, retries = 0, fresh = false }: FetchOptions): Promise<Fetched<string>> {
   let reason = "No response";
   let hold = 60;
   const { host } = new URL(url);
-  const attempts = patient() ? retries : 0;
+  const unhurried = fresh || patient();
+  const attempts = unhurried ? retries : 0;
   /** Waits before another attempt, or answers false when the site has had its time. */
   const again = async (attempt: number, ms: number) => {
     const since = troubleSince(host) ?? Date.now();
@@ -55,8 +61,8 @@ async function request(url: string, { revalidate, timeoutMs = 10_000, retries = 
     try {
       const res = await fetch(url, {
         headers: { "user-agent": USER_AGENT, accept: "*/*" },
-        next: { revalidate },
-        signal: AbortSignal.timeout(patient() && troubleSince(host) === undefined ? timeoutMs : Math.min(timeoutMs, READER_TIMEOUT)),
+        ...(fresh ? { cache: "no-store" as const } : { next: { revalidate } }),
+        signal: AbortSignal.timeout(unhurried && troubleSince(host) === undefined ? timeoutMs : Math.min(timeoutMs, READER_TIMEOUT)),
       } as RequestInit);
       if (res.ok) {
         const date = res.headers.get("date");
@@ -72,20 +78,21 @@ async function request(url: string, { revalidate, timeoutMs = 10_000, retries = 
       if (!(await again(attempt, 1000))) break;
     }
   }
-  failed.set(url, { until: Date.now() + hold * 1000, reason });
+  failed.set(keyOf(url, fresh), { until: Date.now() + hold * 1000, reason });
   return { ok: false, reason };
 }
 
 export async function getText(url: string, options: FetchOptions): Promise<Fetched<string>> {
-  const recent = failed.get(url);
+  const key = keyOf(url, options.fresh);
+  const recent = failed.get(key);
   if (recent) {
     if (recent.until > Date.now()) return { ok: false, reason: recent.reason };
-    failed.delete(url);
+    failed.delete(key);
   }
-  const shared = running.get(url);
+  const shared = running.get(key);
   if (shared) return shared;
-  const started = request(url, options).finally(() => running.delete(url));
-  running.set(url, started);
+  const started = request(url, options).finally(() => running.delete(key));
+  running.set(key, started);
   return started;
 }
 

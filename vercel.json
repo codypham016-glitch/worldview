@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "news-record": false } }
+  "git": { "deploymentEnabled": { "news-record": false } },
+  "functions": {
+    "src/app/api/record-news/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+  },
+  "schedules": {
+    "news-record": { "schedule": "10,40 * * * *", "function": "api/record-news" }
+  }
 }
