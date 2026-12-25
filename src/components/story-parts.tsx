@@ -11,16 +11,16 @@ import { eventHref } from "@/lib/stories";
 import { cleanIntro } from "@/lib/text";
 import type { LiveArticle } from "@/lib/wikipedia";
 import { HistoryLine, pointsOf } from "./history-line";
-import { isDrawing, Picture, type PictureProps } from "./media";
+import { isDrawing, Picture, SubjectArt, type PictureProps } from "./media";
 import { Aside, Crumbs, LinkList, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
 
-/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, the place is shown from orbit. */
+/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, the place is shown from orbit, or else the illustration of the subject. */
 export function StoryTop({ marker, crumbs, title, standfirst, meta, flags, actions, picture }: { marker?: ReactNode; flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
   const { image, country } = picture;
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;
   const ratio = photo ? "3 / 2" : image && String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
   return (
-    <div className={`story-top${image || country ? " has-art" : ""}${photo ? " wide-art" : ""}`}>
+    <div className={`story-top has-art${photo ? " wide-art" : ""}`}>
       <header className="story-head">
         <Crumbs items={crumbs} />
         {marker && <p>{marker}</p>}
@@ -31,6 +31,7 @@ export function StoryTop({ marker, crumbs, title, standfirst, meta, flags, actio
         <div className="row actions">{actions}</div>
       </header>
       {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
+      {!image && !country && <SubjectArt hub={picture.hub} />}
     </div>
   );
 }

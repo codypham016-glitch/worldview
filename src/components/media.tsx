@@ -38,13 +38,16 @@ export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 
   const from = `/earth/${country?.toLowerCase()}`;
   const locator = country ? <SafeImage src={`${from}.webp`} srcSet={`${from}-400.webp 400w, ${from}.webp 960w`} sizes={sizes} alt="" width={960} height={600} fallback={motif} priority={priority} /> : motif;
   return (
-    <figure className={`media${contain ? " contain" : ""}${!image && country ? " earth" : ""}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
+    <figure className={`media${contain ? " contain" : ""}${image ? "" : country ? " earth" : " drawn ocean"}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image
         ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
         : <span className="frame">{locator}{country && <span className="place-name">{country === "orbit" ? "Earth, from orbit" : countryName(country)}</span>}</span>}
     </figure>
   );
 }
+
+/** The illustration of a subject, for the opening of a page that has no photograph or place to show. */
+export const SubjectArt = ({ hub }: { hub?: HubSlug }) => <div className="hub-art"><Motif hub={hub} /></div>;
 
 export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => (
   <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={placeOf(card.title, card.countries)} {...rest} />

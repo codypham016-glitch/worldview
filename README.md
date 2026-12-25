@@ -59,7 +59,7 @@ Colors, type sizes and spacing are variables at the top of `src/app/globals.css`
 - `--sun` yellow is the one bold color. It marks a place on a map, the coverage comparison, the main button and the current page in the menu. Chart colors `--c1` to `--c5` are for charts only.
 - The line at the top of the homepage is `mastheadLine` in `src/content/masthead.ts`.
 - Explanations of method go on `/how-it-works`, not beside each story.
-- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows its country from orbit, or type alone. The satellite pictures in `public/earth` are drawn by `scripts/build-maps.ts` from NASA's Blue Marble.
+- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows its country from orbit, then the drawing of its subject. Cards in a group always have pictures of one size. The satellite pictures in `public/earth` are drawn by `scripts/build-maps.ts` from NASA's Blue Marble.
 - Subject labels come from `confidentHubs` in `src/lib/classify.ts`. When the words do not settle a subject, the label is "Other".
 - `src/lib/front.ts` keeps an event from appearing twice on the homepage and names earlier counts of the dead.
 - The coverage bar counts newsrooms by the country they are based in. It never rates their politics.

@@ -295,15 +295,23 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-32) var(--sp-24); }
 .secondary .headline { font-size: 1.1875rem; line-height: 1.25; }
 .story.tile > .media { margin-bottom: var(--sp-12); }
-/* A story with no place to show stands on a plain ground of the same height. */
-.story.plain { display: flex; height: 100%; padding: var(--sp-16); border-radius: var(--radius-media); background: var(--mist); }
-.secondary .plain .headline { font-size: var(--fs-21); }
-@media (max-width: 1000px) { .secondary { grid-template-columns: repeat(6, minmax(0, 1fr)); } .secondary > li { grid-column: span 2; } .secondary > li:nth-child(-n + 2) { grid-column: span 3; } }
-@media (max-width: 760px) {
+/* Cards in a row are equally tall, with the publisher and time on one line across the row. */
+.story.tile { display: flex; flex-direction: column; height: 100%; }
+.story.tile > div { flex: 1; display: flex; flex-direction: column; }
+.story.tile .meta { margin-top: auto; padding-top: var(--sp-8); }
+/* Too narrow for five across, the cards become a list. They never mix two sizes. */
+@media (max-width: 1000px) {
   .secondary { grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
-  .secondary > li:nth-child(n) { grid-column: auto; }
-  .secondary .tile:not(.plain) { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
+  .secondary .story.tile { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
+  .secondary .story.tile > .media { margin: 0; --ratio: 1 / 1 !important; }
+}
+@media (max-width: 760px) {
+  .story.tile { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
   .story.tile > .media { margin: 0; --ratio: 1 / 1 !important; }
+  /* The publisher is never cut short beside a small picture. */
+  .running .tile .place-name { display: none; }
+  .running .tile .meta { flex-wrap: wrap; row-gap: var(--sp-4); }
+  .running .tile .meta .by { flex-basis: 100%; }
   .home .section-head h2 { font-size: var(--fs-28); }
 }
 /* The globe is the way in to the stories still running. */
@@ -344,6 +352,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .media figcaption .credit { display: flex; white-space: pre; }
 .credit .by { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .media figcaption a, .credit a { color: inherit; }
+.media.drawn { background: none; }
 .motif { background: var(--surface-2); }
 
 /* Stories ----------------------------------------------------------------- */
@@ -599,6 +608,7 @@ caption { text-align: left; padding-bottom: var(--sp-16); color: var(--text-mute
 /* Subjects down the page, name beside text -------------------------- */
 .shelves { padding-bottom: var(--space); }
 .shelves > li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--sp-24) var(--gap); align-items: start; padding-block: var(--sp-32); border-top: 1px solid var(--border); }
+.lead-story > .hub-art { align-self: center; }
 .hub-art { max-width: 440px; justify-self: end; width: 100%; }
 .hub-art .motif { width: 100%; background: none; }
 @media (max-width: 860px) { .hub-art { display: none; } }
