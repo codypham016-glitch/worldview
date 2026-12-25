@@ -41,7 +41,7 @@ export default async function SubtopicPage({ params }: Params) {
 
   return (
     <div className="wrap">
-      <PageHead title={topic.name} intro={topic.intro} crumbs={[["Explore", "/explore"], [hub.short, `/explore/${hub.slug}`]]}
+      <PageHead title={topic.name} intro={topic.intro} crumbs={[["Topics", "/explore"], [hub.short, `/explore/${hub.slug}`]]}
         actions={<FollowButton item={{ kind: "subtopic", id: topic.slug, title: topic.name, href: `/explore/${hub.slug}/${topic.slug}` }} />}
         art={<Picture image={image} alt={image?.caption ?? topic.name} hub={hub.slug} caption priority />} />
       <div className="split">

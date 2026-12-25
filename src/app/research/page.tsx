@@ -27,8 +27,8 @@ export default async function Research() {
   const mortality = getIndicator("child-mortality")!;
   return (
     <div className="wrap">
-      <SectionTabs of="Research" current="/research" />
-      <PageHead title="Research and data" intro="Go past the headline to the evidence. Everything here names its author or institution, and links to the original." />
+      <SectionTabs of="Data" current="/research" />
+      <PageHead title="Data and research" intro="Go past the headline to the evidence. Everything here names its author or institution, and links to the original." />
       <Section title="Start with a question" intro="Explainers for readers new to a subject, from its origins to what is still unresolved.">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <article className="story feature">

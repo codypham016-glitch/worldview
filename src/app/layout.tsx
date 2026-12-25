@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <SiteHeader subjects={hubs.map(({ slug, name, short, subtopics }) => ({ slug, name, short, topics: subtopics.slice(0, 5).map((t) => ({ slug: t.slug, name: t.name })) }))} />
+        <SiteHeader subjects={hubs.map(({ slug, name }) => ({ slug, name }))} />
         <main id="main" tabIndex={-1} style={{ outline: "none" }}>{children}</main>
         <footer className="site-footer">
           <div className="wrap">
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2>News and reference</h2>
                 <ul>
-                  <li><Link href="/live">Live feed</Link></li><li><Link href="/following">Following</Link></li><li><Link href="/map">Countries</Link></li><li><Link href="/profiles">People and organizations</Link></li><li><Link href="/history">Timelines</Link></li>
+                  <li><Link href="/live">News</Link></li><li><Link href="/following">Following</Link></li><li><Link href="/map">Countries</Link></li><li><Link href="/profiles">People and organizations</Link></li><li><Link href="/history">Timelines</Link></li>
                   <li><Link href="/elections">Elections</Link></li><li><Link href="/economy">US economy</Link></li><li><Link href="/research/data">Country data</Link></li>
                 </ul>
               </div>

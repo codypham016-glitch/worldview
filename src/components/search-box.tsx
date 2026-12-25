@@ -6,9 +6,7 @@ import { Icon } from "./icons";
 export interface Suggestion { title: string; group: string; href: string }
 
 /** Works as an ordinary form without scripts. With them, it suggests pages while the reader types. */
-export function SearchBox({ initial = "", autoFocus, compact, onNavigate, label = compact ? "Search Worldview" : "Search news, history, countries and data" }: { initial?: string; autoFocus?: boolean;
-  /** The short field in the page header. */
-  compact?: boolean; onNavigate?: () => void; label?: string }) {
+export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search news, history, countries and data" }: { initial?: string; autoFocus?: boolean; onNavigate?: () => void; label?: string }) {
   const id = useId();
   const router = useRouter();
   const [value, setValue] = useState(initial);
@@ -43,17 +41,17 @@ export function SearchBox({ initial = "", autoFocus, compact, onNavigate, label 
   };
 
   return (
-    <div className={compact ? "search compact" : "search"}>
+    <div className="search">
       <form action="/search" role="search" aria-label={label} onSubmit={(e) => { e.preventDefault(); const q = value.trim(); if (q) go(`/search?q=${encodeURIComponent(q)}`); }}>
         <Icon name="search" size={18} />
         <label className="sr" htmlFor={`${id}-q`}>{label}</label>
         <input
           id={`${id}-q`} name="q" type="search" value={value} autoFocus={autoFocus} autoComplete="off" spellCheck={false} maxLength={160}
-          placeholder={compact ? "Search stories, places, people" : "Country, person, event or question"}
+          placeholder={"Country, person, event or question"}
           role="combobox" aria-expanded={shown} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={shown && active >= 0 ? `${id}-${active}` : undefined}
           onChange={(e) => { typed.current = true; setValue(e.target.value); }} onKeyDown={key} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         />
-        <button type="submit" className={compact ? "sr" : undefined} tabIndex={compact ? -1 : undefined}>Search</button>
+        <button type="submit">Search</button>
       </form>
       <ul className="options" id={`${id}-list`} role="listbox" aria-label="Suggestions" hidden={!shown}>
         {options.map((o, i) => (

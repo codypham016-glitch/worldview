@@ -115,7 +115,7 @@ async function flows() {
     };
     const expect = (ok, message) => { if (!ok) throw new Error(message); };
     await check("search suggestions open a country by keyboard", async (page) => {
-      await page.goto(BASE); const box = page.getByRole("combobox").first(); await box.fill("Japan");
+      await page.goto(BASE); await page.getByRole("button", { name: "Search", exact: true }).first().click(); const box = page.getByRole("combobox").first(); await box.fill("Japan");
       await page.getByRole("option").first().waitFor(); await box.press("ArrowDown"); await box.press("Enter"); await page.waitForURL("**/country/jpn");
     });
     await check("search page answers a question", async (page) => {
@@ -127,8 +127,15 @@ async function flows() {
       await page.goto(`${BASE}/saved`); await page.getByRole("link", { name: "Japan" }).waitFor(); await page.getByRole("button", { name: /Remove/ }).click(); await page.getByText("Nothing saved yet").waitFor();
     });
     await check("following shows reports", async (page) => {
-      await page.goto(`${BASE}/following`); await page.getByRole("button", { name: "Global affairs & international relations" }).or(page.locator("button.chip").nth(1)).first().click();
+      await page.goto(`${BASE}/following`); await page.getByRole("button", { name: "World", exact: true }).click();
       await page.getByRole("button", { name: /Unfollow/ }).waitFor(); await page.getByText("Checking for reports").waitFor({ state: "detached" });
+    });
+    await check("topics menu opens a subject and closes with Escape", async (page) => {
+      await page.goto(BASE); const btn = page.getByRole("button", { name: "Topics" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");
+      await btn.click(); await page.locator("#site-topics").getByRole("link", { name: "Science" }).click(); await page.waitForURL("**/explore/science");
+    });
+    await check("bookmark menu leads to following and saved", async (page) => {
+      await page.goto(BASE); await page.getByRole("button", { name: "Following and saved" }).click(); await page.locator("#site-kept").getByRole("link", { name: "Saved" }).click(); await page.waitForURL("**/saved");
     });
     await check("theme choice lasts", async (page) => {
       await page.goto(BASE); const before = await page.evaluate(() => document.documentElement.dataset.theme); await page.getByRole("button", { name: /Use (dark|light) theme/ }).click(); await page.reload();
@@ -153,8 +160,8 @@ async function flows() {
       await page.locator(".filter-fold > summary").click(); await page.getByLabel("Subject", { exact: true }).selectOption("science"); await page.getByRole("button", { name: "Apply" }).click(); await page.waitForURL(/subject=science/); const some = await count(); expect(some < all, `${some} of ${all}`);
     });
     await check("mobile menu opens, links and closes with Escape", async (page) => {
-      await page.setViewportSize({ width: 375, height: 800 }); await page.goto(BASE); const btn = page.getByRole("button", { name: "Menu" }); await btn.click(); await page.locator("#site-menu").getByRole("link", { name: "History" }).waitFor();
-      await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open"); await btn.click(); await page.locator("#site-menu").getByRole("link", { name: "History" }).click(); await page.waitForURL("**/history");
+      await page.setViewportSize({ width: 375, height: 800 }); await page.goto(BASE); const btn = page.getByRole("button", { name: "Menu" }); await btn.click(); await page.locator("#site-menu").getByRole("link", { name: "Timelines" }).waitFor();
+      await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open"); await btn.click(); await page.locator("#site-menu").getByRole("link", { name: "Timelines" }).click(); await page.waitForURL("**/history");
     });
   });
 }

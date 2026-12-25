@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function EventPage({ params }: Params) {
   const { event, day, date } = await find(params);
-  if (!day.ok) return <div className="wrap"><PageHead title={`Reports from ${formatDate(date)}`} crumbs={[["Live", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url={portalUrl(date)} reason={day.reason} /></div>;
+  if (!day.ok) return <div className="wrap"><PageHead title={`Reports from ${formatDate(date)}`} crumbs={[["News", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url={portalUrl(date)} reason={day.reason} /></div>;
   if (!event) {
     return (
       <div className="wrap">
-        <PageHead title="This entry has changed" crumbs={[["Live", "/live"]]} intro={<>Volunteers edit the Current Events portal, and this entry has been reworded or removed since the link was made. <Link href={`/live?date=${date}`}>See everything from {formatDate(date)}</Link> or <a href={portalUrl(date)}>open the source page</a>.</>} />
+        <PageHead title="This entry has changed" crumbs={[["News", "/live"]]} intro={<>Volunteers edit the Current Events portal, and this entry has been reworded or removed since the link was made. <Link href={`/live?date=${date}`}>See everything from {formatDate(date)}</Link> or <a href={portalUrl(date)}>open the source page</a>.</>} />
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default async function EventPage({ params }: Params) {
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live feed", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["News", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
         title={card.title}
         meta={<>
           <span>Wikipedia entry, citing <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>

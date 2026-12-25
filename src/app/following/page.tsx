@@ -14,7 +14,7 @@ export default async function Following() {
   const desk = await getDesk();
   return (
     <div className="wrap">
-      <SectionTabs of="Library" current="/following" />
+      <SectionTabs of="Kept" current="/following" />
       <PageHead title="Following" intro="New reports on the subjects, places, people and stories you choose. Your choices stay in this browser, and there is no account." />
       <FollowingFeed suggestions={[
         ...hubs.map((h) => ({ kind: "hub" as const, id: h.slug, title: h.name, href: `/explore/${h.slug}` })),

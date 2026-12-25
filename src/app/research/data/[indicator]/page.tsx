@@ -21,7 +21,7 @@ export default async function IndicatorPage({ params, searchParams }: Props) {
   const i = getIndicator((await params).indicator);
   if (!i) notFound();
   const hub = getHub(i.hub)!;
-  const head = <PageHead title={i.name} intro={i.definition} crumbs={[["Research", "/research"], ["Data library", "/research/data"]]} />;
+  const head = <PageHead title={i.name} intro={i.definition} crumbs={[["Data", "/research"], ["Data library", "/research/data"]]} />;
   if (!hasIndicator(i.code)) return <div className="wrap">{head}<div className="section"><Notice title="This measure has no data yet.">It fills in when the World Bank data is next refreshed. <a href={`https://data.worldbank.org/indicator/${i.code}`}>See it at the World Bank</a></Notice></div><Section title="Why it matters"><p className="prose">{i.why}</p></Section></div>;
 
   const raw = (await searchParams).country;

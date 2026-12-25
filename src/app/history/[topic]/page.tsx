@@ -47,7 +47,7 @@ export default async function Topic({ params }: Params) {
   const guide = explainers.find((x) => x.timeline === t.slug);
   return (
     <div className="wrap">
-      <PageHead title={t.title} intro={<><strong style={{ display: "block", marginBottom: "var(--sp-8)", fontWeight: 600 }}>{questionFor(t)}</strong>{t.summary}</>} crumbs={[["History", "/history"], [hub.short, `/explore/${hub.slug}`]]}
+      <PageHead title={t.title} intro={<><strong style={{ display: "block", marginBottom: "var(--sp-8)", fontWeight: 600 }}>{questionFor(t)}</strong>{t.summary}</>} crumbs={[["Timelines", "/history"], [hub.short, `/explore/${hub.slug}`]]}
         actions={<SaveButton item={{ key: `timeline:${t.slug}`, href: `/history/${t.slug}`, title: t.title, type: "Timeline" }} />}
         art={<Picture image={image} alt={image?.caption ?? t.title} hub={t.hub} caption priority />} />
       <HistoryLine points={pointsOf(t, 5)} now={<a href="#today">Where things stand</a>} />

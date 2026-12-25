@@ -30,7 +30,7 @@ export default async function EventPage({ params }: Params) {
   return (
     <div className="wrap">
       <header className="story-head">
-        <Crumbs items={[["History", "/history"], [t.title, `/history/${t.slug}`]]} />
+        <Crumbs items={[["Timelines", "/history"], [t.title, `/history/${t.slug}`]]} />
         <h1 className={e.title.length > 80 ? "long" : undefined}>{e.title}</h1>
         <p className="standfirst">{e.summary}</p>
         <div className="meta"><strong>{formatSpan(e.date, e.end)}</strong>{e.place && <span>{e.place}</span>}{e.turning && <span>Turning point</span>}</div>

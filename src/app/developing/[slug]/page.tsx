@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Developing({ params }: Params) {
   const article = await read(params);
   const desk = await getDesk();
-  if (desk.eventsError) return <div className="wrap"><PageHead title={article} crumbs={[["Live", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} /></div>;
+  if (desk.eventsError) return <div className="wrap"><PageHead title={article} crumbs={[["News", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} /></div>;
   const filed = desk.events.filter((e) => e.topics.some((t) => t.article === article));
   const events = filed.length ? filed : desk.events.filter((e) => e.articles.includes(article));
   if (!events.length) notFound();
@@ -51,7 +51,7 @@ export default async function Developing({ params }: Params) {
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live feed", "/live"], [self?.broad ? "Wider situations" : "Ongoing stories", "/live#developing"]]}
+        crumbs={[["News", "/live"], [self?.broad ? "Wider situations" : "Ongoing stories", "/live#developing"]]}
         title={title}
         standfirst={about ? about[0]!.toUpperCase() + about.slice(1) : undefined}
         meta={<>

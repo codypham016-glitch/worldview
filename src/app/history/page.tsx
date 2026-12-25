@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Picture } from "@/components/media";
 import { TimelineExplorer } from "@/components/timeline-explorer";
-import { PageHead, Section, SectionTabs } from "@/components/ui";
+import { PageHead, Section } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
 import { allEvents, questionFor, timelines } from "@/content/timelines";
 import { formatDate, formatValue, plural } from "@/lib/format";
@@ -31,8 +31,7 @@ export default function History() {
   });
   return (
     <div className="wrap">
-      <SectionTabs of="Research" current="/history" />
-      <PageHead title="History" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
+      <PageHead title="Timelines" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
       <Section id="topics" title="Start with a question" intro="Each timeline runs from the origins of a subject to the situation today.">
         <ul className="grid cols-2">
           {timelines.map((t) => {

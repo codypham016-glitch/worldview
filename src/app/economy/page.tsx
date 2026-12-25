@@ -23,8 +23,8 @@ export default async function Economy() {
   const history = getTimeline("financial-crises");
   return (
     <div className="wrap">
-      <SectionTabs of="Research" current="/economy" />
-        <PageHead title="US economy" intro="Nine official measures, each with its latest value, its history and why it matters. No single number describes an economy." crumbs={[["Explore", "/explore"], ["Business & economics", "/explore/business"]]} />
+      <SectionTabs of="Data" current="/economy" />
+        <PageHead title="US economy" intro="Nine official measures, each with its latest value, its history and why it matters. No single number describes an economy." crumbs={[["Topics", "/explore"], ["Business & economics", "/explore/business"]]} />
       {down && (
         <div className="stack">
           <Unavailable source="FRED, which supplies these charts," url="https://fred.stlouisfed.org/" reason={reason} />

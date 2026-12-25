@@ -29,7 +29,7 @@ export async function hubCards(desk: Desk, hub: Hub, limit = 13): Promise<CardDa
 export function HubHead({ hub, desk, art, top }: { hub: Hub; desk: Desk; art?: ReactNode; top?: boolean }) {
   const checked = desk.news.checkedAt ?? desk.eventsAt;
   return (
-    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Explore", "/explore"]]} art={art} artTop={top}
+    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Topics", "/explore"]]} art={art} artTop={top}
       actions={<FollowButton item={{ kind: "hub", id: hub.slug, title: hub.name, href: `/explore/${hub.slug}` }} />}
       updated={checked ? <>News checked <Moment iso={checked} />.</> : undefined} />
   );

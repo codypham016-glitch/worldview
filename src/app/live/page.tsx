@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
 import { Moment, Time } from "@/components/time";
-import { Aside, LinkList, Notice, PageHead, Section, SectionTabs, StoryCard, Unavailable } from "@/components/ui";
+import { Aside, LinkList, Notice, PageHead, Section, StoryCard, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
 import type { CardData } from "@/lib/card";
@@ -96,8 +96,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div className="wrap">
-      <SectionTabs of="Today" current="/live" />
-      <PageHead title="Live news" intro="What is being reported now, newest first. Every item names its source and time."
+      <PageHead title="News" intro="What is being reported now, newest first. Every item names its source and time."
         updated={<>{desk.news.checkedAt && <>Most publisher feeds checked by <Moment iso={desk.news.checkedAt} />. </>}{desk.eventsAt && <>Current Events portal checked <Moment iso={desk.eventsAt} />.</>}</>} />
 
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}

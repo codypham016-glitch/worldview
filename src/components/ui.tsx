@@ -69,9 +69,8 @@ export const Unavailable = ({ source, url, reason, children }: { source: string;
 
 /** Pages that belong together, one level below the main navigation. */
 const TABS = {
-  Today: [["Briefing", "/"], ["Live feed", "/live"]],
-  Library: [["Saved", "/saved"], ["Following", "/following"]],
-  Research: [["Explainers and papers", "/research"], ["History", "/history"], ["Country data", "/research/data"], ["US economy", "/economy"]],
+  Kept: [["Following", "/following"], ["Saved", "/saved"]],
+  Data: [["Explainers and papers", "/research"], ["Country data", "/research/data"], ["US economy", "/economy"]],
 } satisfies Record<string, Crumb[]>;
 export function SectionTabs({ of, current }: { of: keyof typeof TABS; current: string }) {
   return (

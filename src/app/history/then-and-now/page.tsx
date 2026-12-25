@@ -14,7 +14,7 @@ export default function Page() {
   const ai = getTimeline("artificial-intelligence")!;
   return (
     <div className="wrap">
-      <PageHead title="Then and now" intro="Choose a place and two years to see what changed. Every figure is an official estimate, and years without data are left out." crumbs={[["History", "/history"]]} />
+      <PageHead title="Then and now" intro="Choose a place and two years to see what changed. Every figure is an official estimate, and years without data are left out." crumbs={[["Timelines", "/history"]]} />
       <ThenAndNow initial={initial} indicators={indicators.map(({ slug, name, format, definition }) => ({ slug, name, format, definition }))} places={[{ iso: "WLD", name: "World" }, ...countries.map((c) => ({ iso: c.iso3, name: c.name }))]} />
       <p className="source" style={{ marginBottom: "var(--space)" }}><WorldBankSource indicator={indicators[0]!} /> Money is in current US dollars and is not adjusted for inflation.</p>
       <Section title="Change you cannot put in one number" intro="Some comparisons need a story instead of a statistic.">

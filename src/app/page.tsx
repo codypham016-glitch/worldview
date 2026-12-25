@@ -4,7 +4,7 @@ import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Columns, LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
-import { Notice, Section, SectionTabs, StoryList, Unavailable } from "@/components/ui";
+import { Notice, Section, StoryList, Unavailable } from "@/components/ui";
 import { explainers, readingMinutes } from "@/content/explainers";
 import { hubs } from "@/content/hubs";
 import { getUsIndicator } from "@/content/indicators";
@@ -66,7 +66,6 @@ export default async function Home() {
 
   return (
     <div className="wrap">
-      <SectionTabs of="Today" current="/" />
       <header className="front">
         <h1>Today&rsquo;s briefing</h1>
         <p>{formatDate(desk.today)}{desk.news.checkedAt && <>. News checked <Moment iso={desk.news.checkedAt} /></>}</p>
