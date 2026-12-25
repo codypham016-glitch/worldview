@@ -64,6 +64,7 @@ export default async function Story({ params }: Params) {
       <StoryTop
         crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [["Other", "/live?subject=other"] as [string, string]])]}
         title={lead.title}
+        marker={wider ? "Developing" : undefined}
         meta={<>
           <span>First report <Time iso={story.first} /></span>
           {story.latest > story.first && <span>Latest <Time iso={story.latest} /></span>}
@@ -87,15 +88,15 @@ export default async function Story({ params }: Params) {
               <p className="source">{independence(compared)}{oneCountry(compared)}</p>
             </Section>
           )}
-          {compared.differ.length > 0 && <Section id="differ" title="Where the reports differ"><Differ items={compared.differ} /></Section>}
+          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
           {context && <Section id="why" title={context.title}><Context context={context} plain /></Section>}
           <StoryHistory timeline={history} title={lead.title} />
           {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
           {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
-          {cited.length > 0 && <Section title="Related entries with citations" intro="Written by Wikipedia volunteers, each linked to the reports it cites."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
-          {changes.length > 0 && <Section id="changes" title="What has changed" intro="Differences between what these publishers’ feeds said earlier and now."><ChangeList changes={changes} /></Section>}
+          {cited.length > 0 && <Section title="Related entries with citations"><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
+          {changes.length > 0 && <Section id="changes" title="What has changed"><ChangeList changes={changes} /></Section>}
           {opinion.length > 0 && (
-            <Section title="Opinion" intro={reports.length ? "Commentary, kept apart from reporting." : "This is an argument by its author. No connected publisher has a news report grouped with it, so nothing here is listed as known."}>
+            <Section title="Opinion" intro={reports.length ? undefined : "No news report is grouped with it yet."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
             </Section>
           )}

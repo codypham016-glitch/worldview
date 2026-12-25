@@ -24,7 +24,7 @@ export async function TechnologyHub(props: HubProps) {
         <OnPage items={[["now", "Now"], ["models", "AI models"], ["companies", "Companies"], ["new-research", "New research"], ["history", "History"], ["topics", "Topics"], ["research", "Landmark papers"]]} />
         <LeadNews {...props} />
 
-        <Section id="models" title="AI model releases" more={{ href: "/research/models", label: `Directory of ${models.length} models` }} intro="Notable releases, newest first. The directory is maintained by hand and does not list every model.">
+        <Section id="models" title="AI model releases" more={{ href: "/research/models", label: `Directory of ${models.length} models` }}>
           <ol className="years">
             {newest.map((m) => (
               <li key={m.name}>

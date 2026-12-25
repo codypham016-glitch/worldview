@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
+import "@fontsource/ibm-plex-serif/400-italic.css";
+import "@fontsource/ibm-plex-serif/500.css";
 import "@fontsource/ibm-plex-serif/600.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
@@ -48,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2>How it works</h2>
                 <ul>
-                  <li><Link href="/sources">Sources and methods</Link></li><li><Link href="/corrections">Corrections and changes</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
+                  <li><Link href="/how-it-works">How Worldview works</Link></li><li><Link href="/sources">Sources and methods</Link></li><li><Link href="/corrections">Corrections and changes</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
                 </ul>
               </div>
             </div>

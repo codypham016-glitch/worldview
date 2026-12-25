@@ -13,10 +13,10 @@ export default async function Elections() {
   const [top, ...rest] = [...cards.filter((c) => c.image), ...cards.filter((c) => !c.image)];
   return (
     <div className="wrap">
-      <PageHead title="Election center" intro="Who votes next, how past US presidential elections went, and what is being reported now." crumbs={[["Topics", "/explore"], ["Politics & government", "/explore/politics"]]} />
+      <PageHead title="Election center" crumbs={[["Topics", "/explore"], ["Politics & government", "/explore/politics"]]} />
       <OnPage items={[["results", "US results"], ["calendar", "Calendar"], ["news", "News"], ["planned", "Planned"]]} />
       <Section id="results" title="US presidential results by state"><ElectionMap /></Section>
-      <Section id="calendar" title="Who votes next" intro="National elections and referendums listed for the coming months.">
+      <Section id="calendar" title="Who votes next">
         <div className="split">
           <ElectionCalendar limit={40} />
           <aside className="stack-lg">

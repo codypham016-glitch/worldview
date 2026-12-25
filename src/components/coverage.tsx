@@ -2,7 +2,6 @@ import Link from "next/link";
 import { publishers } from "@/content/sources";
 import type { StoryCluster } from "@/lib/cluster";
 import { agencyOf, compareCoverage, type Comparison as Compared, type Discrepancy } from "@/lib/compare";
-import { plural } from "@/lib/format";
 import { Time } from "./time";
 
 const basedIn = (id: string) => publishers.find((p) => p.id === id)?.based;
@@ -51,15 +50,16 @@ export function Differ({ items, heading: H = "h3" }: { items: Discrepancy[]; hea
 
 /** How far the reports can be counted as separate confirmation. */
 export function independence({ publishers: n, independent, shared }: Compared): string {
-  if (n < 2) return "One publisher has reported this so far.";
-  if (independent === n) return `${n} publishers. No two of them credit the same news agency or carry the same text in their feeds.`;
-  return `${n} publishers, but some rest on the same agency text or credit (${shared.join(", ")}), so this counts as ${plural(independent, "separate report")}.`;
+  if (n < 2) return "One source so far.";
+  if (independent === n) return `${n} independent sources`;
+  // Copies of one agency's text count once. The /how-it-works page explains why.
+  return `${n} sources, ${independent} independent (${shared.join(", ")} text shared)`;
 }
 
 /** Says so when every report comes from the same country, since the comparison is then narrower than it looks. */
 export function oneCountry({ reports }: Compared) {
   const places = new Set(reports.map((r) => basedIn(r.article.publisherId)));
-  return reports.length > 1 && places.size === 1 ? ` All of them are based in the ${[...places][0]}.`.replace(/the (?!United)/, "") : "";
+  return reports.length > 1 && places.size === 1 ? `, all based in the ${[...places][0]}`.replace(/the (?!United)/, "") : "";
 }
 
 /**

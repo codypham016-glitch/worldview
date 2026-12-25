@@ -34,7 +34,7 @@ export function GlobalAffairsHub(props: HubProps) {
         <OnPage items={[["map", "Map"], ["now", "Now"], ["crises", "Conflicts and crises"], ["regions", "Regions"], ["organizations", "Organizations"], ["history", "History"], ["topics", "Topics"], ["research", "Research"]]} />
         <ColumnNews {...props} />
 
-        <Section id="crises" title="Conflicts and crises" intro="Stories with cited reports on several days in the past four weeks. The bars show entries per day, so a tall recent bar means reporting has picked up. They measure coverage, not severity.">
+        <Section id="crises" title="Conflicts and crises">
           {crises.length ? (
             <div className="table-wrap folds">
               <table className="big-table">
@@ -53,7 +53,7 @@ export function GlobalAffairsHub(props: HubProps) {
           ) : <Unavailable source="Wikipedia's Current Events portal, which this list is built from," url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} />}
         </Section>
 
-        <Section id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }} intro={count.size ? "The countries named most often in this week’s reports, or the most populous where a region is quiet." : "The most populous countries in each region."}>
+        <Section id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }}>
           <dl className="terms">
             {regions.map(([region, list]) => (
               <div key={region}><dt>{region}</dt><dd className="inline-links" style={{ maxWidth: "none" }}>{[...list!].sort((a, b) => (count.get(b.iso3) ?? 0) - (count.get(a.iso3) ?? 0) || people(b.iso3) - people(a.iso3)).slice(0, 9).map((c) => <Link key={c.iso3} href={`/country/${c.iso3.toLowerCase()}`}>{c.name}</Link>)}</dd></div>
@@ -61,7 +61,7 @@ export function GlobalAffairsHub(props: HubProps) {
           </dl>
         </Section>
 
-        <Section id="organizations" title="International organizations" intro="What each one is for, and how old and how large it is.">
+        <Section id="organizations" title="International organizations">
           <div className="table-wrap folds">
             <table className="big-table">
               <thead><tr><th scope="col">Organization</th><th scope="col">What it does</th><th scope="col">Founded</th><th scope="col">Members</th><th scope="col">Seat</th></tr></thead>

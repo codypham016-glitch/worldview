@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
-import { Columns, LeadStory } from "@/components/front";
+import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
 import { Moment, Today } from "@/components/time";
 import { Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
+import { mastheadLine } from "@/content/masthead";
 import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
 import { newsPlaces } from "@/lib/places";
-import { clusterCard, contextFor, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
+import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -45,6 +46,7 @@ export default async function Home() {
   return (
     <div className="wrap">
       <h1 className="sr">Worldview, today&rsquo;s news</h1>
+      {mastheadLine() && <p className="masthead-line">{mastheadLine()}</p>}
       <div className="masthead">
         <p><Today iso={desk.today} /></p>
         {desk.news.checkedAt && <p>Updated <Moment iso={desk.news.checkedAt} clock /></p>}
@@ -54,7 +56,7 @@ export default async function Home() {
       <div className="section">
         {lead ? (
           <div className="briefing">
-            <LeadStory card={lead} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
+            <LeadStory card={lead} marker={!first || continues(desk, first.story) ? "Developing" : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
             {ranked.length > 0 && <ol className="ranked" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={clusterCard(story, also)} variant="brief" heading="h2" /></li>)}</ol>}
           </div>
         ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}
@@ -62,27 +64,28 @@ export default async function Home() {
 
       {developing.length > 0 && (
         <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
-          <Columns at="minmax(0, 1fr) minmax(0, 1fr)">
-            <StoryCard card={{ ...developingCard(developing[0]!), title: developing[0]!.label, summary: developingCard(developing[0]!).title }} variant="feature" />
-            {developing.length > 1 && <ul className="links dated">{developing.slice(1).map((s) => <li key={s.slug}><Link className="go" href={`/developing/${encodeURIComponent(s.slug)}`}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>}
-          </Columns>
+          {/* A dense numbered list, set in type alone: the story, its latest turn and the day of it. */}
+          <ol className="ranked dense">{developing.map((s) => {
+            const latest = developingCard(s);
+            return <li key={s.slug}><div><h3 className="headline"><Link href={latest.href}>{s.label}</Link></h3><p>{latest.title}</p></div><time dateTime={s.latest}>{formatDate(s.latest)}</time></li>;
+          })}</ol>
         </Section>
       )}
 
       {compared && (
         <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} title link />
+          <Comparison story={compared.story} title link limit={2} />
         </Section>
       )}
 
       {inNews.length > 0 && (
-        <Section title="Around the world this week" more={{ href: "/map", label: "Open the world map" }}>
+        <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }}>
           <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today)} />
         </Section>
       )}
 
       <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
-        <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} />
+        <div className="highlight"><UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} /></div>
       </Section>
     </div>
   );

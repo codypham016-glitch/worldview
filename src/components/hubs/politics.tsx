@@ -42,7 +42,7 @@ export async function PoliticsHub(props: HubProps) {
           </div>
         </Section>
 
-        <Section id="tracker" title="What the US government is doing" intro="Read directly from official records, newest first.">
+        <Section id="tracker" title="What the US government is doing">
           <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
             <div><h3 className="column-title">Executive orders</h3><GovernmentRegister result={orders} source="Federal Register, executive orders" url="https://www.federalregister.gov/presidential-documents/executive-orders" /></div>
             <div className="stack-lg">
@@ -52,7 +52,7 @@ export async function PoliticsHub(props: HubProps) {
           </Columns>
         </Section>
 
-        <Section id="economy" title="The economy voters are living with" more={{ href: "/economy", label: "All nine measures" }} intro="Four official measures that shape US campaigns and policy, lined up so they can be compared.">
+        <Section id="economy" title="The economy voters are living with" more={{ href: "/economy", label: "All nine measures" }}>
           <IndicatorTable indicators={["us-inflation", "us-unemployment", "us-interest-rate", "us-gdp-growth"].map((s) => getUsIndicator(s)!)} />
         </Section>
       </div>

@@ -24,7 +24,7 @@ export default async function Search({ searchParams }: Props) {
   if (!q) {
     return (
       <div className="wrap">
-        <PageHead title="Search" intro="Ask a question or name a person, place, subject or event. Search covers news, history, profiles, countries, data and research." />
+        <PageHead title="Search" intro="News, history, profiles, countries, data and research." />
         <div style={{ maxWidth: 760 }}><SearchBox /></div>
         <div className="section" style={{ paddingTop: "var(--sp-48)" }}><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
       </div>

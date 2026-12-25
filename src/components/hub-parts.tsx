@@ -119,7 +119,7 @@ export function HubHistory({ hub, desk, main }: { hub: Hub; desk: Desk; main: st
 }
 
 export const Topics = ({ hub }: { hub: Hub }) => (
-  <Section id="topics" title="Topics" intro="Each topic has its own overview, news and reading.">
+  <Section id="topics" title="Topics">
     <ul className="grid cols-3" style={{ rowGap: "var(--sp-24)" }}>{hub.subtopics.map((t) => <li key={t.slug}><h3 style={{ fontSize: "var(--fs-17)" }}><Link href={`/explore/${hub.slug}/${t.slug}`}>{t.name}</Link></h3><p className="small muted" style={{ marginTop: "var(--sp-4)" }}>{t.intro}</p></li>)}</ul>
   </Section>
 );

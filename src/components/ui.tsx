@@ -40,13 +40,16 @@ export function Section({ id, title, intro, more, children }: { id?: string; tit
     <section id={id} className="section">
       <div className="section-head">
         <h2>{title}</h2>
-        {more && <Link className="more" href={more.href}>{more.label}</Link>}
         {intro && <p>{intro}</p>}
       </div>
       {children}
+      {more && <p className="section-more"><Link className="more" href={more.href}>{more.label}</Link></p>}
     </section>
   );
 }
+
+/** A small label for a story still unfolding, such as Live or Developing. */
+export const Marker = ({ children }: { children: ReactNode }) => <span className="marker">{children}</span>;
 
 export function OnPage({ items }: { items: [id: string, label: string][] }) {
   return (
