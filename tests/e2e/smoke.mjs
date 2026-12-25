@@ -26,13 +26,13 @@ async function links() {
       if (r.status !== 200) { fail(`${path} returned ${r.status} (linked from ${seen.get(path)})`); continue; }
       if (!(r.headers.get("content-type") ?? "").includes("text/html")) continue;
       const html = await r.text();
-      ids.set(path.split("?")[0], new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+      ids.set(path, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
       for (const [, raw] of html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)) {
         const href = raw.replace(/&amp;/g, "&");
         if (!href.startsWith("/") && !href.startsWith("#")) continue;
         const url = new URL(href, BASE + path);
         const next = url.pathname + url.search;
-        if (url.hash) anchors.set(`${url.pathname}${url.hash}`, path);
+        if (url.hash) anchors.set(`${next}${url.hash}`, path);
         if (seen.has(next)) continue;
         const kind = url.pathname.match(NEWS)?.[0] ?? url.pathname;
         const n = perPath.get(kind) ?? 0;
