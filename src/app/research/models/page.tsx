@@ -10,7 +10,7 @@ export default function Models() {
   const newest = models.reduce((a, m) => (m.released > a ? m.released : a), "");
   return (
     <div className="wrap">
-      <PageHead title="AI model directory" intro="Notable releases in order, newest first. It favors models that changed what was possible, and does not rank them." crumbs={[["Data", "/research"], ["AI & technology", "/explore/technology"]]} updated={`Latest release listed: ${formatDate(newest)}`} />
+      <PageHead title="AI model directory" intro="Notable releases, newest first." crumbs={[["Data", "/research"], ["AI & technology", "/explore/technology"]]} updated={`Latest release listed: ${formatDate(newest)}`} />
       <ModelTable />
       <div className="section" style={{ paddingTop: "var(--sp-24)" }}><Notice title="This list is maintained by hand.">New models appear often, so recent releases may be missing. Capabilities are described by their developers unless a paper is linked.</Notice></div>
       <Section title="What the access column means"><dl className="terms"><div><dt>Closed</dt><dd>Used through the developer’s own products or paid service. The model itself is not shared.</dd></div><div><dt>Open weights</dt><dd>Anyone can download and run the trained model, but the training data or code may be private and the license may set limits.</dd></div><div><dt>Open source</dt><dd>The model and its code are released under an open license.</dd></div></dl></Section>

@@ -47,14 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </ul>
               </div>
               <div>
-                <h2>How it works</h2>
+                <h2>About Worldview</h2>
                 <ul>
-                  <li><Link href="/sources">Sources and methods</Link></li><li><Link href="/corrections">Corrections and changes</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
+                  <li><Link href="/how-it-works">How it works</Link></li><li><Link href="/sources">Sources and methods</Link></li><li><Link href="/corrections">Corrections and changes</Link></li><li><Link href="/sources/images">Image credits</Link></li><li><Link href="/about">About and roadmap</Link></li>
                 </ul>
               </div>
             </div>
             <p className="legal">
-              News comes from publishers&rsquo; public feeds and Wikipedia&rsquo;s Current Events portal, and each item links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Worldview is not neutral or free of error by design or claim. <Link href="/sources">See how sources are chosen and where the gaps are</Link>.
+              News comes from publishers&rsquo; public feeds and Wikipedia&rsquo;s Current Events portal, and each item links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
             </p>
           </div>
         </footer>

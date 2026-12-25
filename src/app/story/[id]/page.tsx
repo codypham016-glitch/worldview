@@ -31,7 +31,7 @@ export default async function Story({ params }: Params) {
     return (
       <div className="wrap page-head">
         <h1>This story is no longer listed</h1>
-        <p className="intro">Worldview keeps publisher headlines for seven days and stores no articles. If you saved this page, search for its subject to find newer reports.</p>
+        <p className="intro">Headlines are kept for seven days. Search for the subject to find newer reports.</p>
         <p className="actions"><Link className="btn" href="/live">Go to the live feed</Link></p>
       </div>
     );
@@ -84,7 +84,7 @@ export default async function Story({ params }: Params) {
             <Section id="coverage" title={reports.length > 1 ? "What happened, newsroom by newsroom" : "What happened"}>
               <CoverageRows articles={oldestFirst.slice(0, 8)} summaries comparison={compared} />
               {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
-              <p className="source">{independence(compared)}{oneCountry(compared)}</p>
+              <p className="source">Based on {plural(oldestFirst.length, "report")}.{compared.independent < compared.publishers && ` ${independence(compared)}`}{oneCountry(compared)}</p>
             </Section>
           )}
           {compared.differ.length > 0 && <Section id="differ" title="Where the reports differ"><Differ items={compared.differ} /></Section>}

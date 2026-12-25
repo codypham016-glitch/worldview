@@ -65,9 +65,7 @@ export default async function EventPage({ params }: Params) {
           <Section title="What happened">
             <p className="report-text reading"><EntryText event={event} /></p>
             <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={event} /></div>
-          </Section>
-          <Section title="How well it is supported">
-            <p className="reading">{publishers > 1 ? `The entry cites ${plural(publishers, "publisher")}.` : "The entry rests on one report, so treat details as preliminary until others confirm them."}{CONTESTED.test(event.text) ? " It contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " It repeats what one side says." : ""} Read the originals before relying on it.</p>
+            <p className="source">Based on {plural(event.sources.length, "report")}.{CONTESTED.test(event.text) ? " Contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " Repeats what one side says." : ""}</p>
           </Section>
           <StoryHistory timeline={historyOf(card.title, hubs, subtopics)} title={card.title} />
           {background && <Section title={topic ? "Background to the wider story" : `Background: ${background.title}`}><LiveBackground article={background} /></Section>}

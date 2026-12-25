@@ -14,7 +14,7 @@ import { type CurrentEvent } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
 import { currentCards, currentFor, eventClass, type Desk } from "@/lib/stories";
 import { inSentence } from "@/lib/text";
-import { Moment } from "./time";
+import { Updated } from "./time";
 
 export interface HubProps { hub: Hub; desk: Desk; cards: CardData[] }
 
@@ -31,11 +31,11 @@ export function HubHead({ hub, desk, art, top }: { hub: Hub; desk: Desk; art?: R
   return (
     <PageHead title={hub.name} intro={hub.intro} crumbs={[["Topics", "/explore"]]} art={art} artTop={top}
       actions={<FollowButton item={{ kind: "hub", id: hub.slug, title: hub.name, href: `/explore/${hub.slug}` }} />}
-      updated={checked ? <>News checked <Moment iso={checked} />.</> : undefined} />
+      updated={checked ? <Updated iso={checked} /> : undefined} />
   );
 }
 
-export const NoNews = ({ desk }: { desk: Desk }) => <Notice title="No current reports were found.">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "The connected sources have listed nothing on this subject in four weeks."}</Notice>;
+export const NoNews = ({ desk }: { desk: Desk }) => <Notice title="No current reports were found.">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>;
 export const allNews = (hub: Hub) => ({ href: `/live?subject=${hub.slug}`, label: `All ${hub.name.toLowerCase()} news` });
 
 /** A lead story with a row of headlines under it. */

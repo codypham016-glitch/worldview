@@ -65,7 +65,7 @@ export function Notice({ title, children }: { title: string; children?: ReactNod
 }
 export const Unavailable = ({ source, url, reason, children }: { source: string; url?: string; reason?: string; children?: ReactNode }) => (
   <Notice title={`${source} is not available right now.`}>
-    {children ?? "Nothing is shown in its place, because this site never fills gaps with sample data."}{reason ? ` Reason: ${reason.replace(/\.$/, "")}.` : ""}{" "}
+    {children ?? ""}{reason ? ` Reason: ${reason.replace(/\.$/, "")}.` : ""}{" "}
     {url && <a href={url}>Open the source</a>}
   </Notice>
 );
@@ -205,7 +205,7 @@ export function WikiText({ article, paragraphs = 2, retrieved }: { article: Arti
   return (
     <div className="prose">
       {parts.map((p, i) => <p key={i}>{p}</p>)}
-      <p className="attribution">Opening of Wikipedia&rsquo;s article <a href={revisionUrl(article)}>{article.title}</a>, as it stood on {formatDate(retrieved)}, without pronunciations. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      <p className="attribution">From Wikipedia: <a href={revisionUrl(article)}>{article.title}</a>, {formatDate(retrieved)}. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export default async function Home() {
 
       {inNews.length > 0 && (
         <Section title="Around the world this week" more={{ href: "/map", label: "Open the world map" }}>
-          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today)} />
+          <Globe places={inNews} others={rest} />
         </Section>
       )}
 

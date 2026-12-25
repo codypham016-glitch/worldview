@@ -75,7 +75,7 @@ export function GlobalAffairsHub(props: HubProps) {
               </tbody>
             </table>
           </div>
-          <p className="source">Founding dates, member counts and seats come from each organization&rsquo;s Wikipedia article, dated on its profile. A blank means the article gives no single figure.</p>
+          <p className="source">From each organization&rsquo;s Wikipedia article.</p>
         </Section>
       </div>
 

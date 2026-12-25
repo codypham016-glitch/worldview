@@ -89,9 +89,9 @@ export default async function DevelopingPage({ params }: Params) {
         </div>
         <Connections people={people} countries={countries} developing={relatedDeveloping(desk, articles, article)} timelines={timelinesFor(text)} explainers={explainersFor(hubs, people)}>
           <Aside title="Story status">
-            {events.length > 1 && <div style={{ marginBottom: "var(--sp-16)" }}><Activity events={events} latestDay={desk.latestDay!} /><p className="small muted">Entries per day over four weeks, up to {formatDate(desk.latestDay!)}</p></div>}
+            {events.length > 1 && <div style={{ marginBottom: "var(--sp-16)" }}><Activity events={events} latestDay={desk.latestDay!} /><p className="small muted">Entries per day, four weeks to {formatDate(desk.latestDay!)}</p></div>}
             <Facts rows={[
-              ["Updates", <>{plural(events.length, "entry", "entries")}{first.date <= new Date(Date.parse(desk.today) - (WINDOW_DAYS - 2) * 86_400_000).toISOString().slice(0, 10) ? ". The story may have begun before the first" : ""}</>],
+              ["Updates", <>{plural(events.length, "entry", "entries")}{first.date <= new Date(Date.parse(desk.today) - (WINDOW_DAYS - 2) * 86_400_000).toISOString().slice(0, 10) ? " or more" : ""}</>],
               ["Part of", parents.length ? parents.map((p) => p.replace(/ \([^)]*\)$/, "")).join(", ") : ""], ["Checked", desk.eventsAt ? <Moment iso={desk.eventsAt} /> : ""],
             ]} />
           </Aside>

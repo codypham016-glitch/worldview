@@ -14,7 +14,7 @@ const heat = (share: number) => (share > 0.66 ? "--s6" : share > 0.33 ? "--s5" :
  * Turns to whichever country the reader points at in the list. It never spins on its own.
  * The list beside it holds the same information, so the canvas is hidden from screen readers.
  */
-export function Globe({ places, others, days, latest }: { places: NewsPlace[]; others: Place[]; days: number; latest: string }) {
+export function Globe({ places, others }: { places: NewsPlace[]; others: Place[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const turnTo = useRef<(iso?: string) => void>(() => {});
   const router = useRouter();
@@ -141,15 +141,18 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
   return (
     <div className="world">
       <canvas ref={canvas} aria-hidden="true" />
-      <ol aria-label={`Countries named in the most stories over ${days} days to ${latest}`}>
-        {places.slice(0, 6).map((p) => (
-          <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
-            <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
-            {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}<small>{p.headline.source}</small></Link> : <span />}
-            <span className="n">{p.count} {p.count === 1 ? "story" : "stories"}</span>
-          </li>
-        ))}
-      </ol>
+      <div>
+        <h3 className="column-title" id="most-covered">Most covered this week</h3>
+        <ol aria-labelledby="most-covered">
+          {places.slice(0, 6).map((p) => (
+            <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
+              <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
+              {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}<small>{p.headline.source}</small></Link> : <span />}
+              <span className="n">{p.count} {p.count === 1 ? "story" : "stories"}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

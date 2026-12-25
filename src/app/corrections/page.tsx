@@ -15,27 +15,27 @@ export default async function CorrectionsPage() {
   const marked = changes.filter((c) => c.kind === "correction"), figures = changes.filter((c) => c.kind === "count"), headlines = changes.filter((c) => c.kind === "headline");
   return (
     <div className="wrap">
-      <PageHead title="Corrections and changes" intro="News changes after it is published. This page keeps what was said before, so that a change does not pass without a trace."
+      <PageHead title="Corrections and changes" intro="What was changed after publication, and what it said before."
         updated={recordedAt ? <>Feeds last compared <Moment iso={recordedAt} />. Record began <Moment iso={recordingSince!} />.</> : undefined} />
-      <Section title="Corrections to Worldview" intro={`Factual fixes to timelines, explainers and other text written for this site, since ${formatDate(LOG_OPENED)}.`}>
+      <Section title="Corrections to Worldview" intro={`Since ${formatDate(LOG_OPENED)}.`}>
         {corrections.length ? (
           <ol className="list changes">{corrections.map((c) => <li key={`${c.date}${c.page.href}`}><h3><Link href={c.page.href}>{c.page.title}</Link></h3><dl><div><dt>Before</dt><dd>{c.was}</dd></div><div><dt>After</dt><dd>{c.now}</dd></div></dl><p className="small muted">Corrected {formatDate(c.date)}</p></li>)}</ol>
-        ) : <p>None recorded yet. Edits made before the log opened were not kept.</p>}
+        ) : <p>None recorded yet.</p>}
       </Section>
       {!recordedAt ? (
-        <Section title="Changes by publishers"><Notice title="No record of publishers' changes is available.">Comparing feeds over time needs a scheduled job that has not reported yet, so changes may have happened without being listed here.</Notice></Section>
+        <Section title="Changes by publishers"><Notice title="No record of publishers' changes is available.">Changes may have happened without being listed here.</Notice></Section>
       ) : (
         <>
-          {marked.length > 0 && <Section title="Reports marked as corrected" intro="The publisher’s own feed says the report was corrected."><ChangeList changes={marked} /></Section>}
-          <Section title="Figures that changed" intro="Numbers of people killed or injured, as given in a headline or feed summary. A changed figure is often an update and not an error.">
+          {marked.length > 0 && <Section title="Reports marked as corrected"><ChangeList changes={marked} /></Section>}
+          <Section title="Figures that changed">
             {figures.length ? <ChangeList changes={figures.slice(0, 40)} /> : <p>No publisher has changed a figure since the record began.</p>}
           </Section>
-          <Section title="Headlines that were reworded" intro="Changes to punctuation or capital letters are left out. Publishers often try several headlines, so a new one does not mean the first was wrong.">
+          <Section title="Headlines that were reworded">
             {headlines.length ? <><ChangeList changes={headlines.slice(0, 40)} />{headlines.length > 40 && <p className="small muted">{plural(headlines.length - 40, "older change")} not shown.</p>}</> : <p>No publisher has reworded a headline since the record began.</p>}
           </Section>
         </>
       )}
-      <p className="small muted" style={{ paddingBottom: "var(--space)" }}>Changes stay listed for 90 days. Only headlines, links and figures in public feeds are compared, so a correction made inside an article can be missed. <Link href="/sources#corrections">How this works</Link></p>
+      <p className="small muted" style={{ paddingBottom: "var(--space)" }}>Changes stay listed for 90 days. <Link href="/how-it-works#corrections">How it works</Link></p>
     </div>
   );
 }

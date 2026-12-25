@@ -19,7 +19,7 @@ export default async function Data({ searchParams }: { searchParams: Promise<Rec
   return (
     <div className="wrap">
       <SectionTabs of="Data" current="/research/data" />
-      <PageHead title="Data library" intro="Official statistics you can compare across countries and years. Each measure has a definition, a source and a date." crumbs={[["Data", "/research"]]} updated={`World Bank data retrieved ${formatDate(indicatorData.retrieved)}`} />
+      <PageHead title="Data library" intro="Official statistics to compare across countries and years." crumbs={[["Data", "/research"]]} updated={`World Bank data retrieved ${formatDate(indicatorData.retrieved)}`} />
       <form className="filters inline" action="/research/data" method="get"><div className="field"><label htmlFor="d-country">Add a country to the table</label><select id="d-country" name="country" defaultValue={picked?.iso3 ?? ""}><option value="">Choose a country</option>{countries.map((c) => ({ iso: c.iso3, name: c.name })).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}</select></div><button className="btn" type="submit">Show</button></form>
       <Section title="Latest by country">
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Latest values by country">

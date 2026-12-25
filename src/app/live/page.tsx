@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
-import { Moment, Time } from "@/components/time";
+import { Moment, Time, Updated } from "@/components/time";
 import { Aside, Developing, LinkList, Notice, PageHead, Section, SourceCount, StoryCard, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
@@ -12,7 +12,7 @@ import { groupPublishers, type DevelopingStory } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
 import { countries, countryName, getCountry } from "@/lib/snapshot";
 import { clusterCard, clusterHubs, continues, developingCard, eventCard, eventCountries, eventClass, getDesk } from "@/lib/stories";
-import { getEventsOn, WINDOW_DAYS } from "@/lib/wikipedia";
+import { getEventsOn } from "@/lib/wikipedia";
 
 export const metadata: Metadata = { title: "Live news and developing stories", description: "Cited reports from many publishers, grouped by story and filtered by subject, country, publisher and date." };
 type Search = Record<string, string | string[] | undefined>;
@@ -90,11 +90,10 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div className="wrap">
-      <PageHead title="News" intro="What is being reported now, newest first. Every item names its source and time."
-        updated={<>{desk.news.checkedAt && <>Most publisher feeds checked by <Moment iso={desk.news.checkedAt} />. </>}{desk.eventsAt && <>Current Events portal checked <Moment iso={desk.eventsAt} />.</>}</>} />
+      <PageHead title="News" updated={(desk.news.checkedAt ?? desk.eventsAt) && <Updated iso={(desk.news.checkedAt ?? desk.eventsAt)!} />} />
 
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
-      {desk.eventsIncomplete && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title="Some days are missing.">Part of the past four weeks could not be read from the Current Events portal, so a developing story may be absent or shorter than it should be. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
+      {desk.eventsIncomplete && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title="Some days are missing.">Part of the past four weeks could not be read. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
 
       <div className="filter-bar">
       <nav aria-label="Subjects"><ul className="chips">
@@ -127,7 +126,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
       <section className="section" id="feed">
         <div className="section-head">
           <h2>{validDate ? `Reports from ${formatDate(validDate)}` : "Latest reports"}</h2>
-          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}. “New event” marks something several publishers first reported in the last 24 hours. “Developing” marks a report that adds to an ongoing story.</p>
+          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}.</p>
         </div>
         <div className="split">
           <div>
@@ -141,13 +140,6 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
           <aside className="stack-lg">
             <Aside title="Most mentioned countries">
               <ul className="links">{countries.filter((c) => mentions.has(c.iso3)).map((c) => ({ c, n: mentions.get(c.iso3)! })).sort((a, b) => b.n - a.n).slice(0, 8).map(({ c, n }) => <li key={c.iso3}><Link className="go" href={`/live?country=${c.iso3}`} aria-current={f.country === c.iso3 ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", gap: "var(--sp-16)", paddingBlock: "var(--sp-8)" }}><strong>{c.name}</strong><span>{n}</span></Link></li>)}</ul>
-            </Aside>
-            <Aside title="Where this comes from">
-              <div className="stack small muted">
-                <p>Headlines come from {plural(publishers.length, "publisher")} that offer public feeds. Wikipedia&rsquo;s Current Events portal, where volunteers list events with a citation, adds events they have not reported.</p>
-                <p>Nothing here refreshes by the second. The portal is checked every 15 minutes and feeds every 10.</p>
-                <p><Link href="/sources">Sources and methods</Link></p>
-              </div>
             </Aside>
             {down.length > 0 && (
               down.length === desk.news.status.length

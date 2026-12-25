@@ -17,7 +17,7 @@ import { formatDate, formatValue, listOf } from "@/lib/format";
 import { countries, countriesRetrieved, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
 import { currentCards, developingCard, eventCountries, getDesk } from "@/lib/stories";
 import { cleanIntro, firstSentences } from "@/lib/text";
-import { Moment } from "@/components/time";
+import { Updated } from "@/components/time";
 
 export const revalidate = 900;
 export const dynamicParams = false;
@@ -55,14 +55,14 @@ export default async function CountryPage({ params }: Params) {
       <PageHead title={c.name} intro={c.overview?.description ? [c.overview.description, c.capital[0] ? `Capital: ${listOf(c.capital)}` : ""].filter(Boolean).map((x) => x.replace(/\.?$/, ".")).join(" ") : undefined} crumbs={[["Countries", "/map"], [c.region, "/map#countries"]]}
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
         art={<Picture alt="" country={c.iso3} ratio="8 / 5" priority />}
-        updated={<>Reference text and leaders as of {formatDate(countriesRetrieved)}.{desk.eventsAt && <> News checked <Moment iso={desk.eventsAt} />.</>}</>} />
+        updated={desk.eventsAt && <Updated iso={desk.eventsAt} />} />
       <OnPage items={[["news", "News"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
 
       <div className="split">
         <div>
           <Section id="news" title="Current news" more={{ href: `/live?country=${c.iso3}`, label: `All news naming ${c.name}` }}>
             {cards.length ? <StoryList cards={cards.slice(0, 6)} variant="brief" />
-              : <Notice title={`No report naming ${c.name} was found.`}>{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "Connected sources have listed none in the past four weeks. Coverage of smaller countries is thin, which says more about the sources than about the country."}</Notice>}
+              : <Notice title={`No report naming ${c.name} was found.`}>{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>}
           </Section>
           <Section id="issues" title="Ongoing issues">
             {issues.length ? <ul className="links dated">{issues.map(({ s }) => <li key={s.slug}><Link className="go" href={developingCard(s).href}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>
@@ -100,21 +100,21 @@ export default async function CountryPage({ params }: Params) {
                 })}</tbody>
               </table>
             </div>
-            <p className="source"><WorldBankSource indicator={stats[0]!.i} /> World figures are totals for population and GDP, and averages for the rest. Each line has its own scale.</p>
+            <p className="source"><WorldBankSource indicator={stats[0]!.i} /></p>
             {perPerson && <div style={{ marginTop: "var(--sp-48)" }}><CountryChart indicator={perPerson} isos={[c.iso3, "WLD"]} title={`GDP per person, ${c.name} and the world`} /></div>}
             {charts.length > 0 && <div className="halves" style={{ marginTop: "var(--sp-48)" }}>{charts.map((i) => <CountryChart key={i.slug} indicator={i} isos={[c.iso3]} />)}</div>}
           </>
         ) : <Notice title="The World Bank publishes no series for this country." />}
-        <p className="source">Trade by product is not included here. See <a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>World Integrated Trade Solution</a>.</p>
+        <p className="source"><a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>Trade by product, at World Integrated Trade Solution</a></p>
       </Section>
 
       <Section id="government" title="Government">
         <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
           <div>
-            {c.leaders.length > 0 && <><dl className="leaders">{c.leaders.map((l) => <div key={l.title + l.name}><dt>{l.title}</dt><dd>{l.name}</dd></div>)}</dl><p className="small muted" style={{ marginTop: "var(--sp-16)" }}>As listed on {formatDate(countriesRetrieved)}. Leaders can change at any time.</p></>}
+            {c.leaders.length > 0 && <><dl className="leaders">{c.leaders.map((l) => <div key={l.title + l.name}><dt>{l.title}</dt><dd>{l.name}</dd></div>)}</dl><p className="small muted" style={{ marginTop: "var(--sp-16)" }}>As of {formatDate(countriesRetrieved)}.</p></>}
             <h3 className="column-title" style={{ marginTop: "var(--sp-32)" }}>Organizations and groups</h3>
             <p className="inline-links">{c.unMember && <Link href="/profiles/united-nations">United Nations</Link>}{member.map((g) => <Link key={g.slug} href={g.profile ? `/profiles/${g.profile}` : `/map#group-${g.slug}`}>{g.name}</Link>)}</p>
-            <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>{!c.unMember && `${c.name} is not a UN member state. `}Covers the UN and 12 major groups, checked {formatDate(MEMBERSHIPS_CHECKED)}. It is not a full list.</p>
+            <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>{!c.unMember && `${c.name} is not a UN member state. `}Checked {formatDate(MEMBERSHIPS_CHECKED)}.</p>
           </div>
           <div><h3 className="column-title">Next national votes</h3><ElectionCalendar iso3={c.iso3} limit={4} compact /></div>
         </Columns>
@@ -126,7 +126,7 @@ export default async function CountryPage({ params }: Params) {
         {background.length ? (
           <>
             <ul className="background">{background.map(({ title, a }) => <li key={title}><h3>{title}</h3><div><p>{firstSentences(cleanIntro(a.intro))}</p><p className="small"><a href={revisionUrl(a)}>Read more on Wikipedia<span className="sr">: {a.title}</span></a></p></div></li>)}</ul>
-            <p className="source">First sentences of Wikipedia articles as they stood on {formatDate(countriesRetrieved)}, without pronunciations. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+            <p className="source">From Wikipedia, {formatDate(countriesRetrieved)}. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
           </>
         ) : <p>No background text is stored for {c.name} yet.</p>}
         {past.length > 0 && <><h3 className="column-title" style={{ marginTop: "var(--sp-48)" }}>In Worldview&rsquo;s timelines</h3><ol className="agenda">{past.slice(0, 14).map((e) => <li key={`${e.timeline.slug}/${e.slug}`}><span className="d">{e.date.slice(0, 4)}</span><span><Link href={`/history/${e.timeline.slug}/${e.slug}`}><strong>{e.title}</strong></Link><span className="t">{e.timeline.title}</span></span></li>)}</ol></>}

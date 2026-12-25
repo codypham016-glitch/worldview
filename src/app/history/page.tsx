@@ -69,7 +69,7 @@ export default function History() {
             <tbody>{then.map(({ i, a, b, year }) => <tr key={i.slug}><th scope="row"><Link href={`/research/data/${i.slug}?country=WLD`}>{i.name}</Link><span className="sub">{i.definition}</span></th><td data-label="1990:"><span className="value muted">{formatValue(a, i.format)}</span></td><td data-label={`${year}:`}><span className="value">{formatValue(b, i.format)}</span> <span className="small muted">{year}</span></td></tr>)}</tbody>
           </table>
         </div>
-        <p className="source">Source: World Bank, World Development Indicators. Money is in current US dollars and is not adjusted for inflation.</p>
+        <p className="source">Source: World Bank, World Development Indicators. Money is in current US dollars, not adjusted for inflation.</p>
       </Section>
 
       <Section id="events" title="Search every event">

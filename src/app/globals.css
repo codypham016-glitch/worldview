@@ -525,7 +525,7 @@ caption { text-align: left; padding-bottom: var(--sp-16); color: var(--text-mute
 /* Prose ------------------------------------------------------------------- */
 .prose { font-size: var(--fs-17); line-height: var(--lh-body); max-width: 700px; }
 .prose > * + * { margin-top: 1em; }
-.prose h2 { margin-top: 1.7em; }
+.prose h2 { margin-top: var(--space); padding-top: var(--sp-12); border-top: 3px solid var(--accent); }
 .prose h3 { font-size: var(--fs-17); margin-top: 1.6em; }
 .prose h2 + p, .prose h3 + p { margin-top: 0.5em; }
 .prose section > p + p { margin-top: 1em; }

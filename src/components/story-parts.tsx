@@ -93,7 +93,7 @@ export function LiveBackground({ article, paragraphs = 3 }: { article: LiveArtic
   return (
     <div className="prose">
       {cleanIntro(article.intro).split(/\n+/).filter(Boolean).slice(0, paragraphs).map((p, i) => <p key={i}>{p}</p>)}
-      <p className="attribution">Opening of Wikipedia&rsquo;s article <a href={article.revision ? `https://en.wikipedia.org/w/index.php?oldid=${article.revision}` : article.url}>{article.title}</a>, checked within the last 6 hours. Anyone can edit it, so follow its citations for important facts. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      <p className="attribution">From Wikipedia: <a href={article.revision ? `https://en.wikipedia.org/w/index.php?oldid=${article.revision}` : article.url}>{article.title}</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
     </div>
   );
 }

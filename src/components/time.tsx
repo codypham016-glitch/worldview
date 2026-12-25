@@ -26,6 +26,12 @@ export function Moment({ iso, clock }: { iso: string; clock?: boolean }) {
   return <time dateTime={iso}>{!ready ? formatDateTime(iso) : clock && localDay(d) === localDay(new Date()) ? localClock(d) : local(iso)}</time>;
 }
 
+/** The same without the year, for a line that says when a page was updated. */
+export function Updated({ iso }: { iso: string }) {
+  const ready = useLocal(), d = new Date(iso);
+  return <>Updated <time dateTime={iso}>{(ready ? local(iso) : formatDateTime(iso)).replace(/ \d{4},/, d.getUTCFullYear() === new Date().getUTCFullYear() ? "," : "$&")}</time></>;
+}
+
 /** Today's date where the reader is. */
 export function Today({ iso }: { iso: string }) {
   const ready = useLocal();

@@ -8,7 +8,7 @@ import { countriesRetrieved, indicatorData, site } from "@/lib/snapshot";
 import { getDesk } from "@/lib/stories";
 import { Moment } from "@/components/time";
 
-export const metadata: Metadata = { title: "Sources and methods", description: "Where Worldview's information comes from, how stories are grouped, what is updated when, and what the site cannot do." };
+export const metadata: Metadata = { title: "Sources and methods", description: "Where Worldview's information comes from, what is updated when, and what is missing." };
 export const revalidate = 900;
 
 export default async function SourcesPage() {
@@ -25,29 +25,8 @@ export default async function SourcesPage() {
   };
   return (
     <div className="wrap">
-      <PageHead title="Sources and methods" intro="Worldview does not claim to be neutral or always right. It can show you where each claim comes from, how it was put together and where the gaps are." />
-      <OnPage items={[["stories", "Stories"], ["compare", "Comparison"], ["pictures", "Pictures"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["history", "History"], ["corrections", "Corrections"], ["missing", "Not connected"], ["limits", "Limits"]]} />
-      <div className="prose">
-        <h2 id="stories">How stories are found and grouped</h2>
-        <p>News comes first from the feeds of the publishers listed below, in their own words and linked to their own pages. They are chosen for offering a public feed, reporting under their own name, and widening the range of countries covered. Ownership is stated beside each, and Worldview gives no bias ratings.</p>
-        <p>Wikipedia&rsquo;s Current Events portal, where volunteers list notable events and cite a published report for each, is used to find events and to link them into longer stories. Its entries are marked &ldquo;Wikipedia, citing&rdquo; and the name of the report&rsquo;s publisher. In lists, an entry gives way to a connected publisher&rsquo;s report on the same event when one is found. Entries without a citation are never shown.</p>
-        <p>Nothing on the site is a finding of its own. &ldquo;Known&rdquo; means that separate publishers report it, not that Worldview has checked it.</p>
-        <p>Entries filed under the same topic become one developing story. Its page shows every entry in date order with the publishers behind it. The homepage favors stories with more reports and more publishers, and drops any story with no new entry for five days. If only part of the four weeks could be read, the live page says so. No editor picks them, and no payment affects them.</p>
-        <p>A topic that gathers several narrower stories, such as a regional crisis, is listed as a wider situation and never leads the site. Its page points to the separate stories inside it. The live feed marks a report “New event” when more than one publisher first reported it within the last 24 hours, and “Update to” when it adds to a story already being followed.</p>
-        <p>Headlines from publishers&rsquo; own feeds are grouped when they share enough unusual words and appeared within a few days of each other. Reports that name different countries need a closer match, and digests that cover several events are never grouped. This is automatic, so two reports on one event can be missed and unrelated ones occasionally joined.</p>
-        <h3>Summaries</h3>
-        <p>Worldview does not write or generate news summaries. What a story page says happened is the publisher&rsquo;s own short feed text, with its name beside it. When a feed gives no summary, the page says so.</p>
-        <h3>Where reports differ</h3>
-        <p>When publishers give different numbers of people killed or injured, the story page lists every figure with its publisher and time, and does not say which is right. When a newer report changes the count of the dead, the headline with the newest figure is shown and the earlier figure is named beside it. Stories without such a difference carry no note.</p>
-        <h3>Subjects and countries</h3>
-        <p>Reports are matched to subjects and countries by the words they contain. A mistake here puts a report in the wrong place but never changes its text or source.</p>
-        <h2 id="compare">How coverage is compared</h2>
-        <p>The comparison reads only the headline and short summary in each publisher&rsquo;s feed. Fixed rules on wording label what a headline puts first, such as a death toll, an accusation or a question. The label appears only when headlines differ, and it can be wrong. When publishers give different numbers of people killed or injured, each number is shown with its publisher and time. Worldview does not say which is right.</p>
-        <p>If the times of the reports show each higher number coming later, the page says the count may have risen. If they do not, it says the timing does not explain the difference.</p>
-        <p>Reports that credit the same news agency, or whose text is nearly identical, count as one report and not as separate confirmation. An agency story that a publisher does not credit in its feed can still be missed.</p>
-        <h2 id="pictures">How pictures are chosen</h2>
-        <p>A news story shows a photograph only when the publisher released it with that report and lets others reuse it. Today only NASA does. Every other story shows a map of the place or no picture at all, because an archive photo beside current news can mislead. Subject, history and profile pages use licensed pictures from Wikimedia Commons, each with its credit.</p>
-      </div>
+      <PageHead title="Sources and methods" intro="Every publisher and data source in use, when each was last read, and what is missing." />
+      <OnPage items={[["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["missing", "Not connected"], ["limits", "Limits"]]} />
       <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? <>Each feed is read again after 10 minutes, when the site is visited, and by a scheduled job. Most were last read by <Moment iso={news.checkedAt} />.</> : "No feed has responded yet."}>
         <div className="table-wrap folds" tabIndex={0} role="region" aria-label="Publisher feeds">
           <table>
@@ -72,22 +51,12 @@ export default async function SourcesPage() {
           <div><dt>Opinion</dt><dd>Someone&rsquo;s argument. It is kept apart from reporting on story pages.</dd></div><div><dt>AI-assisted</dt><dd>Drafted with AI from public sources. This applies to explainers, timelines and paper summaries. Nothing is generated while you browse.</dd></div>
         </dl>
       </Section>
-      <div className="prose">
-        <h2 id="history">History, profiles and data</h2>
-        <p>Background on people, countries and events comes from Wikipedia. Each passage links to the exact version that was read. Timelines, explainers and paper summaries were drafted with AI assistance from public sources, and have not been reviewed by subject experts. Check the linked sources before relying on a detail.</p>
-        <p>Charts show figures as the source published them. Missing years are left out, never estimated. Each chart has a table with its exact values.</p>
-        <p>Polling averages are not shown. If they are added, each poll will name its pollster, field dates and sample size.</p>
-        <h2 id="corrections">Corrections and changes</h2>
-        <p>{news.recordingSince ? <>A scheduled job reads every feed about four times an hour and compares it with a saved record that began <Moment iso={news.recordingSince} />. The record was last saved <Moment iso={news.recordedAt!} />.</> : <>A scheduled job is set up to read every feed about four times an hour and compare it with a saved record. No record could be read just now, so changes are not being shown.</>} It keeps headlines, links, times and casualty counts for seven days, and not publishers&rsquo; summaries.</p>
-        <p>When a publisher rewords a headline, changes a number of people killed or injured, or marks a report as corrected, the earlier version is kept for 90 days on the story and on the <a href="/corrections">corrections page</a>. Changes inside the full article cannot be seen. Factual corrections to Worldview&rsquo;s own text are listed on the same page.</p>
-        <p>If a feed stops answering, its earlier headlines stay available with their original times. News that was last read more than three hours ago carries a notice.</p>
-      </div>
       <Section id="missing" title="Not connected, and why"><dl className="terms">{notConnected.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.why}</dd></div>)}</dl></Section>
       <div className="prose">
         <h2 id="limits">Known limits</h2>
         <ul><li>Every connected feed is in English. {publishers.filter((p) => p.based === "United States").length} of {publishers.length} publishers are based in the United States and {publishers.filter((p) => p.region === "Europe").length} cover the world from Europe. Sub-Saharan Africa, East Asia, South Asia and the Pacific have no connected publisher of their own.</li><li>A long list of publishers does not mean many independent confirmations. Several may repeat one agency report.</li><li>Country memberships and leaders are checked by hand or snapshot and can be out of date.</li><li>Small events and slow changes are easy to miss in any news list.</li></ul>
       </div>
-      <Section title="More"><LinkList items={[{ href: "/sources/images", title: "Image credits" }, { href: "/about", title: "About and roadmap" }]} /></Section>
+      <Section title="More"><LinkList items={[{ href: "/how-it-works", title: "How it works" }, { href: "/sources/images", title: "Image credits" }, { href: "/about", title: "About and roadmap" }]} /></Section>
     </div>
   );
 }

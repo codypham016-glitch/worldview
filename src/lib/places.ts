@@ -37,7 +37,7 @@ export function indicatorLayers(): MapLayer[] {
 export function newsLayer(counts: { iso3: string; count: number }[], latestDay: string): MapLayer {
   const max = Math.max(1, ...counts.map((c) => c.count));
   return {
-    id: "news", label: "Countries in the news", title: "Which countries are in the news?", about: "How many stories named each country, from connected publishers and entries in Wikipedia’s Current Events portal. English-language publishers cover some places far more than others.", date: `Seven days to ${formatDate(latestDay)}`,
+    id: "news", label: "Countries in the news", title: "Which countries are in the news?", about: "Most covered this week.", date: `Seven days to ${formatDate(latestDay)}`,
     cuts: [2, 4, 8, 15].filter((c) => c <= max), format: "number", noun: ["story", "stories"],
     source: { name: "Worldview’s connected sources", url: "/sources" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
   };

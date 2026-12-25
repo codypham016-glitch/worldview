@@ -24,7 +24,7 @@ export default async function Search({ searchParams }: Props) {
   if (!q) {
     return (
       <div className="wrap">
-        <PageHead title="Search" intro="Ask a question or name a person, place, subject or event. Search covers news, history, profiles, countries, data and research." />
+        <PageHead title="Search" intro="Ask a question, or name a person, place or event." />
         <div style={{ maxWidth: 760 }}><SearchBox /></div>
         <div className="section" style={{ paddingTop: "var(--sp-48)" }}><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
       </div>
@@ -50,7 +50,7 @@ export default async function Search({ searchParams }: Props) {
     <div className="wrap">
       <header className="page-head"><h1>Results for &ldquo;{q}&rdquo;</h1><div style={{ maxWidth: 760, marginTop: "var(--sp-24)" }}><SearchBox key={q} initial={q} /></div><p className="updated" role="status">{plural(total, "library result")} and {plural(news.length, "recent report")}{news.length === 6 ? " or more" : ""}</p></header>
       {total === 0 && news.length === 0 ? (
-        <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word. Worldview&rsquo;s library covers five subjects so far, so some topics are not in it yet.</p><p className="inline-links stacked" style={{ marginTop: "var(--sp-16)" }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
+        <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word.</p><p className="inline-links stacked" style={{ marginTop: "var(--sp-16)" }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
       ) : (
         <>
         {(kinds.length > 1 || news.length > 0) && <nav className="jump" aria-label="Types of result">{news.length > 0 && <a className="chip" href="#news">Latest news <span className="n">{news.length}</span></a>}{kinds.map((k) => <a key={k.group} className="chip" href={`#${idOf(k.group)}`}>{k.group} <span className="n">{k.n}</span></a>)}</nav>}
@@ -69,7 +69,7 @@ export default async function Search({ searchParams }: Props) {
           </div>
           <aside className="stack-lg">
             {country && <CountryChart indicator={getIndicator("gdp")!} isos={[country.iso3]} title={`GDP of ${country.name}`} />}
-            <Aside title="What was searched"><p className="small muted">Worldview&rsquo;s own library of profiles, timelines, countries, papers and data, plus news from the past four weeks. It does not search the wider web.</p></Aside>
+            <Aside title="What was searched"><p className="small muted">This site&rsquo;s library, and news from the past four weeks.</p></Aside>
           </aside>
         </div>
         </>

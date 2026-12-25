@@ -50,7 +50,7 @@ export async function TechnologyHub(props: HubProps) {
         </Section>
 
         <Section id="new-research" title="New preprints">
-          <ResearchList result={preprints} columns heading="h3" source="arXiv" url="https://arxiv.org/list/cs.AI/recent" note="Artificial intelligence, machine learning, robotics and security papers. None has been peer reviewed, and some will turn out to be wrong." />
+          <ResearchList result={preprints} columns heading="h3" source="arXiv" url="https://arxiv.org/list/cs.AI/recent" note="Not peer reviewed." />
         </Section>
       </div>
 

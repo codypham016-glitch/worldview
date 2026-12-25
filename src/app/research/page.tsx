@@ -25,7 +25,7 @@ export default async function Research() {
   return (
     <div className="wrap">
       <SectionTabs of="Data" current="/research" />
-      <PageHead title="Data and research" intro="Go past the headline to the evidence. Everything here names its author or institution, and links to the original." />
+      <PageHead title="Data and research" intro="Go past the headline to the evidence." />
       <Section title="Start with a question">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <article className="story feature">

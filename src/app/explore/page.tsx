@@ -17,7 +17,7 @@ export default async function Explore() {
   const behind = timelinesFor(headlines);
   return (
     <div className="wrap">
-      <PageHead title="Topics" intro="Each subject brings together current news, long-running issues, history, people, data and research. Start with one that interests you." />
+      <PageHead title="Topics" intro="Five subjects, from today’s news to the history behind it." />
       <ul className="shelves">
         {hubs.map((h) => (
           <li key={h.slug}>
@@ -36,7 +36,7 @@ export default async function Explore() {
           <div><h3 className="column-title">Look something up</h3><LinkList items={[{ href: "/map", title: "Countries", note: "A profile of every country, with maps" }, { href: "/elections", title: "Elections", note: "The world calendar and US results by state" }, { href: "/economy", title: "US economy", note: "Nine official measures" }, { href: "/research/data", title: "Country data", note: "Compare countries over time" }]} /></div>
         </Columns>
       </Section>
-      <Section title="Planned subjects" intro="These do not have pages yet. News about them still appears in the live feed.">
+      <Section title="Planned subjects" intro="No pages yet.">
         <dl className="terms">{plannedCategories.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.scope}</dd></div>)}</dl>
       </Section>
     </div>

@@ -127,7 +127,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
         {!layer.noun && scope.length > 5 && rank("Lowest", scope.slice(5).slice(-5).reverse())}
       </div>
       </div>
-      <p className="source">{layer.about} {layer.date}. Source: <a href={layer.source.url}>{layer.source.name}</a>. Small countries appear as dots. Borders follow Natural Earth and take no position on disputes.</p>
+      <p className="source">{layer.about} {layer.date}. Source: <a href={layer.source.url}>{layer.source.name}</a>. Borders take no position on disputes.</p>
       <details style={{ marginTop: "var(--sp-12)" }}>
         <summary>View all {ranked.length} countries as a table</summary>
         <div className="table-wrap tall" tabIndex={0} role="region" aria-label={`${layer.label}, table`}>

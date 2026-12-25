@@ -21,7 +21,7 @@ export default function About() {
         <p>You do not need to know a subject already. Pages start with plain explanations, and define the terms they use.</p>
         <h2>What it promises</h2>
         <ul><li>Every report links to the publisher that produced it.</li><li>Every chart names its source and date, and nothing is estimated to fill a gap.</li><li>When a source is down or a feature is not ready, the page says so.</li><li>Reading is free and needs no account. What you save or follow stays in your browser.</li></ul>
-        <p>Read <Link href="/sources">how it works and where it falls short</Link>.</p>
+        <p>Read <Link href="/how-it-works">how it works</Link> and <Link href="/sources#limits">where it falls short</Link>.</p>
       </div>
       <Section id="roadmap" title="What is planned" intro="None of these exist yet."><dl className="terms">{PLANNED.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></Section>
       <Section title="Subjects to come"><dl className="terms">{plannedCategories.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.scope}</dd></div>)}</dl></Section>

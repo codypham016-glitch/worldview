@@ -77,7 +77,7 @@ export default async function Topic({ params }: Params) {
         <h2 id="consequences" style={{ marginTop: 0 }}>Long-term consequences</h2><p>{t.consequences}</p>
         <h2 id="today">The situation today</h2><p>{t.today}</p>
         <h2>How it may develop</h2><p>{t.next}</p>
-        <p className="attribution">AI-assisted overview, drafted from the sources listed below and on each event page. No subject expert has reviewed it yet. The last part describes open questions, not predictions.</p>
+        <p className="attribution">AI-assisted. Not reviewed by a subject expert.</p>
       </div>
       <Section id="sources" title="Sources and further reading">
         <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map(t.events.flatMap((e) => e.sources ?? []).map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />

@@ -24,7 +24,7 @@ export default async function Economy() {
   return (
     <div className="wrap">
       <SectionTabs of="Data" current="/economy" />
-        <PageHead title="US economy" intro="Nine official measures, each with its latest value, its history and why it matters. No single number describes an economy." crumbs={[["Topics", "/explore"], ["Business & economics", "/explore/business"]]} />
+        <PageHead title="US economy" intro="Nine official measures and why each matters." crumbs={[["Topics", "/explore"], ["Business & economics", "/explore/business"]]} />
       {down && (
         <div className="stack">
           <Unavailable source="FRED, which supplies these charts," url="https://fred.stlouisfed.org/" reason={reason} />
