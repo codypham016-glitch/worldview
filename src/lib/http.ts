@@ -32,8 +32,8 @@ function troubleSince(host: string): number | undefined {
 }
 
 /**
- * Next.js keeps serving the last good copy while it refreshes, so a failure only reaches this code when no copy exists.
- * Remembering it for a short time spares the source, and spares the next readers the same wait.
+ * Next.js does not fall back to its stored copy when a page is being refreshed and the source fails, so callers that need
+ * one keep their own (see last-good.ts). Remembering a failure for a short time spares the source, and spares the next readers the same wait.
  */
 const failed = new Map<string, { until: number; reason: string }>();
 const running = new Map<string, Promise<Fetched<string>>>();

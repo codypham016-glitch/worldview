@@ -83,6 +83,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
   const named = [...mentions.keys()].map((iso) => ({ iso, name: countryName(iso) })).sort((a, b) => a.name.localeCompare(b.name));
   const filtered = Object.values(f).some(Boolean);
   const down = desk.news.status.filter((s) => !s.ok);
+  const copied = down.filter((s) => s.copy).length;
   const link = (extra: Record<string, string>) => `/live?${new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), ...extra })}`;
   const chosenFilters = [hubs.find((h) => h.slug === f.subject)?.name ?? (f.subject === "other" ? "Other subjects" : ""), f.country && getCountry(f.country) ? countryName(f.country) : "", names.find((n) => n.toLowerCase() === f.publisher.toLowerCase()) ?? "", validDate && formatDate(validDate), f.kind === "major" ? "More than one publisher" : "", f.from === "us" ? "US publishers" : f.from === "abroad" ? "Publishers outside the US" : ""].filter(Boolean);
 
@@ -142,9 +143,9 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
               <ul className="links">{countries.filter((c) => mentions.has(c.iso3)).map((c) => ({ c, n: mentions.get(c.iso3)! })).sort((a, b) => b.n - a.n).slice(0, 8).map(({ c, n }) => <li key={c.iso3}><Link className="go" href={`/live?country=${c.iso3}`} aria-current={f.country === c.iso3 ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", gap: "var(--sp-16)", paddingBlock: "var(--sp-8)" }}><strong>{c.name}</strong><span>{n}</span></Link></li>)}</ul>
             </Aside>
             {down.length > 0 && (
-              down.length === desk.news.status.length
+              down.length === desk.news.status.length && !copied
                 ? <Notice title="Publisher feeds are not reachable right now.">Only Current Events entries are shown until they respond. <Link href="/sources#feeds">See each feed&rsquo;s status</Link></Notice>
-                : <Notice title={`${down.length} of ${desk.news.status.length} feeds did not respond.`}><Link href="/sources#feeds">See which ones</Link></Notice>
+                : <Notice title={`${down.length} of ${desk.news.status.length} feeds did not respond.`}>{copied > 0 && (copied === down.length ? "Their last copies are shown. " : `Last copies are shown for ${copied} of them. `)}<Link href="/sources#feeds">See which ones</Link></Notice>
             )}
           </aside>
         </div>

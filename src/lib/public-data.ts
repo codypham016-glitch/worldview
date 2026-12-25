@@ -9,12 +9,16 @@ import { getJson, getText, type Fetched } from "./http";
 import { XMLParser } from "fast-xml-parser";
 import { excerpt, stripHtml } from "./text";
 import { halfReadBy, readRecord, stateOf, type Change, type FeedState, type NewsRecord } from "./record";
+import { createLastGood } from "./last-good";
 import { shared } from "./shared";
 
 /* ---------- News feeds ---------- */
 
-/** `state` is judged by when the copy in use was read, so an old copy that still loads is reported as old. */
-export interface FeedStatus { publisherId: string; publisher: string; url: string; ok: boolean; state: FeedState; items: number; fetchedAt?: string; reason?: string }
+/**
+ * `state` is judged by when the copy in use was read, so an old copy that still loads is reported as old.
+ * `copy` marks a feed that failed just now and is shown from its last good reading. `reason` says why it failed.
+ */
+export interface FeedStatus { publisherId: string; publisher: string; url: string; ok: boolean; state: FeedState; items: number; copy?: boolean; fetchedAt?: string; reason?: string }
 export interface News {
   articles: Article[]; status: FeedStatus[];
   /** At least half of the feeds were read at or before this time. */
@@ -46,9 +50,10 @@ export function withRecord(live: Article[], record: NewsRecord | undefined): Art
   return [...current, ...saved];
 }
 
-/** Reads every connected feed. The scheduled job uses this alone, and pages add the record to it. */
-export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
-  const results = await Promise.all(publishers.flatMap((publisher) => publisher.feeds.map(async (feed) => {
+interface Reading { items: Article[]; status: FeedStatus }
+
+function readEach(): Promise<Reading[]> {
+  return Promise.all(publishers.flatMap((publisher) => publisher.feeds.map(async (feed) => {
     const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000, retries: 2 });
     let items: Article[] = [];
     let reason = res.ok ? undefined : res.reason;
@@ -61,6 +66,20 @@ export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
     const status: FeedStatus = { publisherId: publisher.id, publisher: publisher.name, url: feed.url, ok: !reason, state: stateOf(fetchedAt, Date.now()), items: items.length, reason, fetchedAt };
     return { items, status };
   })));
+}
+
+const lastGood = createLastGood();
+/** Shows a feed that just failed from its last good copy, with the time that copy was really read. */
+async function withCopies(results: Reading[]): Promise<Reading[]> {
+  const answered = Object.fromEntries(results.flatMap(({ items, status: s }) => (s.ok && s.fetchedAt ? [[s.url, { readAt: s.fetchedAt, items }]] : [])));
+  const copies = await lastGood(answered, results.flatMap(({ status: s }) => (s.ok ? [] : [s.url])));
+  return results.map((r) => {
+    const copy = r.status.ok ? undefined : copies[r.status.url];
+    return copy ? { items: copy.items, status: { ...r.status, copy: true, items: copy.items.length, fetchedAt: copy.readAt, state: stateOf(copy.readAt, Date.now()) } } : r;
+  });
+}
+
+function combine(results: Reading[]): Pick<News, "articles" | "status"> {
   const cutoff = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const seen = new Map<string, Article>();
   for (const a of results.flatMap((r) => r.items)) {
@@ -72,6 +91,9 @@ export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
   return { articles: [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)), status: results.map((r) => r.status) };
 }
 
+/** Reads every connected feed. The scheduled job uses this alone. Pages add the last good copies and the record to it. */
+export const readFeeds = async () => combine(await readEach());
+
 async function getRecord(): Promise<NewsRecord | undefined> {
   const url = recordUrl();
   const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000, retries: 2 }) : undefined;
@@ -79,12 +101,13 @@ async function getRecord(): Promise<NewsRecord | undefined> {
 }
 
 export const getNews = shared(60, async (): Promise<News> => {
-  const [live, record] = await Promise.all([readFeeds(), getRecord()]);
+  const [live, record] = await Promise.all([readEach().then(withCopies).then(combine), getRecord()]);
   const now = Date.now(), cutoff = new Date(now - 7 * 86_400_000).toISOString();
   // When the site's own copy of a feed is older than the scheduled job's reading, the job's time is the true one.
   const status = live.status.map((s): FeedStatus => {
     const okAt = record?.feeds[s.url]?.okAt;
-    const readAt = [s.fetchedAt, okAt].filter((t) => t !== undefined).sort().at(-1);
+    // A feed shown from its last good copy keeps that copy's time, because its headlines are no newer.
+    const readAt = s.copy ? s.fetchedAt : [s.fetchedAt, okAt].filter((t) => t !== undefined).sort().at(-1);
     return { ...s, fetchedAt: readAt, state: stateOf(readAt, now) };
   });
   const checkedAt = halfReadBy(status.flatMap((s) => (s.fetchedAt ? [s.fetchedAt] : [])));
