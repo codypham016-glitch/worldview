@@ -16,7 +16,7 @@ Two jobs keep a record of what the feeds said. The site reads the one on Vercel,
 
 `vercel.json` runs `src/app/api/record-news/route.ts` twice an hour on the live site. It reads every feed anew, compares it with the last record and saves the next one as a single private file in Vercel Blob.
 
-- **Setup, once:** in the Vercel project, open **Storage**, create a **private** Blob store and connect it to Production, then redeploy. No key has to be copied. Until then the timer runs and saves nothing, and the site keeps using GitHub's record.
+- **Storage:** a private Blob store named `worldview-news-record`, connected to the project on 2026-12-25. To set it up again, open **Storage** in the Vercel project, create a **private** Blob store, connect it and redeploy. No key has to be copied. Without a store the timer runs and saves nothing, and the site keeps using GitHub's record.
 - The first run continues from GitHub's record, so no history is lost. After that the two records are separate.
 - **Why twice an hour:** the free plan allows 2,000 uploads a month and each run is one upload, about 1,490 in all. Every 15 minutes would be about 2,980, and going over blocks the store for up to 30 days. Runs start up to 15 minutes after the set time.
 - A run saves nothing when every feed fails, when the stored file is damaged or cannot be read, or when the record is under 10 minutes old. If two runs overlap, only the first can save and the other is logged as an error.
@@ -75,6 +75,6 @@ Fix the text and add an entry to `src/content/corrections.ts` in the same change
 | Name | Where | Needed |
 | --- | --- | --- |
 | `NEWS_RECORD_URL` | Host | Only outside Vercel |
-| `BLOB_STORE_ID` | Added by Vercel when the Blob store is connected | For the timer on Vercel |
+| `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | Added by Vercel when the Blob store is connected | For the timer on Vercel. Never copy the token into the repository |
 | `CONGRESS_API_KEY` | Host | Optional. Raises a low shared limit |
 | `SITE_URL` | Host, and GitHub Actions variables | Only if the address changes |
