@@ -31,7 +31,7 @@ export default async function Data({ searchParams }: { searchParams: Promise<Rec
         {ready[0] && <p className="source"><WorldBankSource indicator={ready[0]} /> Money is in current US dollars.</p>}
         {waiting.length > 0 && <div style={{ marginTop: "var(--sp-16)" }}><Notice title={`${waiting.length} more measures are defined but have no data yet.`}>{waiting.map((i) => i.name).join(", ")}. They fill in when the World Bank data is next refreshed.</Notice></div>}
       </Section>
-      <Section title="More data">
+      <Section reference title="More data">
         <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
           <div><h3 className="column-title"><Link href="/economy">US economy</Link></h3><dl className="terms">{usIndicators.map((i) => <div key={i.slug}><dt><Link href={`/economy#${i.slug}`}>{i.name}</Link></dt><dd>{i.agency}, {inSentence(i.frequency)}</dd></div>)}</dl></div>
           <div><h3 className="column-title">Also in Worldview</h3><LinkList items={[{ href: "/elections", title: "US presidential results by state", note: "2000 to 2024, from the Federal Election Commission" }, { href: "/history/then-and-now", title: "Then and now", note: "Compare any two years for one place" }, { href: "/map", title: "World map", note: "The same measures, country by country" }]} /></div>

@@ -52,6 +52,7 @@ export function Globe({ stories, places }: { stories: GlobeStory[]; places: Plac
   const canvas = useRef<HTMLCanvasElement>(null);
   const turnTo = useRef<(iso?: string) => void>(() => {});
   const router = useRouter();
+  const names = new Map(places.map((p) => [p.iso3, p.name]));
 
   useEffect(() => {
     const el = canvas.current;
@@ -176,8 +177,8 @@ export function Globe({ stories, places }: { stories: GlobeStory[]; places: Plac
         {stories.map((s) => (
           <li key={s.key} onPointerEnter={() => turnTo.current(s.iso3)}>
             <h3 className="headline"><Link href={s.href} onFocus={() => turnTo.current(s.iso3)}>{s.title}</Link></h3>
-            <time dateTime={s.date}>{s.dateLabel}</time>
-            <p>{s.update}</p>
+            <p className="at">{s.iso3 && names.has(s.iso3) && <Link href={`/country/${s.iso3.toLowerCase()}`}>{names.get(s.iso3)}</Link>}<time dateTime={s.date}>{s.dateLabel}</time></p>
+            <p className="dek">{s.update}</p>
           </li>
         ))}
       </ol>

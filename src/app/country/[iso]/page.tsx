@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { CountryChart, ElectionCalendar, WorldBankSource } from "@/components/data-parts";
 import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Picture } from "@/components/media";
@@ -82,7 +81,6 @@ export default async function CountryPage({ params }: Params) {
             ["Official name", c.official === c.name ? "" : c.official], ["Capital", listOf(c.capital)], ["Largest city", /^capital$/i.test(c.largestCity) ? "" : c.largestCity],
             ["Region", `${c.subregion || c.region}`], ["Area", `${Math.round(c.area).toLocaleString("en-US")} square km`], ["Coast", c.landlocked ? "Landlocked" : ""],
             ["Languages", listOf(c.languages)], ["Currency", listOf(c.currencies)], ["Government", c.government], ["Legislature", c.legislature],
-            ...stats.slice(0, 2).map(({ i, p }) => [i.short, p ? `${formatValue(p[1], i.format)} (${p[0]})` : "No data"] as [string, ReactNode]),
           ]} />
         </Section>
         <Section id="issues" title="Ongoing issues">
@@ -112,7 +110,7 @@ export default async function CountryPage({ params }: Params) {
             </div>
             <p className="source"><WorldBankSource indicator={stats[0]!.i} /></p>
             {perPerson && <div style={{ marginTop: "var(--sp-48)" }}><CountryChart indicator={perPerson} isos={[c.iso3, "WLD"]} title={`GDP per person, ${c.name} and the world`} /></div>}
-            {charts.length > 0 && <div className="halves" style={{ marginTop: "var(--sp-48)" }}>{charts.map((i) => <CountryChart key={i.slug} indicator={i} isos={[c.iso3]} />)}</div>}
+            {charts.length > 0 && <details className="more-text more-charts"><summary>{listOf(charts.map((i, n) => (n ? i.short.toLowerCase() : i.short)))} over time</summary><div className="halves">{charts.map((i) => <CountryChart key={i.slug} indicator={i} isos={[c.iso3]} />)}</div></details>}
           </>
         ) : <Notice title="The World Bank publishes no series for this country." />}
         <p className="source"><a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>Trade by product, at World Integrated Trade Solution</a></p>
@@ -135,7 +133,7 @@ export default async function CountryPage({ params }: Params) {
         </Columns>
       </Section>
 
-      {people.length > 0 && <Section title="People and organizations"><ProfileGrid items={people} /><ImageCreditsLink /></Section>}
+      {people.length > 0 && <Section reference title="People and organizations"><ProfileGrid items={people} /><ImageCreditsLink /></Section>}
 
       <Section id="background" title="Background">
         {background.length ? (
@@ -148,7 +146,7 @@ export default async function CountryPage({ params }: Params) {
         {past.length > 0 && <><h3 className="column-title" style={{ marginTop: "var(--sp-48)" }}>In Worldview&rsquo;s timelines</h3><ol className="agenda">{past.slice(0, 14).map((e) => <li key={`${e.timeline.slug}/${e.slug}`}><span className="d">{e.date.slice(0, 4)}</span><span><Link href={`/history/${e.timeline.slug}/${e.slug}`}><strong>{e.title}</strong></Link><span className="t">{e.timeline.title}</span></span></li>)}</ol></>}
       </Section>
 
-      <Section id="related" title="Related countries and regions">
+      <Section reference id="related" title="Related countries and regions">
         <dl className="terms">
           {near.length > 0 && <div><dt>Shares a land border with</dt><dd className="inline-links">{near.map((x) => <Link key={x.iso3} href={`/country/${x.iso3.toLowerCase()}`}>{x.name}</Link>)}</dd></div>}
           {region.length > 0 && <div><dt>{near.length ? "Also in" : "In"} {c.subregion}</dt><dd className="inline-links">{region.map((x) => <Link key={x.iso3} href={`/country/${x.iso3.toLowerCase()}`}>{countryName(x.iso3)}</Link>)}</dd></div>}

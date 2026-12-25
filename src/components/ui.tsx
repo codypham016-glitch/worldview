@@ -38,9 +38,10 @@ export function PageHead({ title, intro, crumbs, actions, art, artTop, updated }
 /** Marks a story that is still going on. */
 export const Developing = () => <span className="marker">Developing</span>;
 
-export function Section({ id, title, intro, more, children }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
+/** A part of a page. `reference` marks lists to look things up in, which are set smaller than the parts that tell the story. */
+export function Section({ id, title, intro, more, reference, children }: { reference?: boolean; id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section id={id} className="section">
+    <section id={id} className={`section${reference ? " reference" : ""}`}>
       <div className="section-head">
         <h2>{title}</h2>
         {more && <p className="more"><Link href={more.href}>{more.label}</Link></p>}
@@ -121,7 +122,7 @@ export function StoryCard({ card, variant = "text", heading: H = "h3", priority,
   const text = (
     <>
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
-      {card.summary && variant !== "brief" && !placed && <p>{card.summary}</p>}
+      {card.summary && variant !== "brief" && !placed && <p className="dek">{card.summary}</p>}
       {card.note && <p className="figure-note">{card.note}.</p>}
       <CardMeta card={card} />
     </>

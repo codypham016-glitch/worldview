@@ -120,7 +120,7 @@ export function HubHistory({ hub, desk, main }: { hub: Hub; desk: Desk; main: st
 }
 
 export const Topics = ({ hub }: { hub: Hub }) => (
-  <Section id="topics" title="Topics">
+  <Section reference id="topics" title="Topics">
     <ul className="grid cols-3" style={{ rowGap: "var(--sp-24)" }}>{hub.subtopics.map((t) => <li key={t.slug}><h3 style={{ fontSize: "var(--fs-17)" }}><Link href={`/explore/${hub.slug}/${t.slug}`}>{t.name}</Link></h3><p className="small muted" style={{ marginTop: "var(--sp-4)" }}>{t.intro}</p></li>)}</ul>
   </Section>
 );
@@ -142,7 +142,7 @@ export function Reading({ hub, title = "Research and explainers" }: { hub: Hub; 
 }
 
 export const References = ({ hub }: { hub: Hub }) => (
-  <Section id="sources" title="Go to the source">
+  <Section reference id="sources" title="Go to the source">
     <Columns at="minmax(0, 8.4fr) minmax(0, 3.6fr)">
       <ul className="terms">{hub.references.map((r) => <li key={r.url}><a href={r.url}>{r.name}</a><span>{r.note}</span></li>)}</ul>
       <div><h3 className="column-title">Other subjects</h3><LinkList items={hubs.filter((h) => h !== hub).map((h) => ({ href: `/explore/${h.slug}`, title: h.name }))} /></div>

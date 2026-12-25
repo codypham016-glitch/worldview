@@ -20,7 +20,7 @@ export async function TechnologyHub(props: HubProps) {
     <>
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
-        <OnPage items={[["now", "Now"], ["models", "AI models"], ["companies", "Companies"], ["new-research", "New research"], ["history", "History"], ["topics", "Topics"], ["research", "Landmark papers"]]} />
+        <OnPage items={[["now", "Now"], ["models", "AI models"], ["new-research", "New research"], ["history", "History"], ["issues", "Questions"], ["research", "Landmark papers"], ["companies", "Companies"], ["topics", "Topics"]]} />
         <LeadNews {...props} />
 
         <Section id="models" title="AI model releases" more={{ href: "/research/models", label: `Directory of ${models.length} models` }}>
@@ -36,17 +36,6 @@ export async function TechnologyHub(props: HubProps) {
               </li>
             ))}
           </ol>
-        </Section>
-
-        <Section id="companies" title="Who is building it" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
-          <PeopleGroups groups={[
-            { title: "AI labs", items: by("openai", "anthropic", "google-deepmind", "meta", "mistral-ai", "deepseek") },
-            { title: "Chips and equipment", note: "Every AI lab depends on a short list of suppliers.", items: by("nvidia", "tsmc", "asml", "intel", "samsung-electronics") },
-            { title: "Platforms, robots and security", items: by("microsoft", "alphabet", "apple", "amazon", "boston-dynamics", "crowdstrike") },
-            { title: "People", items: profiles.filter((p) => p.hubs[0] === "technology" && p.type === "person" && !p.historical) },
-            { title: "Pioneers", items: profiles.filter((p) => p.hubs[0] === "technology" && p.type === "person" && p.historical) },
-          ]} />
-          <ImageCreditsLink />
         </Section>
 
         <Section id="new-research" title="New preprints">
@@ -71,6 +60,16 @@ export async function TechnologyHub(props: HubProps) {
         )}
         <Issues hub={hub} desk={desk} />
         <Reading hub={hub} title="Landmark papers and explainers" />
+        <Section reference id="companies" title="Who is building it" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
+          <PeopleGroups groups={[
+            { title: "AI labs", items: by("openai", "anthropic", "google-deepmind", "meta", "mistral-ai", "deepseek") },
+            { title: "Chips and equipment", note: "Every AI lab depends on a short list of suppliers.", items: by("nvidia", "tsmc", "asml", "intel", "samsung-electronics") },
+            { title: "Platforms, robots and security", items: by("microsoft", "alphabet", "apple", "amazon", "boston-dynamics", "crowdstrike") },
+            { title: "People", items: profiles.filter((p) => p.hubs[0] === "technology" && p.type === "person" && !p.historical) },
+            { title: "Pioneers", items: profiles.filter((p) => p.hubs[0] === "technology" && p.type === "person" && p.historical) },
+          ]} />
+          <ImageCreditsLink />
+        </Section>
         <Topics hub={hub} />
         <References hub={hub} />
       </div>

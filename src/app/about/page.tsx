@@ -24,7 +24,7 @@ export default function About() {
         <p>Read <Link href="/how-it-works">how it works</Link> and <Link href="/sources#limits">where it falls short</Link>.</p>
       </div>
       <Section id="roadmap" title="What is planned" intro="None of these exist yet."><dl className="terms">{PLANNED.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></Section>
-      <Section title="Subjects to come"><dl className="terms">{plannedCategories.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.scope}</dd></div>)}</dl></Section>
+      <Section reference title="Subjects to come"><dl className="terms">{plannedCategories.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.scope}</dd></div>)}</dl></Section>
       <Section title="Start exploring"><LinkList items={[{ href: "/live", title: "Live news" }, { href: "/explore", title: "Subjects" }, { href: "/history", title: "History" }, { href: "/map", title: "World map" }]} /></Section>
     </div>
   );

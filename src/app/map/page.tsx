@@ -43,7 +43,7 @@ export default async function MapPage() {
           ))}
         </dl>
       </Section>
-      <Section title="Map layers that are planned"><LinkList items={[{ href: "/elections", title: "Elections", note: "US presidential results are mapped by state. Other countries are not mapped yet" }, { href: "/about#roadmap", title: "Climate, energy and historical maps", note: "Planned, not available yet" }]} /></Section>
+      <Section reference title="Map layers that are planned"><LinkList items={[{ href: "/elections", title: "Elections", note: "US presidential results are mapped by state. Other countries are not mapped yet" }, { href: "/about#roadmap", title: "Climate, energy and historical maps", note: "Planned, not available yet" }]} /></Section>
     </div>
   );
 }

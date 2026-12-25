@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { placeOf, type CardData } from "@/lib/card";
 import type { ImageInfo } from "@/lib/snapshot";
 import type { HubSlug } from "@/content/types";
-import { countryName } from "@/lib/snapshot";
+import { countryName, getCountry } from "@/lib/snapshot";
 import { creditName } from "@/lib/text";
 import { Motif } from "./motif";
 import { FramedImage, SafeImage } from "./safe-image";
@@ -25,6 +26,12 @@ export function Credit({ image }: { image: ImageInfo }) {
   );
 }
 
+/** Every satellite picture is a page of the atlas: its label opens the country it shows. */
+function PlaceName({ country }: { country: string }) {
+  if (country === "orbit") return <span className="place-name">Earth, from orbit</span>;
+  return getCountry(country) ? <Link className="place-name" href={`/country/${country.toLowerCase()}`}>{countryName(country)}</Link> : <span className="place-name">{countryName(country)}</span>;
+}
+
 export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; country?: string; ratio?: string; sizes?: string; priority?: boolean; caption?: boolean; contain?: boolean;
   /** Leaves the credit out where it would not fit. The page must then link to the credits list. */
   quiet?: boolean }
@@ -41,7 +48,7 @@ export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 
     <figure className={`media${contain ? " contain" : ""}${image ? "" : country ? " earth" : " drawn ocean"}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image
         ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
-        : <span className="frame">{locator}{country && <span className="place-name">{country === "orbit" ? "Earth, from orbit" : countryName(country)}</span>}</span>}
+        : <span className="frame">{locator}{country && <PlaceName country={country} />}</span>}
     </figure>
   );
 }

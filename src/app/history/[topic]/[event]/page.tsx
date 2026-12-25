@@ -44,7 +44,7 @@ export default async function EventPage({ params }: Params) {
           <Section title="What came before and after" more={{ href: `/history/${t.slug}#timeline`, label: "Full timeline" }}>
             <HistoryLine points={around.map((x) => ({ year: x.date.slice(0, 4), title: x.title, href: `/history/${t.slug}/${x.slug}` }))} current={`/history/${t.slug}/${e.slug}`} />
           </Section>
-          <Section title="Sources">
+          <Section reference title="Sources">
             <LinkList items={[...(e.sources ?? []).map((s) => ({ href: s.url, title: s.title, note: s.category })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}. It lists its own primary and secondary sources` }] : [])]} />
           </Section>
         </div>

@@ -52,6 +52,8 @@ Refresh the snapshots about once a month. Leaders change, and pages show the sna
 
 ## Design
 
+The rules for type, color, pictures and the order of a page are in [DESIGN.md](DESIGN.md). Read it before changing how a page looks.
+
 Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
 
 - Source Serif 4 is for headlines and figures. IBM Plex Sans is for everything else.

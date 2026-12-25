@@ -65,7 +65,7 @@ export default async function Research() {
         </div>
       </Section>
 
-      <Section title="Regular reports" more={{ href: "/research/papers#reports", label: `All ${reports.length} reports` }}>
+      <Section reference title="Regular reports" more={{ href: "/research/papers#reports", label: `All ${reports.length} reports` }}>
         <ul className="terms">{reports.slice(0, 7).map((r) => <li key={r.url}><a href={r.url}>{r.title}</a><span>{r.about} {r.publisher}, {inSentence(r.cadence)}.</span></li>)}</ul>
       </Section>
     </div>
