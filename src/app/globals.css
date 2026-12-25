@@ -97,7 +97,6 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .split { display: grid; gap: var(--sp-48) var(--sp-48); grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 .split > .prose, .split > aside { padding-bottom: var(--space); }
 .split > aside.first { grid-column: 2; grid-row: 1; }
-.split.wide-side { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .split.narrow-lead { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 .halves { display: grid; gap: var(--sp-48) var(--gap); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .stack > * + * { margin-top: var(--sp-16); }
@@ -110,7 +109,7 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .num { font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .filters .go-country { grid-column: 1 / -1; } .section-head { grid-template-columns: minmax(0, 1fr); } .section-head .more { order: 3; } }
 @media (max-width: 1000px) {
-  .split, .split.wide-side, .split.narrow-lead { grid-template-columns: minmax(0, 1fr); }
+  .split, .split.narrow-lead { grid-template-columns: minmax(0, 1fr); }
   .split > .prose, .split > aside { padding-bottom: 0; }
   .split > aside.first { grid-column: auto; grid-row: auto; }
   .split:has(> aside:last-child):not(.section *) { margin-bottom: var(--space); }
@@ -415,7 +414,6 @@ cite { font-style: normal; }
 .reading { max-width: 740px; }
 .report-text { font-size: var(--fs-17); line-height: var(--lh-body); }
 .report-text + .report-text { margin-top: var(--sp-16); }
-.half-title { margin-bottom: var(--sp-12); }
 a.plain { color: var(--text); text-decoration: none; }
 a.plain:hover { text-decoration: underline; }
 
@@ -616,7 +614,6 @@ summary:hover { text-decoration: underline; }
 .map-stage .on { cursor: pointer; }
 .map-stage .pt { stroke: var(--bg); stroke-width: 1.5; }
 .map-stage path.on:hover, .map-stage .on:hover .pt { stroke: var(--text); stroke-width: 1.6; }
-.map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-16) var(--sp-48); margin-top: var(--sp-16); font-size: var(--fs-15); color: var(--text-muted); }
 .scale { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .scale li { font-size: var(--fs-13); }
 .scale i { display: block; height: 10px; min-width: 50px; background: var(--k); }

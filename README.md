@@ -54,7 +54,7 @@ Refresh the snapshots about once a month. Leaders change, and pages show the sna
 
 Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
 
-- Source Serif 4 is for headlines and years. Inter is for everything else.
+- IBM Plex Serif is for headlines and years. IBM Plex Sans is for everything else.
 - Sections are separated by white space and type. The one raised surface is `.panel`, used for the coverage comparison.
 - Blue marks links, buttons and the current page. Teal is for data. Amber is for uncertain or developing information. Red is for errors.
 - The header and footer keep the dark ground in both themes, because the logo is drawn for it.

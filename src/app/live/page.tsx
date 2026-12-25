@@ -117,7 +117,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
       {showStories && (
         <Section id="developing" title="Ongoing stories" intro={`Specific stories with cited entries on more than one day in the past ${WINDOW_DAYS} days.`}>
-          {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="brief" /><p className="small" style={{ marginTop: "var(--sp-8)" }}>{plural(s.events.length, "update")} since {formatDate(s.first)}</p></li>)}</ul>
+          {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="brief" /></li>)}</ul>
             : desk.eventsError ? <Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>It is what tracks stories over several days.</Unavailable> : <p>No ongoing story matches these filters.</p>}
           {more.length > 0 && <details style={{ marginTop: "var(--sp-24)" }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
           {broad.length > 0 && <details style={{ marginTop: "var(--sp-4)" }}><summary>{plural(broad.length, "wider situation")} that gather several stories</summary><LinkList items={storyLinks(broad)} /></details>}
