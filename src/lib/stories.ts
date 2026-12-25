@@ -1,17 +1,19 @@
 import "server-only";
 import { explainers, type Explainer } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
+import { publishers } from "@/content/sources";
 import { profiles, type Profile } from "@/content/profiles";
 import { timelines } from "@/content/timelines";
 import type { HubSlug, Timeline } from "@/content/types";
 import type { CardData } from "./card";
-import { classify, countriesIn, hubScores, hubsForCategory } from "./classify";
+import { headlineOf } from "./front";
+import { classify, confidentHubs, countriesIn, hubScores, hubsForCategory } from "./classify";
 import { clusterArticles, prominence, rankClusters, type StoryCluster } from "./cluster";
-import { developingStories, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
+import { developingStories, groupPublishers, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
 import { getNews } from "./public-data";
 import { shared } from "./shared";
 import { imageFor, type ImageInfo } from "./snapshot";
-import { excerpt, phraseRegex, tokens } from "./text";
+import { cleanIntro, excerpt, phraseRegex, tokens } from "./text";
 import { getArticles, getRecentEvents, type LiveArticle } from "./wikipedia";
 
 /* ---------- Places and subjects ---------- */
@@ -55,7 +57,7 @@ export function splitHeadline(text: string): { title: string; summary: string } 
 function entryHeadline(text: string, topic?: string): Pick<CardData, "title" | "summary" | "topic"> {
   const own = splitHeadline(text);
   if (!topic) return own;
-  return own.title.length <= 125 && !own.title.endsWith("…") ? { ...own, topic } : { title: topic, summary: text };
+  return own.title.length <= 150 && !own.title.endsWith("…") ? { ...own, topic } : { title: topic, summary: text };
 }
 const plainTitle = (article: string) => article.replace(/ \([^)]*\)$/, "");
 
@@ -63,23 +65,25 @@ export function eventCard(e: CurrentEvent): CardData {
   const topic = topicArticle(e);
   return {
     key: `event:${e.date}:${e.id}`, href: eventHref(e), ...entryHeadline(e.text, topic && plainTitle(topic)),
-    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, reports: e.sources.length, date: e.date,
+    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, viaWikipedia: true, sources: groupPublishers([e]).map((p) => p.name), date: e.date,
   };
 }
 
-/** Subjects that at least half of a group's reports share, so one publisher's label cannot decide for all. */
+const onlySubject = new Map(publishers.flatMap((p) => { const all = new Set(p.feeds.flatMap((f) => f.hubs)); return all.size === 1 && p.id !== "un-news" ? [[p.id, [...all][0]!] as const] : []; }));
+const subjects = new WeakMap<StoryCluster, HubSlug[]>();
+/** The subjects a group of reports is filed under. Empty means the words do not settle it, and pages then say "Other". */
 export const clusterHubs = (c: StoryCluster): HubSlug[] => {
-  const counts = new Map<HubSlug, number>();
-  for (const a of c.articles) for (const h of a.hubs) counts.set(h, (counts.get(h) ?? 0) + 1);
-  return [...counts.entries()].filter(([, n]) => n * 2 >= c.articles.length).sort((a, b) => b[1] - a[1]).map(([h]) => h);
+  let found = subjects.get(c);
+  if (!found) subjects.set(c, found = confidentHubs(c.articles.map((a) => ({ ...a, only: onlySubject.get(a.publisherId) }))));
+  return found;
 };
 
-export function clusterCard(c: StoryCluster): CardData {
-  const countries = [...new Set(c.articles.flatMap((a) => a.countries))];
+export function clusterCard(c: StoryCluster, also: StoryCluster[] = []): CardData {
+  const { article: a, note } = headlineOf(c, also);
   return {
-    key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c).slice(0, 2), countries,
-    publisher: c.lead.publisher, reports: c.articles.length, date: c.lead.published, updated: c.latest > c.lead.published ? c.latest : c.lead.updated,
-    kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo)?.photo,
+    key: `story:${c.id}`, href: `/story/${c.id}`, title: a.title, summary: a.summary, hubs: clusterHubs(c), countries: [...new Set(c.articles.flatMap((x) => x.countries))],
+    publisher: a.publisher, sources: c.publishers, note, date: a.published, updated: c.latest > a.published ? c.latest : a.updated,
+    kind: a.category === "Original reporting" ? undefined : a.category, image: c.articles.find((x) => x.photo && !LETTERED.test(x.photo.caption ?? ""))?.photo,
   };
 }
 
@@ -87,37 +91,50 @@ export function developingCard(s: DevelopingStory): CardData {
   const latest = s.events[0]!;
   return {
     key: `developing:${s.slug}`, href: `/developing/${s.slug}`, ...entryHeadline(latest.text, s.label), hubs: eventClass(latest).hubs, category: s.category,
-    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, reports: s.reports, date: latest.date,
-    entries: s.events.length, first: s.first,
+    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, viaWikipedia: true, sources: s.publishers.map((p) => p.name), date: latest.date,
   };
 }
 
+const words = new WeakMap<StoryCluster, { title: string[]; more: string[] }>();
+const wordsOf = (c: StoryCluster) => { let w = words.get(c); if (!w) { w = { title: [...new Set(tokens(c.lead.title))], more: tokens(c.lead.summary) }; words.set(c, w); } return w; };
+interface Entry { words: Set<string>; places: string[]; date: string }
+const entryOf = (e: CurrentEvent): Entry => ({ words: new Set(tokens(eventText(e))), places: eventCountries(e), date: e.date });
+
 /**
- * A publisher's report on the newest entry of a story. It must name the same country, come from the same days and
+ * How well a publisher's report matches one cited entry, or 0. It must name the same country, come from the same days and
  * share most of its distinctive words with that one entry, so that a headline is never attached to a different event.
  */
+function matches(c: StoryCluster, e: Entry): number {
+  if (c.lead.category !== "Original reporting" || Math.abs(Date.parse(c.latest.slice(0, 10)) - Date.parse(e.date)) > 2 * 86_400_000) return 0;
+  if (!c.lead.countries.some((iso) => e.places.includes(iso))) return 0;
+  const { title, more } = wordsOf(c);
+  const inTitle = title.filter((w) => e.words.has(w)).length;
+  const inSummary = new Set(more.filter((w) => e.words.has(w))).size;
+  return inTitle < 3 || inTitle / title.length < 0.4 || inTitle + inSummary < 6 ? 0 : inTitle / title.length + inSummary / 10 + c.publishers.length / 10;
+}
+
+/** Publishers' own reports on any entry of a story, newest first. */
+export function reportsOn(clusters: StoryCluster[], events: CurrentEvent[]): StoryCluster[] {
+  const entries = events.map(entryOf);
+  return clusters.filter((c) => entries.some((e) => matches(c, e) > 0)).sort((a, b) => b.latest.localeCompare(a.latest));
+}
+
+/** The best publisher's report on the newest entry of a story. */
 export function reportOn(clusters: StoryCluster[], s: DevelopingStory): StoryCluster | undefined {
-  const entries = s.events.filter((e) => e.date >= s.latest).map((e) => ({ words: new Set(tokens(eventText(e))), places: eventCountries(e) }));
-  const near = (iso: string) => Math.abs(Date.parse(iso.slice(0, 10)) - Date.parse(s.latest)) <= 2 * 86_400_000;
+  const entries = s.events.filter((e) => e.date >= s.latest).map(entryOf);
   let best: { c: StoryCluster; score: number } | undefined;
-  for (const c of clusters) {
-    if (c.lead.category !== "Original reporting" || !near(c.latest)) continue;
-    const title = [...new Set(tokens(c.lead.title))], more = tokens(c.lead.summary);
-    for (const e of entries) {
-      if (!c.lead.countries.some((iso) => e.places.includes(iso))) continue;
-      const inTitle = title.filter((w) => e.words.has(w)).length;
-      const inSummary = new Set(more.filter((w) => e.words.has(w))).size;
-      if (inTitle < 3 || inTitle / title.length < 0.4 || inTitle + inSummary < 6) continue;
-      const score = inTitle / title.length + inSummary / 10 + c.publishers.length / 10;
-      if (!best || score > best.score) best = { c, score };
-    }
-  }
+  for (const c of clusters) for (const e of entries) { const score = matches(c, e); if (score > (best?.score ?? 0)) best = { c, score }; }
   return best?.c;
 }
 
-/* ---------- File photographs for grouped reports ---------- */
+/** Cited entries that a connected publisher has also reported. Lists show the publisher's report instead. */
+function reportedEntries(events: CurrentEvent[], clusters: StoryCluster[]): Set<string> {
+  const oldest = clusters.map((c) => c.latest).sort()[0]?.slice(0, 10) ?? "9999";
+  return new Set(events.filter((e) => e.date >= oldest).filter((e) => { const entry = entryOf(e); return clusters.some((c) => matches(c, entry) > 0); }).map((e) => e.id));
+}
 
-const usable = (i?: ImageInfo) => Boolean(i && !/\.(svg|gif)|logo|seal|flag|emblem|coat_of_arms|signature|map/i.test(i.src) && i.width / i.height > 0.55);
+/** Pictures described this way usually have words printed on them, which are unreadable on a card. */
+const LETTERED = /poster|infographic|graphic|diagram|chart|screenshot|collage|logo/i;
 
 /** Proper names in a headline written in sentence case. Headlines In Title Case give no clue and return nothing. */
 export function namesIn(headline: string): string[] {
@@ -134,33 +151,6 @@ const sameSubject = (name: string, about: string, report: string) => {
   return new Set(tokens(report).filter((w) => w.length > 3 && !own.has(w) && words.has(w))).size >= 2;
 };
 
-/** Cards for grouped reports, each with a licensed file photograph of someone or something its headline names, when one exists. */
-export async function clusterCards(clusters: StoryCluster[], developing: DevelopingStory[] = []): Promise<CardData[]> {
-  const rows = clusters.map((c) => {
-    const text = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
-    const profile = profilesFor(c.lead.title).find((p) => usable(imageFor(p.wiki)));
-    const story = developing.find((s) => reportOn([c], s));
-    return { c, text, profile, story, names: profile ? [] : namesIn(c.lead.title) };
-  });
-  const titles = [...new Set(rows.flatMap((r) => [...(r.story ? [r.story.article] : []), ...r.names]))].slice(0, 20).sort();
-  const live = titles.length ? await getArticles(titles.join("|")) : new Map<string, LiveArticle>();
-  return rows.map(({ c, text, profile, story, names }) => {
-    const card = clusterCard(c);
-    if (card.image) return card;
-    const event = story && live.get(story.article);
-    if (event && usable(event.image)) return { ...card, image: event.image };
-    if (profile) return { ...card, image: imageFor(profile.wiki), pictured: profile.name };
-    const found = names.map((n) => ({ n, a: live.get(n) })).find(({ n, a }) => a && usable(a.image) && sameSubject(n, `${a.description ?? ""} ${a.intro}`, text))?.a;
-    return found ? { ...card, image: found.image, pictured: found.title.replace(/ \([^)]*\)$/, "") } : card;
-  });
-}
-
-/** Adds the licensed lead image of each story's own Wikipedia article. */
-export async function withImages(cards: { card: CardData; article?: string }[]): Promise<CardData[]> {
-  const titles = [...new Set(cards.flatMap((c) => (c.article ? [c.article] : [])))].sort();
-  const articles = titles.length ? await getArticles(titles.slice(0, 20).join("|")) : new Map();
-  return cards.map(({ card, article }) => ({ ...card, image: article ? articles.get(article)?.image : undefined }));
-}
 export const topicArticle = (e: CurrentEvent) => [...e.topics].reverse().find((t) => t.article)?.article;
 
 /* ---------- The news desk: everything current, assembled at most once a minute ---------- */
@@ -175,18 +165,21 @@ export const getDesk = shared(60, async () => {
     events: list, eventsAt: events.ok ? events.fetchedAt : undefined, eventsError: events.ok ? undefined : events.reason,
     /** Set when some of the four weeks could not be read, so lists built from them may have gaps. */
     eventsIncomplete: events.ok ? events.incomplete : undefined,
+    /** Entries that a connected publisher has reported too. */
+    reported: reportedEntries(list, clusters),
     news, clusters, developing, leading: leadingStories(developing, today, 9), today,
     latestDay: list[0]?.date,
   };
 });
 export type Desk = Awaited<ReturnType<typeof getDesk>>;
 
-/** Countries named in entries from the last seven days. */
-export function countriesInNews(events: CurrentEvent[], latestDay?: string) {
-  if (!latestDay) return [];
-  const from = new Date(Date.parse(latestDay) - 6 * 86_400_000).toISOString().slice(0, 10);
+/** Countries named in the past seven days, counting each story once: publishers' reports first, then cited entries that no connected publisher has reported. */
+export function countriesInNews(desk: Pick<Desk, "clusters" | "events" | "today" | "reported">) {
+  const from = new Date(Date.parse(desk.today) - 6 * 86_400_000).toISOString().slice(0, 10);
   const counts = new Map<string, number>();
-  for (const e of events) if (e.date >= from) for (const iso of eventCountries(e)) counts.set(iso, (counts.get(iso) ?? 0) + 1);
+  const add = (list: Iterable<string>) => { for (const iso of new Set(list)) counts.set(iso, (counts.get(iso) ?? 0) + 1); };
+  for (const c of desk.clusters) if (c.latest >= from) add(c.articles.flatMap((a) => a.countries));
+  for (const e of desk.events) if (e.date >= from && !desk.reported.has(e.id)) add(eventCountries(e));
   return [...counts.entries()].map(([iso3, count]) => ({ iso3, count })).sort((a, b) => b.count - a.count || a.iso3.localeCompare(b.iso3));
 }
 
@@ -220,7 +213,7 @@ export function currentCards(desk: Desk, match: (x: { hubs: HubSlug[]; countries
   addReports(ordered.filter(onTopic));
   for (const e of desk.events) {
     if (out.length >= limit) break;
-    if (skip.has(e.id)) continue;
+    if (skip.has(e.id) || desk.reported.has(e.id)) continue;
     const topic = topicArticle(e) ?? e.id;
     if (skip.has(topic) || !match({ ...eventClass(e), countries: eventCountries(e), category: e.category })) continue;
     out.push(eventCard(e));
@@ -228,14 +221,6 @@ export function currentCards(desk: Desk, match: (x: { hubs: HubSlug[]; countries
   }
   addReports(ordered.filter((c) => !onTopic(c)));
   return out;
-}
-
-/** Adds pictures to mixed cards: a file photograph for grouped reports, the story's own image for cited entries. */
-export async function pictured(desk: Desk, cards: CardData[]): Promise<CardData[]> {
-  const clusters = cards.flatMap((c) => desk.clusters.find((x) => c.key === `story:${x.id}`) ?? []);
-  const entries = cards.flatMap((card) => { const e = desk.events.find((x) => card.key === `event:${x.date}:${x.id}`); return e ? [{ card, article: topicArticle(e) ?? e.articles[0] }] : []; });
-  const done = new Map([...(await clusterCards(clusters, desk.developing)), ...(await withImages(entries))].map((c) => [c.key, c]));
-  return cards.map((c) => done.get(c.key) ?? c);
 }
 
 /* ---------- Connections ---------- */
@@ -293,6 +278,51 @@ export function relatedDeveloping(desk: Desk, articles: string[], except?: strin
 export function historyOf(title: string, hubs: HubSlug[], subtopics: string[]): Timeline | undefined {
   const t = timelinesFor(title)[0];
   return t && hubs.includes(t.hub) && subtopics.includes(t.subtopics[0]!) ? t : undefined;
+}
+
+export interface StoryContext { title: string; text: string; href: string; label: string; source?: { name: string; url: string } }
+const sentences = (text: string, max: number) => {
+  let out = "";
+  for (const s of text.split(/(?<=[.!?])\s+(?=[A-Z“"])/)) { if (out && out.length + s.length > max) break; out += `${out ? " " : ""}${s}`; }
+  return out;
+};
+/**
+ * A short account of why a report matters, taken from something already written and sourced: the site's own timeline or
+ * profile, or the opening of the Wikipedia article on the longer story. Returns nothing when none of them fits.
+ */
+export async function contextFor(desk: Desk, c: StoryCluster): Promise<StoryContext | undefined> {
+  const t = historyOf(c.lead.title, clusterHubs(c), c.lead.subtopics);
+  if (t) return { title: "Why it matters", text: t.summary, href: `/history/${t.slug}`, label: `Timeline: ${t.title}` };
+  const s = desk.developing.find((x) => reportOn([c], x));
+  if (s) {
+    const article = (await getArticles(s.article)).get(s.article);
+    const about = article && sentences(cleanIntro(article.intro).split(/\n+/)[0]!, 300);
+    if (about && about.length <= 420) return { title: "The wider story", text: about, href: `/developing/${encodeURIComponent(s.slug)}`, label: `${s.events.length} updates: ${s.label}`, source: { name: "Wikipedia", url: article.url } };
+  }
+  const p = profilesFor(c.lead.title)[0];
+  if (p) return { title: `Why ${p.name} matters`, text: p.why, href: `/profiles/${p.slug}`, label: `Profile: ${p.name}` };
+  // Otherwise, what the first person, place or thing named in the headline is.
+  const names = namesIn(c.lead.title).slice(0, 4).sort();
+  if (!names.length) return undefined;
+  const found = await getArticles(names.join("|"));
+  const report = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
+  const about = names.map((n) => ({ n, a: found.get(n) })).find(({ n, a }) => a && sameSubject(n, `${a.description ?? ""} ${a.intro}`, report))?.a;
+  const text = about && sentences(cleanIntro(about.intro).split(/\n+/)[0]!, 340);
+  return text && text.length <= 420 ? { title: `Background: ${about!.title}`, text, href: `/search?q=${encodeURIComponent(about!.title)}`, label: `More on Worldview about ${about!.title}`, source: { name: "Wikipedia", url: about!.url } } : undefined;
+}
+
+/** Whether a grouped report opens something new or adds to a story that is already being followed. */
+export const continues = (desk: Desk, c: StoryCluster): DevelopingStory | undefined => {
+  const running = desk.developing.filter((s) => s.days > 1 && reportOn([c], s));
+  return running.find((s) => !s.broad) ?? running[0];
+};
+
+/** The official US series a headline is about, so that a report on inflation carries the inflation figures. */
+export function seriesInNews(c: StoryCluster): string | undefined {
+  const t = c.lead.title;
+  if (!c.lead.countries.includes("USA") && !/\b(the Fed|Federal Reserve)\b/.test(t)) return undefined;
+  return /\binflation|consumer prices?\b/i.test(t) ? "us-inflation" : /\b(interest rates?|rate (cut|hike)|the Fed\b|Federal Reserve)/i.test(t) ? "us-interest-rate" : /\b(unemployment|jobless|jobs report)\b/i.test(t) ? "us-unemployment"
+    : /\btrade (deficit|gap|balance)\b/i.test(t) ? "us-trade-balance" : /\b(housing starts|homebuild\w+)\b/i.test(t) ? "us-housing" : /\b(national|federal) debt\b/i.test(t) ? "us-debt" : undefined;
 }
 
 /** A current report that belongs to a timeline. */

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaperCard } from "@/components/data-parts";
+import { Motif } from "@/components/motif";
 import { Columns, LeadStory } from "@/components/front";
 import { HistoryLine, pointsOf } from "@/components/history-line";
 import { FollowButton } from "@/components/keep-buttons";
@@ -11,16 +12,17 @@ import { papers, reports } from "@/content/library";
 import { timelines } from "@/content/timelines";
 import type { CardData } from "@/lib/card";
 import { type CurrentEvent } from "@/lib/current-events";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
-import { currentCards, currentFor, eventClass, pictured, type Desk } from "@/lib/stories";
+import { formatDate, plural } from "@/lib/format";
+import { currentCards, currentFor, eventClass, type Desk } from "@/lib/stories";
 import { inSentence } from "@/lib/text";
+import { Updated } from "./time";
 
 export interface HubProps { hub: Hub; desk: Desk; cards: CardData[] }
 
 /** News for one subject with licensed pictures. The first card is the strongest one that has a photograph. */
 export async function hubCards(desk: Desk, hub: Hub, limit = 13): Promise<CardData[]> {
   const cards = currentCards(desk, (x) => x.hubs.includes(hub.slug), limit, new Set(), hub.slug);
-  const shown = [...(await pictured(desk, cards.slice(0, 7))), ...cards.slice(7)];
+  const shown = cards;
   const lead = shown.slice(0, 4).find((c) => c.image) ?? shown[0];
   return lead ? [lead, ...shown.filter((c) => c !== lead)] : [];
 }
@@ -28,14 +30,14 @@ export async function hubCards(desk: Desk, hub: Hub, limit = 13): Promise<CardDa
 export function HubHead({ hub, desk, art, top }: { hub: Hub; desk: Desk; art?: ReactNode; top?: boolean }) {
   const checked = desk.news.checkedAt ?? desk.eventsAt;
   return (
-    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Explore", "/explore"]]} art={art} artTop={top}
+    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Topics", "/explore"]]} art={art ?? <div className="hub-art"><Motif hub={hub.slug} /></div>} artTop={top}
       actions={<FollowButton item={{ kind: "hub", id: hub.slug, title: hub.name, href: `/explore/${hub.slug}` }} />}
-      updated={checked ? `News checked ${formatDateTime(checked)}.` : undefined} />
+      updated={checked ? <Updated iso={checked} /> : undefined} />
   );
 }
 
-export const NoNews = ({ desk }: { desk: Desk }) => <Notice title="No current reports were found.">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "The connected sources have listed nothing on this subject in four weeks."}</Notice>;
-export const allNews = (hub: Hub) => ({ href: `/live?subject=${hub.slug}`, label: `All ${hub.slug === "technology" ? hub.short : hub.short.toLowerCase()} news` });
+export const NoNews = ({ desk }: { desk: Desk }) => <Notice title="No current reports were found.">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>;
+export const allNews = (hub: Hub) => ({ href: `/live?subject=${hub.slug}`, label: `All ${hub.name.toLowerCase()} news` });
 
 /** A lead story with a row of headlines under it. */
 export function LeadNews({ hub, desk, cards }: HubProps) {
@@ -43,7 +45,7 @@ export function LeadNews({ hub, desk, cards }: HubProps) {
   if (!lead) return <Section id="now" title="Current developments"><NoNews desk={desk} /></Section>;
   return (
     <>
-      <div id="now"><LeadStory card={lead} /></div>
+      <div id="now" className="section"><LeadStory card={lead} /></div>
       <Section title="Current developments" more={allNews(hub)}>
         <Columns at="repeat(3, minmax(0, 1fr))">
           {[0, 1].map((i) => rest[i] && <ul className="list tight" key={rest[i].key}><li><StoryCard card={rest[i]} /></li>{rest[i + 6] && <li><StoryCard card={rest[i + 6]!} variant="brief" /></li>}</ul>)}
@@ -92,7 +94,7 @@ export function Issues({ hub, desk, stories = true }: { hub: Hub; desk: Desk; st
   const list = <ul className="list">{hub.issues.map((i) => <li key={i.title} className="story"><h3 className="headline"><Link href={i.href}>{i.title}</Link></h3><p className="measure">{i.body}</p></li>)}</ul>;
   return (
     <Section id="issues" title="The larger questions">
-      {now.length ? <Columns at="minmax(0, 7fr) minmax(0, 5fr)">{list}<div><h3 className="column-title">Stories still developing</h3><LinkList items={now.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }))} /></div></Columns>
+      {now.length ? <Columns at="minmax(0, 7fr) minmax(0, 5fr)">{list}<div><h3 className="column-title">Stories still developing</h3><LinkList items={now.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} /></div></Columns>
         : <Columns>{hub.issues.map((i) => <div key={i.title} className="story"><h3 className="headline"><Link href={i.href}>{i.title}</Link></h3><p>{i.body}</p></div>)}</Columns>}
     </Section>
   );
@@ -108,9 +110,9 @@ export function HubHistory({ hub, desk, main }: { hub: Hub; desk: Desk; main: st
     <div className="band" id="history">
       <div className="wrap">
         <Section title="How we got here" more={{ href: "/history", label: "All timelines" }}>
-          <div className="story feature" style={{ marginBottom: 40 }}><h3 className="headline"><Link href={`/history/${t.slug}`}>{t.title}</Link></h3><p className="measure">{t.summary}</p></div>
+          <div className="story feature" style={{ marginBottom: "var(--sp-48)" }}><h3 className="headline"><Link href={`/history/${t.slug}`}>{t.title}</Link></h3><p className="measure">{t.summary}</p></div>
           <HistoryLine points={pointsOf(t, 5)} now={now ? <Link href={now.href}>{now.title}</Link> : <Link href={`/history/${t.slug}#today`}>Where things stand now</Link>} />
-          {others.length > 0 && <p className="inline-links" style={{ marginTop: 40 }}><span className="muted" style={{ paddingBlock: 5 }}>More history:</span>{others.map((o) => <Link key={o.slug} href={`/history/${o.slug}`}>{o.title}</Link>)}</p>}
+          {others.length > 0 && <p className="inline-links" style={{ marginTop: "var(--sp-48)" }}><span className="muted" style={{ paddingBlock: "var(--sp-4)" }}>More history:</span>{others.map((o) => <Link key={o.slug} href={`/history/${o.slug}`}>{o.title}</Link>)}</p>}
         </Section>
       </div>
     </div>
@@ -118,8 +120,8 @@ export function HubHistory({ hub, desk, main }: { hub: Hub; desk: Desk; main: st
 }
 
 export const Topics = ({ hub }: { hub: Hub }) => (
-  <Section id="topics" title="Topics" intro="Each topic has its own overview, news and reading.">
-    <ul className="grid cols-3" style={{ rowGap: 26 }}>{hub.subtopics.map((t) => <li key={t.slug}><h3 style={{ fontSize: "var(--t-body)" }}><Link href={`/explore/${hub.slug}/${t.slug}`}>{t.name}</Link></h3><p className="small muted" style={{ marginTop: 4 }}>{t.intro}</p></li>)}</ul>
+  <Section id="topics" title="Topics">
+    <ul className="grid cols-3" style={{ rowGap: "var(--sp-24)" }}>{hub.subtopics.map((t) => <li key={t.slug}><h3 style={{ fontSize: "var(--fs-17)" }}><Link href={`/explore/${hub.slug}/${t.slug}`}>{t.name}</Link></h3><p className="small muted" style={{ marginTop: "var(--sp-4)" }}>{t.intro}</p></li>)}</ul>
   </Section>
 );
 

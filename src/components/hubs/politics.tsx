@@ -8,8 +8,6 @@ import { ImageCreditsLink, Notice, OnPage, PeopleGroups, Section } from "@/compo
 import { getUsIndicator } from "@/content/indicators";
 import { profiles } from "@/content/profiles";
 import { getElectionCalendar } from "@/lib/wikipedia";
-import { imageFor } from "@/lib/snapshot";
-import { Picture } from "@/components/media";
 import { getExecutiveOrders, getRecentBills, getSignificantRules } from "@/lib/public-data";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
@@ -23,13 +21,13 @@ export async function PoliticsHub(props: HubProps) {
       <div className="wrap">
         <HubHead hub={hub} desk={desk} top={calendar.ok} art={calendar.ok
           ? <section><h2 className="aside-title">Next national elections</h2><ElectionCalendar limit={5} compact /></section>
-          : <Picture image={imageFor(hub.photo)} alt="The Houses of Parliament in London" hub={hub.slug} ratio="16 / 9" priority pictured="the Houses of Parliament, London" />} />
+          : undefined} />
         <OnPage items={[["now", "Now"], ["elections", "Elections"], ["tracker", "US government"], ["economy", "Economy"], ["history", "History"], ["people", "People"], ["topics", "Topics"], ["research", "Research"]]} />
         <LeadNews {...props} />
 
         <Section id="elections" title="Election center" more={{ href: "/elections", label: "Full results and calendar" }}>
           <ElectionMap />
-          <div style={{ borderTop: "1px solid var(--line)", marginTop: 44, paddingTop: 32 }}>
+          <div style={{ borderTop: "1px solid var(--border)", marginTop: "var(--sp-48)", paddingTop: "var(--sp-32)" }}>
             <Columns at="minmax(0, 7.6fr) minmax(0, 4.4fr)">
               <div><h3 className="column-title">Elections coming up around the world</h3><ElectionCalendar limit={8} /></div>
               <div className="stack">
@@ -42,7 +40,7 @@ export async function PoliticsHub(props: HubProps) {
           </div>
         </Section>
 
-        <Section id="tracker" title="What the US government is doing" intro="Read directly from official records, newest first.">
+        <Section id="tracker" title="What the US government is doing">
           <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
             <div><h3 className="column-title">Executive orders</h3><GovernmentRegister result={orders} source="Federal Register, executive orders" url="https://www.federalregister.gov/presidential-documents/executive-orders" /></div>
             <div className="stack-lg">
@@ -52,7 +50,7 @@ export async function PoliticsHub(props: HubProps) {
           </Columns>
         </Section>
 
-        <Section id="economy" title="The economy voters are living with" more={{ href: "/economy", label: "All nine measures" }} intro="Four official measures that shape US campaigns and policy, lined up so they can be compared.">
+        <Section id="economy" title="The economy voters are living with" more={{ href: "/economy", label: "All nine measures" }}>
           <IndicatorTable indicators={["us-inflation", "us-unemployment", "us-interest-rate", "us-gdp-growth"].map((s) => getUsIndicator(s)!)} />
         </Section>
       </div>

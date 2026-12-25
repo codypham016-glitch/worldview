@@ -1,110 +1,143 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef } from "react";
-import { geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
+import { useEffect, useRef } from "react";
+import { geoContains, geoDistance, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import { isoOf, loadShapes, type Place, type Shapes } from "./geo";
 
-export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string } }
+export interface GlobeStory { key: string; href: string; title: string; update: string; date: string; dateLabel: string; iso3?: string }
 
-/** Lighter means named more often. */
-const heat = (share: number) => (share > 0.66 ? "#d2e4ff" : share > 0.33 ? "#8bbcff" : share > 0.12 ? "#4f97f7" : "#2b70d6");
+const SUN = "#ffc83d", RAD = Math.PI / 180;
+
+/** The world picture as raw pixels, read once per visit. */
+let world: Promise<ImageData> | undefined;
+const loadWorld = () => (world ??= new Promise<ImageData>((done, fail) => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0);
+    done(g.getImageData(0, 0, c.width, c.height));
+  };
+  img.onerror = () => { world = undefined; fail(new Error("The satellite picture did not load.")); };
+  img.src = "/earth/world.webp";
+}));
+
+/** Wraps the flat picture around a sphere seen from one side, `n` pixels wide. */
+function wrap(tex: ImageData, n: number, spin: [number, number]): ImageData {
+  const out = new ImageData(n, n), px = new Uint32Array(out.data.buffer), src = new Uint32Array(tex.data.buffer);
+  const { width: tw, height: th } = tex, r = n / 2, lat0 = -spin[1] * RAD, s0 = Math.sin(lat0), c0 = Math.cos(lat0), turn = -spin[0] / 360 + 0.5;
+  for (let j = 0, i = 0; j < n; j++) {
+    const y = (r - j - 0.5) / r;
+    for (let k = 0; k < n; k++, i++) {
+      const x = (k + 0.5 - r) / r, d = x * x + y * y;
+      if (d >= 1) continue;
+      const z = Math.sqrt(1 - d), lat = Math.asin(y * c0 + z * s0), lon = Math.atan2(x, z * c0 - y * s0);
+      let u = lon / (2 * Math.PI) + turn; u -= Math.floor(u);
+      const p = src[Math.min(th - 1, ((0.5 - lat / Math.PI) * th) | 0) * tw + Math.min(tw - 1, (u * tw) | 0)]!;
+      // The edge falls into shade, as a lit ball does.
+      const lit = 0.42 + 0.58 * Math.sqrt(z);
+      px[i] = (255 << 24) | (((p >> 16) & 255) * lit) << 16 | (((p >> 8) & 255) * lit) << 8 | ((p & 255) * lit);
+    }
+  }
+  return out;
+}
 
 /**
- * Turns to whichever country the reader points at in the list. It never spins on its own.
+ * The stories still running, on a globe made of satellite pictures. It turns to whichever story the reader points at, and never by itself.
  * The list beside it holds the same information, so the canvas is hidden from screen readers.
  */
-export function Globe({ places, others, days, latest }: { places: NewsPlace[]; others: Place[]; days: number; latest: string }) {
+export function Globe({ stories, places }: { stories: GlobeStory[]; places: Place[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const turnTo = useRef<(iso?: string) => void>(() => {});
   const router = useRouter();
-  const all = useMemo(() => [...places, ...others], [places, others]);
 
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
-    const counts = new Map(places.map((p) => [p.iso3, p.count]));
-    const max = Math.max(1, ...counts.values());
-    const byNumeric = new Map(all.map((p) => [p.numeric, p.iso3]));
-    const info = new Map(all.map((p) => [p.iso3, p]));
+    const byNumeric = new Map(places.map((p) => [p.numeric, p.iso3])), info = new Map(places.map((p) => [p.iso3, p]));
+    const pins = [...new Set(stories.flatMap((s) => s.iso3 ?? []))].flatMap((iso) => info.get(iso) ?? []);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const top = places[0];
-    let shapes: Shapes | undefined;
-    let size = 0, frame = 0, focus = top?.iso3, stop = false;
-    let spin: [number, number] = top ? [-top.at[1], -Math.max(-35, Math.min(35, top.at[0]))] : [-10, -20];
-    if (!calm) spin = [spin[0] + 70, spin[1] / 2];
+    const ball = document.createElement("canvas"), ballCtx = ball.getContext("2d")!;
+    let shapes: Shapes | undefined, tex: ImageData | undefined;
+    let size = 0, dpr = 1, frame = 0, stop = false, focus = pins[0]?.iso3;
+    const facing = (p: Place): [number, number] => [-p.at[1], -Math.max(-40, Math.min(40, p.at[0]))];
+    let spin: [number, number] = pins[0] ? facing(pins[0]) : [-20, -20];
     const projection: GeoProjection = geoOrthographic().clipAngle(90).precision(0.4);
     const path = geoPath(projection, ctx);
-    const grid = geoGraticule10();
 
-    const draw = () => {
+    const draw = (moving = false) => {
       if (!size) return;
-      const c = size / 2;
-      projection.translate([c, c]).scale(size * 0.485).rotate([spin[0], spin[1]]);
+      const c = size / 2, R = size / 2 - 6;
+      projection.translate([c, c]).scale(R).rotate([spin[0], spin[1]]);
       ctx.clearRect(0, 0, size, size);
-      ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "#12223d"; ctx.fill();
-      ctx.beginPath(); path(grid); ctx.strokeStyle = "rgb(125 178 255 / 0.12)"; ctx.lineWidth = 0.7; ctx.stroke();
-      for (const f of shapes?.features ?? []) {
-        const iso = isoOf(f, byNumeric);
-        const n = iso ? counts.get(iso) : undefined;
-        ctx.beginPath(); path(f);
-        ctx.fillStyle = n ? heat(n / max) : "#2c4265";
-        ctx.fill();
-        ctx.strokeStyle = iso && iso === focus ? "#fff" : "#12223d";
-        ctx.lineWidth = iso && iso === focus ? 1.8 : 0.6;
-        ctx.stroke();
+      ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fillStyle = "#0f2f4d"; ctx.fill();
+      if (tex) {
+        // Half as fine while it turns, so that it stays smooth on slower devices.
+        const n = Math.round(R * 2 * (moving ? 0.6 : dpr));
+        ball.width = ball.height = n;
+        ballCtx.putImageData(wrap(tex, n, spin), 0, 0);
+        ctx.drawImage(ball, c - R, c - R, R * 2, R * 2);
       }
-      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "#5f7294"; ctx.lineWidth = 1; ctx.stroke();
-      const f = focus ? info.get(focus) : undefined;
-      const point = f && geoDistance([f.at[1], f.at[0]], [-spin[0], -spin[1]]) < 1.35 ? projection([f.at[1], f.at[0]]) : null;
-      if (f && point) {
-        const n = counts.get(f.iso3);
-        const text = n ? `${f.name}, ${n} ${n === 1 ? "entry" : "entries"}` : f.name;
+      for (const f of shapes?.features ?? []) {
+        const mine = isoOf(f, byNumeric) === focus;
+        ctx.beginPath(); path(f);
+        if (mine) { ctx.fillStyle = "rgba(255,200,61,.28)"; ctx.fill(); }
+        ctx.strokeStyle = mine ? SUN : "rgba(255,255,255,.26)"; ctx.lineWidth = mine ? 2 : 0.6; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(c, c, R + 1, 0, 7); ctx.strokeStyle = "#6fa3c9"; ctx.lineWidth = 1.5; ctx.stroke();
+      const seen = (p: Place) => (geoDistance([p.at[1], p.at[0]], [-spin[0], -spin[1]]) < 1.4 ? projection([p.at[1], p.at[0]]) : null);
+      for (const p of pins) {
+        const at = seen(p);
+        if (!at || p.iso3 === focus) continue;
+        ctx.beginPath(); ctx.arc(at[0], at[1], 6, 0, 7); ctx.fillStyle = SUN; ctx.fill(); ctx.strokeStyle = "#071a2c"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      const p = focus ? info.get(focus) : undefined, at = p && seen(p);
+      if (p && at) {
         ctx.font = `600 15px "IBM Plex Sans Variable", sans-serif`;
-        const w = ctx.measureText(text).width + 20;
-        const x = Math.max(4, Math.min(size - w - 4, point[0] - w / 2)), y = Math.max(4, point[1] - 44);
-        ctx.beginPath(); ctx.moveTo(point[0], point[1]); ctx.lineTo(point[0], y + 28); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.beginPath(); ctx.arc(point[0], point[1], 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-        ctx.beginPath(); ctx.roundRect(x, y, w, 28, 4); ctx.fill();
-        ctx.fillStyle = "#071426"; ctx.textBaseline = "middle"; ctx.fillText(text, x + 10, y + 15);
+        const w = ctx.measureText(p.name).width + 24, x = Math.max(2, Math.min(size - w - 2, at[0] - w / 2)), y = Math.max(2, at[1] - 52);
+        ctx.beginPath(); ctx.moveTo(at[0], at[1]); ctx.lineTo(at[0], y + 30); ctx.strokeStyle = SUN; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(at[0], at[1], 5, 0, 7); ctx.fillStyle = SUN; ctx.fill();
+        ctx.fillRect(x, y, w, 32);
+        ctx.fillStyle = "#0b1a27"; ctx.textBaseline = "middle"; ctx.fillText(p.name, x + 12, y + 17);
       }
     };
-    const glide = (target: [number, number], ms: number) => {
+    const glide = (target: [number, number]) => {
       cancelAnimationFrame(frame);
       if (calm) { spin = target; draw(); return; }
-      const from = spin, start = performance.now();
-      const turn = ((((target[0] - from[0]) % 360) + 540) % 360) - 180;
+      const from = spin, start = performance.now(), turn = ((((target[0] - from[0]) % 360) + 540) % 360) - 180;
       const step = (now: number) => {
-        const t = Math.min(1, (now - start) / ms), e = 1 - (1 - t) ** 3;
+        const t = Math.min(1, (now - start) / 700), e = 1 - (1 - t) ** 3;
         spin = [from[0] + turn * e, from[1] + (target[1] - from[1]) * e];
-        draw();
+        draw(t < 1);
         if (t < 1 && !stop) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
     };
-    turnTo.current = (iso) => {
-      const p = iso ? info.get(iso) : top;
-      if (!p) return;
-      focus = p.iso3;
-      glide([-p.at[1], -Math.max(-40, Math.min(40, p.at[0]))], 700);
-    };
+    turnTo.current = (iso) => { const p = iso ? info.get(iso) : undefined; if (p && p.iso3 !== focus) { focus = p.iso3; glide(facing(p)); } };
 
     const ro = new ResizeObserver(([e]) => {
-      size = e!.contentRect.width;
-      const dpr = Math.min(2, devicePixelRatio || 1);
+      size = e!.contentRect.width; dpr = Math.min(2, devicePixelRatio || 1);
       el.width = el.height = Math.round(size * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
     });
     ro.observe(el);
-    loadShapes("countries-110m", "countries").then((s) => { if (stop) return; shapes = s; draw(); turnTo.current(); }, () => {});
+    // The picture is only fetched once the globe is about to come into view.
+    const near = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      near.disconnect();
+      loadShapes("countries-110m", "countries").then((s) => { if (!stop) { shapes = s; draw(); } }, () => {});
+      loadWorld().then((t) => { if (!stop) { tex = t; draw(); } }, () => {});
+    }, { rootMargin: "600px" });
+    near.observe(el);
 
     let drag: { x: number; y: number; from: [number, number]; moved: boolean } | undefined;
     const under = (e: PointerEvent) => {
       const at = projection.invert?.([e.offsetX, e.offsetY]);
-      const R = projection.scale();
-      if (!at || Math.hypot(e.offsetX - size / 2, e.offsetY - size / 2) > R) return undefined;
+      if (!at || Math.hypot(e.offsetX - size / 2, e.offsetY - size / 2) > projection.scale()) return undefined;
       const f = shapes?.features.find((x) => geoContains(x, at));
       return f && isoOf(f, byNumeric);
     };
@@ -114,7 +147,8 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.hypot(dx, dy) > 4) drag.moved = true;
         spin = [drag.from[0] + dx * 0.32, Math.max(-65, Math.min(65, drag.from[1] - dy * 0.32))];
-        draw();
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => draw(true));
       } else if (e.pointerType === "mouse") {
         const iso = under(e);
         if (iso && iso !== focus) { focus = iso; draw(); }
@@ -123,26 +157,27 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     const up = (e: PointerEvent) => {
       const click = drag && !drag.moved;
       drag = undefined;
+      cancelAnimationFrame(frame); draw();
       const iso = click ? under(e) : undefined;
       if (iso) router.push(`/country/${iso.toLowerCase()}`);
     };
-    const cancel = () => { drag = undefined; };
+    const cancel = () => { drag = undefined; draw(); };
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", cancel);
     return () => {
-      stop = true; cancelAnimationFrame(frame); ro.disconnect();
+      stop = true; cancelAnimationFrame(frame); ro.disconnect(); near.disconnect();
       el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel);
     };
-  }, [all, places, router]);
+  }, [stories, places, router]);
 
   return (
-    <div className="world">
+    <div className="globe">
       <canvas ref={canvas} aria-hidden="true" />
-      <ol aria-label={`Countries named most often in cited entries over ${days} days to ${latest}`}>
-        {places.slice(0, 7).map((p) => (
-          <li key={p.iso3} onPointerEnter={() => turnTo.current(p.iso3)}>
-            <Link className="place" href={`/country/${p.iso3.toLowerCase()}`} onFocus={() => turnTo.current(p.iso3)}>{p.name}</Link>
-            {p.headline ? <Link className="what" href={p.headline.href} onFocus={() => turnTo.current(p.iso3)}>{p.headline.title}</Link> : <span />}
-            <span className="n">{p.count} {p.count === 1 ? "entry" : "entries"}</span>
+      <ol>
+        {stories.map((s) => (
+          <li key={s.key} onPointerEnter={() => turnTo.current(s.iso3)}>
+            <h3 className="headline"><Link href={s.href} onFocus={() => turnTo.current(s.iso3)}>{s.title}</Link></h3>
+            <time dateTime={s.date}>{s.dateLabel}</time>
+            <p>{s.update}</p>
           </li>
         ))}
       </ol>

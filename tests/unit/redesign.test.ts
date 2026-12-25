@@ -1,6 +1,9 @@
+import { firstSentences } from "@/lib/text";
+import { publisherAlias } from "@/content/sources";
+import type { HubSlug } from "@/content/types";
 import { describe, expect, it } from "vitest";
 import { publishers } from "@/content/sources";
-import { classify } from "@/lib/classify";
+import { confidentHubs, classify } from "@/lib/classify";
 import { parseFeed, reusablePhoto } from "@/lib/feeds";
 import { formatTicks, formatValue } from "@/lib/format";
 import { untex } from "@/lib/public-data";
@@ -81,4 +84,30 @@ describe("subject keywords", () => {
     expect(classify("Scientists report a clinical trial of a new cancer drug").subtopics).toContain("medical-research");
     expect(classify("Railway workers vote for a pay strike as wages stagnate").hubs).toContain("business");
   });
+});
+
+describe("subject labels", () => {
+  const label = (title: string, hubs: HubSlug[], countries: string[] = [], summary = "", only?: HubSlug) => confidentHubs([{ title, summary, hubs, countries, only }])[0] ?? "other";
+  it("does not trust a publisher's section on its own", () => {
+    expect(label("The NHS staff working a Christmas shift", ["science"], ["GBR"])).not.toBe("science");
+    expect(label("Floods in Kinshasa leave dozens dead", ["science"], ["COD"], "Heavy rain swept through the capital, which scientists link to climate change.")).toBe("global-affairs");
+    expect(label("OpenAI resuming internal use of AI model that planned wedding", ["politics"], [], "", "politics")).toBe("technology");
+    expect(label("The family who moved off grid", ["business"])).toBe("other");
+  });
+  it("keeps a clear subject and the section of a single-subject publisher", () => {
+    expect(label("Senate passes spending bill", ["politics"], ["USA"])).toBe("politics");
+    expect(label("Spider bites in the spotlight", ["science"], [], "", "science")).toBe("science");
+    expect(label("Kishan hits 82 as India beat Sri Lanka to seal T20 series", [], ["IND", "LKA"])).toBe("other");
+  });
+  it("names each publisher once", () => {
+    expect(["DW", "Deutsche Welle", "BBC", "BBC News", "Reuters"].map(publisherAlias)).toEqual(["Deutsche Welle", "Deutsche Welle", "BBC News", "BBC News", "Reuters"]);
+  });
+});
+
+it("keeps the first sentences whole, past initials and short titles", () => {
+  const text = "The U.S. Congress meets in Washington, D.C. It has two chambers. Each state sends two senators.";
+  expect(firstSentences("France is a country. Its capital is Paris. It borders Spain.")).toBe("France is a country. Its capital is Paris.");
+  expect(firstSentences(text, 1)).toContain("The U.S. Congress meets in Washington, D.C.");
+  expect(firstSentences("Only one sentence here.")).toBe("Only one sentence here.");
+  expect(firstSentences(Array(200).fill("word").join(" ")).split(" ")).toHaveLength(110);
 });

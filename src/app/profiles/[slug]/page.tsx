@@ -12,10 +12,11 @@ import { groups, MEMBERSHIPS_CHECKED } from "@/content/memberships";
 import { getProfile, profiles, profileTypeLabel, type Profile } from "@/content/profiles";
 import { allEvents, timelines } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { matchText } from "@/lib/search";
 import { articleFor, countryName, factsFor, getCountry, imageFor, revisionUrl, site } from "@/lib/snapshot";
 import { clusterCard, clustersNaming, eventCard, eventText, getDesk } from "@/lib/stories";
+import { Moment } from "@/components/time";
 
 export const revalidate = 900;
 export const dynamicParams = false;
@@ -41,7 +42,7 @@ export default async function ProfilePage({ params }: Params) {
   const image = imageFor(p.wiki);
   const facts = factsFor(p.slug);
   const entries = desk.events.filter((e) => e.articles.includes(article?.title ?? p.wiki) || e.articles.includes(p.wiki) || matchText(eventText(e), p.name) > 0);
-  const news = [...clustersNaming(desk.clusters, p).slice(0, 6).map(clusterCard), ...entries.slice(0, 6).map(eventCard)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const news = [...clustersNaming(desk.clusters, p).slice(0, 6).map((c) => clusterCard(c)), ...entries.slice(0, 6).map(eventCard)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   const milestones = allEvents.filter((e) => e.people?.includes(p.slug)).sort((a, b) => a.date.localeCompare(b.date));
   const history = timelines.filter((t) => t.profiles.includes(p.slug));
   const guides = explainers.filter((x) => x.profiles.includes(p.slug));
@@ -60,14 +61,14 @@ export default async function ProfilePage({ params }: Params) {
       <div className="split">
         <div>
           <Section title="Background">{article ? <WikiText article={article} retrieved={site.retrieved} paragraphs={4} /> : <p>No background text is stored yet.</p>}</Section>
-          {p.historical ? null : <Section title="In the news">{news.length ? <StoryList cards={news} /> : <Notice title={`No recent report mentions ${p.name}.`}>{desk.eventsError ? `Publishers' current headlines were searched. The Current Events portal did not respond: ${desk.eventsError}.` : `Publishers' current headlines and cited entries from the past four weeks were searched${desk.eventsAt ? `, last checked ${formatDateTime(desk.eventsAt)}` : ""}.`}</Notice>}</Section>}
+          {p.historical ? null : <Section title="In the news">{news.length ? <StoryList cards={news} /> : <Notice title={`No recent report mentions ${p.name}.`}>{desk.eventsError ? `Publishers' current headlines were searched. The Current Events portal did not respond: ${desk.eventsError}.` : <>Publishers&rsquo; current headlines and cited entries from the past four weeks were searched{desk.eventsAt && <>, last checked <Moment iso={desk.eventsAt} /></>}.</>}</Notice>}</Section>}
           {milestones.length > 0 && <Section title="Important milestones"><ol className="years">{milestones.map((e) => <li key={`${e.timeline.slug}/${e.slug}`}><span className="when">{e.date.slice(0, 4)}</span><div><h3><Link href={`/history/${e.timeline.slug}/${e.slug}`}>{e.title}</Link></h3><p>{e.summary}</p></div></li>)}</ol></Section>}
           {mine.length > 0 && <Section title="AI models" more={{ href: "/research/models", label: "Full directory" }}><ModelTable models={mine} /></Section>}
-          {group && <Section title="Members" intro={`${plural(group.members.length, "country", "countries")}, checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}><p className="inline-links">{group.members.filter((iso) => getCountry(iso)).map((iso) => <Link key={iso} href={`/country/${iso.toLowerCase()}`}>{countryName(iso)}</Link>)}</p>{group.note && <p className="small muted" style={{ marginTop: 12 }}>{group.note}</p>}</Section>}
+          {group && <Section title="Members" intro={`${plural(group.members.length, "country", "countries")}, checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}><p className="inline-links">{group.members.filter((iso) => getCountry(iso)).map((iso) => <Link key={iso} href={`/country/${iso.toLowerCase()}`}>{countryName(iso)}</Link>)}</p>{group.note && <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>{group.note}</p>}</Section>}
           <Section title="Connected profiles"><ProfileGrid items={connections(p)} cols={2} /></Section>
         </div>
         <aside className="stack-lg">
-          {facts.length > 0 && <Aside title="Key facts"><Facts rows={facts} />{article && <p className="small muted" style={{ marginTop: 12 }}>From <a href={revisionUrl(article)}>Wikipedia</a>, revision read {formatDate(site.retrieved, true)}.</p>}</Aside>}
+          {facts.length > 0 && <Aside title="Key facts"><Facts rows={facts} />{article && <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>From <a href={revisionUrl(article)}>Wikipedia</a>, revision read {formatDate(site.retrieved)}.</p>}</Aside>}
           <Aside title="Original sources"><LinkList items={[...(p.official ? [{ href: p.official, title: "Official site", note: new URL(p.official).hostname.replace(/^www\./, "") }] : []), ...read.map((x) => ({ href: x.url, title: x.title, note: `${x.venue}, ${x.year}` })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: "Reference work with its own citations" }] : [])]} /></Aside>
           {history.length > 0 && <Aside title="History"><LinkList items={history.map(timelineLink)} /></Aside>}
           {guides.length > 0 && <Aside title="Explainers"><LinkList items={guides.map((x) => ({ href: `/research/explainers/${x.slug}`, title: x.title, note: x.question }))} /></Aside>}

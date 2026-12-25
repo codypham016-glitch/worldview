@@ -13,14 +13,14 @@ export const revalidate = 900;
 
 export default async function MapPage() {
   const desk = await getDesk();
-  const news = countriesInNews(desk.events, desk.latestDay);
+  const news = countriesInNews(desk);
   const regions = [...Map.groupBy(countries, (c) => c.region).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <div className="wrap">
-      <PageHead title="World map" intro="Choose what to show, then select a country to open its profile. Each layer says what it measures, where it comes from and how recent it is." />
-      <WorldMap layers={[...(desk.latestDay ? [newsLayer(news, desk.latestDay)] : []), ...indicatorLayers()]} places={places} />
+      <PageHead title="Countries" intro="See how countries compare, or open any one of them for a full profile." />
+      <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
       <div style={{ height: "var(--space)" }} />
-      <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}: the UN members, its two observer states, and Kosovo and Taiwan. Inclusion is not a position on any dispute.`}>
+      <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}. Inclusion is not a position on any dispute.`}>
         <div className="atlas">
           {regions.map(([region, list]) => (
             <section key={region}>
@@ -30,7 +30,7 @@ export default async function MapPage() {
           ))}
         </div>
       </Section>
-      <Section id="groups" title="Groups and alliances" intro={`Who belongs to what. Memberships checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
+      <Section id="groups" title="Groups and alliances" intro={`Checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
         <dl className="terms">
           {groups.map((g) => (
             <div key={g.slug} id={`group-${g.slug}`}>

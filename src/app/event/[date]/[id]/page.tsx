@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function EventPage({ params }: Params) {
   const { event, day, date } = await find(params);
-  if (!day.ok) return <div className="wrap"><PageHead title={`Reports from ${formatDate(date)}`} crumbs={[["Live", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url={portalUrl(date)} reason={day.reason} /></div>;
+  if (!day.ok) return <div className="wrap"><PageHead title={`Reports from ${formatDate(date)}`} crumbs={[["News", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url={portalUrl(date)} reason={day.reason} /></div>;
   if (!event) {
     return (
       <div className="wrap">
-        <PageHead title="This entry has changed" crumbs={[["Live", "/live"]]} intro={<>Volunteers edit the Current Events portal, and this entry has been reworded or removed since the link was made. <Link href={`/live?date=${date}`}>See everything from {formatDate(date)}</Link> or <a href={portalUrl(date)}>open the source page</a>.</>} />
+        <PageHead title="This entry has changed" crumbs={[["News", "/live"]]} intro={<>Volunteers edit the Current Events portal, and this entry has been reworded or removed since the link was made. <Link href={`/live?date=${date}`}>See everything from {formatDate(date)}</Link> or <a href={portalUrl(date)}>open the source page</a>.</>} />
       </div>
     );
   }
@@ -50,25 +50,22 @@ export default async function EventPage({ params }: Params) {
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["News", "/live"], [formatDate(date), `/live?date=${date}`], ...(hubs[0] ? [[getHub(hubs[0])!.name, `/explore/${hubs[0]}`] as [string, string]] : [])]}
         title={card.title}
         meta={<>
-          <span>Reported by <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>
+          <span>Wikipedia entry, citing <strong>{[...new Set(event.sources.map((x) => x.publisher))].join(", ")}</strong></span>
           <span>{formatDate(date)}</span>
           {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
         </>}
         actions={<>{topic && siblings > 0 && <Link className="btn" href={`/developing/${storySlug(topic)}`}>All {siblings + 1} updates on this story</Link>}<SaveButton item={{ key: card.key, href: card.href, title: card.title, type: "News entry" }} /></>}
-        picture={{ image: background?.image, alt: background?.image?.caption ?? background?.title ?? "", hub: hubs[0], country: countries[0] }}
+        picture={{ alt: "", hub: hubs[0], country: countries[0] }}
       />
       <div className="split">
         <div>
           <Section title="What happened">
-            <p className="prose"><EntryText event={event} /></p>
-            <div style={{ marginTop: 14 }}><EntrySources event={event} /></div>
-          </Section>
-          <Section title="How well it is supported">
-            <p className="prose">{publishers > 1 ? `The entry cites ${plural(publishers, "publisher")}.` : "The entry rests on one report, so treat details as preliminary until others confirm them."}{CONTESTED.test(event.text) ? " It contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " It repeats what one side says." : ""} Read the originals before relying on it.</p>
-            <ul className="links" style={{ marginTop: 20, maxWidth: 680 }}>{event.sources.map((s) => <li key={s.url}><a className="go" href={s.url}><strong>{s.publisher}</strong><span>{new URL(s.url).hostname.replace(/^www\./, "")}</span></a></li>)}</ul>
+            <p className="report-text reading"><EntryText event={event} /></p>
+            <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={event} /></div>
+            <p className="source">Based on {plural(event.sources.length, "report")}.{CONTESTED.test(event.text) ? " Contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " Repeats what one side says." : ""}</p>
           </Section>
           <StoryHistory timeline={historyOf(card.title, hubs, subtopics)} title={card.title} />
           {background && <Section title={topic ? "Background to the wider story" : `Background: ${background.title}`}><LiveBackground article={background} /></Section>}

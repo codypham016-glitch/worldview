@@ -10,7 +10,7 @@ import { TimelineExplorer } from "@/components/timeline-explorer";
 import { explainers } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
 import { getProfile } from "@/content/profiles";
-import { getTimeline, timelines } from "@/content/timelines";
+import { getTimeline, questionFor, timelines } from "@/content/timelines";
 import type { Timeline, TimelineEvent } from "@/content/types";
 import { formatDate } from "@/lib/format";
 import { articleFor, eventImage, imageFor, revisionUrl, site } from "@/lib/snapshot";
@@ -47,7 +47,7 @@ export default async function Topic({ params }: Params) {
   const guide = explainers.find((x) => x.timeline === t.slug);
   return (
     <div className="wrap">
-      <PageHead title={t.title} intro={t.summary} crumbs={[["History", "/history"], [hub.short, `/explore/${hub.slug}`]]}
+      <PageHead title={t.title} intro={<><strong style={{ display: "block", marginBottom: "var(--sp-8)", fontWeight: 600 }}>{questionFor(t)}</strong>{t.summary}</>} crumbs={[["Timelines", "/history"], [hub.name, `/explore/${hub.slug}`]]}
         actions={<SaveButton item={{ key: `timeline:${t.slug}`, href: `/history/${t.slug}`, title: t.title, type: "Timeline" }} />}
         art={<Picture image={image} alt={image?.caption ?? t.title} hub={t.hub} caption priority />} />
       <HistoryLine points={pointsOf(t, 5)} now={<a href="#today">Where things stand</a>} />
@@ -63,7 +63,7 @@ export default async function Topic({ params }: Params) {
           <Aside title="Related timelines"><LinkList items={t.related.flatMap((s) => getTimeline(s) ?? []).map(timelineLink)} /></Aside>
         </aside>
       </div>
-      <Section id="timeline" title="Timeline" intro="Choose a dot to read about an event, or filter the list by period.">
+      <Section id="timeline" title="Timeline">
         <TimelineExplorer today={new Date().toISOString().slice(0, 10)} items={t.events.map((e) => ({ id: e.slug, date: e.date, end: e.end, title: e.title, summary: e.summary, href: `/history/${t.slug}/${e.slug}`, turning: e.turning }))} />
       </Section>
       <Section id="turning" title="Major turning points">
@@ -77,7 +77,7 @@ export default async function Topic({ params }: Params) {
         <h2 id="consequences" style={{ marginTop: 0 }}>Long-term consequences</h2><p>{t.consequences}</p>
         <h2 id="today">The situation today</h2><p>{t.today}</p>
         <h2>How it may develop</h2><p>{t.next}</p>
-        <p className="attribution">AI-assisted overview, drafted from the sources listed below and on each event page. No subject expert has reviewed it yet. The last part describes open questions, not predictions.</p>
+        <p className="attribution">AI-assisted. Not reviewed by a subject expert.</p>
       </div>
       <Section id="sources" title="Sources and further reading">
         <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map(t.events.flatMap((e) => e.sources ?? []).map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />

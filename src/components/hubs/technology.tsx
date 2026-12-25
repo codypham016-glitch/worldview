@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { HubHead, HubHistory, Issues, LeadNews, Reading, References, Topics, type HubProps } from "@/components/hub-parts";
-import { Picture } from "@/components/media";
 import { ImageCreditsLink, OnPage, PeopleGroups, Section } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
 import { models } from "@/content/library";
 import { profiles } from "@/content/profiles";
 import { formatDate } from "@/lib/format";
 import { getPreprints } from "@/lib/public-data";
-import { hasIndicator, imageFor } from "@/lib/snapshot";
+import { hasIndicator } from "@/lib/snapshot";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
 
@@ -20,17 +19,17 @@ export async function TechnologyHub(props: HubProps) {
   return (
     <>
       <div className="wrap">
-        <HubHead hub={hub} desk={desk} art={<Picture image={imageFor(hub.photo)} alt="TSMC’s research center in Hsinchu, Taiwan, lit up at night" hub={hub.slug} ratio="16 / 9" priority pictured="TSMC’s research and development center, Hsinchu, Taiwan" sizes="(max-width: 860px) 100vw, 580px" />} />
+        <HubHead hub={hub} desk={desk} />
         <OnPage items={[["now", "Now"], ["models", "AI models"], ["companies", "Companies"], ["new-research", "New research"], ["history", "History"], ["topics", "Topics"], ["research", "Landmark papers"]]} />
         <LeadNews {...props} />
 
-        <Section id="models" title="AI model releases" more={{ href: "/research/models", label: `Directory of ${models.length} models` }} intro="Notable releases, newest first. The directory is maintained by hand and does not list every model.">
+        <Section id="models" title="AI model releases" more={{ href: "/research/models", label: `Directory of ${models.length} models` }}>
           <ol className="years">
             {newest.map((m) => (
               <li key={m.name}>
-                <p className="when">{formatDate(m.released, true)}</p>
+                <p className="when">{formatDate(m.released)}</p>
                 <div>
-                  <h3>{m.name} <span className="muted" style={{ font: "400 var(--t-base) var(--sans)" }}>{m.profile ? <Link href={`/profiles/${m.profile}`}>{m.developer}</Link> : m.developer}</span></h3>
+                  <h3>{m.name} <span className="muted" style={{ font: "400 var(--fs-17) var(--sans)" }}>{m.profile ? <Link href={`/profiles/${m.profile}`}>{m.developer}</Link> : m.developer}</span></h3>
                   <p>{m.capabilities} {m.access}.</p>
                   <p className="small"><a href={m.link.url}>{m.link.label}</a>{m.paper && m.paper !== m.link.url && <>, <a href={m.paper}>research paper</a></>}</p>
                 </div>
@@ -51,7 +50,7 @@ export async function TechnologyHub(props: HubProps) {
         </Section>
 
         <Section id="new-research" title="New preprints">
-          <ResearchList result={preprints} columns heading="h3" source="arXiv" url="https://arxiv.org/list/cs.AI/recent" note="Artificial intelligence, machine learning, robotics and security papers. None has been peer reviewed, and some will turn out to be wrong." />
+          <ResearchList result={preprints} columns heading="h3" source="arXiv" url="https://arxiv.org/list/cs.AI/recent" note="Not peer reviewed." />
         </Section>
       </div>
 
@@ -62,7 +61,7 @@ export async function TechnologyHub(props: HubProps) {
           <Section id="data" title="Who is online">
             <div className="split narrow-lead">
               <div className="stack">
-                <h3 className="headline" style={{ fontSize: "var(--h-feature)" }}>Access to the internet is still uneven</h3>
+                <h3 className="headline" style={{ fontSize: "var(--fs-28)" }}>Access to the internet is still uneven</h3>
                 <p className="muted">New tools reach people through the connections they have. {getIndicator("internet-users")!.why}</p>
                 <p><Link href="/history/internet">How the internet developed</Link></p>
               </div>

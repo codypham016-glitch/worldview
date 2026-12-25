@@ -18,6 +18,6 @@ export function loadShapes(file: "countries-110m" | "us-states", object: "countr
   cache.set(file, load);
   return load;
 }
-export interface Place { iso3: string; numeric: string; name: string; at: [lat: number, lng: number] }
+export interface Place { iso3: string; numeric: string; name: string; at: [lat: number, lng: number]; region: string }
 /** Natural Earth gives Kosovo no numeric code. */
 export const isoOf = (f: { id?: string | number; properties: Props }, byNumeric: Map<string, string>) => (f.id !== undefined ? byNumeric.get(String(f.id).padStart(3, "0")) : f.properties.name === "Kosovo" ? "XKX" : undefined);

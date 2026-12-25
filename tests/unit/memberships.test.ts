@@ -22,7 +22,7 @@ describe("memberships", () => {
 
 describe("formatting", () => {
   it("never adds precision to a date", () => {
-    expect([formatDate("1913"), formatDate("1913-12"), formatDate("1913-12-23")]).toEqual(["1913", "December 1913", "23 December 1913"]);
+    expect([formatDate("1913"), formatDate("1913-12"), formatDate("1913-12-23")]).toEqual(["1913", "Dec 1913", "23 Dec 1913"]);
   });
   it("writes signs and scales correctly", () => {
     expect(formatValue(-0.4, "percent")).toBe("−0.4%");

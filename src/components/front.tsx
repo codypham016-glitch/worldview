@@ -1,53 +1,45 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { CardData } from "@/lib/card";
-import type { StoryCluster } from "@/lib/cluster";
-import type { DevelopingStory } from "@/lib/current-events";
-import { formatDate, plural } from "@/lib/format";
-import { eventHref, splitHeadline } from "@/lib/stories";
-import { oneEach } from "./coverage";
-import { CardImage } from "./media";
+import { placeOf, type CardData } from "@/lib/card";
+import type { StoryContext } from "@/lib/stories";
+import { firstSentences } from "@/lib/text";
+import { Picture } from "./media";
 import { CardMeta } from "./ui";
 
-export interface Update { when: string; text: string; href: string }
-
-/** The one story a page opens with: a large photograph beside the headline, then what else has been reported. */
-export function LeadStory({ card, heading: H = "h2", updates, updatesTitle }: { card: CardData; heading?: "h2" | "h3"; updates?: Update[]; updatesTitle?: string }) {
+/** Why a report matters or what it belongs to, always with the page and source the words come from. */
+export function Context({ context, plain, short }: { context: StoryContext; short?: boolean;
+  /** The section around it already carries its title. */
+  plain?: boolean }) {
   return (
-    <article className="lead-story">
-      <CardImage card={card} priority ratio="4 / 3" sizes="(max-width: 860px) 100vw, 760px" />
-      <div>
-        <H className={`headline${card.title.length > 110 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
-        {card.summary && <p className="standfirst">{card.summary}</p>}
+    <div className="context">
+      {!plain && <h3>{context.title}</h3>}
+      <p>{short ? firstSentences(context.text, 1) : context.text}{context.source && <> <span className="muted">(<a href={context.source.url}>{context.source.name}</a>)</span></>}</p>
+      <p className="small"><Link href={context.href}>{context.label}</Link></p>
+    </div>
+  );
+}
+
+/** The one story a page opens with. Beside it stands the publisher's own photograph of the event, or the place from orbit. */
+export function LeadStory({ card, heading: H = "h2", context, compare, top, marker }: { card: CardData; heading?: "h2" | "h3";
+  /** The homepage lead, set larger than anything else on the site, with what stands above its headline. */
+  top?: ReactNode; marker?: ReactNode; context?: StoryContext; compare?: { href: string; sources: number } }) {
+  const place = placeOf(card.title, card.countries), art = card.image || place, front = top !== undefined;
+  return (
+    <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}`}>
+      <div className="lead-text">
+        {top}
+        {marker && <p>{marker}</p>}
+        <H className="headline"><Link href={card.href}>{card.title}</Link></H>
+        {card.summary && <p className="standfirst">{front ? firstSentences(card.summary, 2, 40) : card.summary}</p>}
+        {card.note && <p className="figure-note">{card.note}.</p>}
         <CardMeta card={card} />
-        {updates && updates.length > 0 && (
-          <div className="updates">
-            <h3>{updatesTitle}</h3>
-            <ul>{updates.map((u) => <li key={u.href + u.when}><span>{u.when}</span><a href={u.href}>{u.text}</a></li>)}</ul>
-          </div>
-        )}
+        {compare && <p className="actions"><a className="btn" href={compare.href}>Compare {compare.sources} sources</a></p>}
+        {context && <Context context={context} short={front} />}
       </div>
+      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 860px) 100vw, 800px" />}
     </article>
   );
 }
 
-export const developingUpdates = (s: DevelopingStory, n = 3): Update[] => s.events.slice(0, n).map((e) => ({ when: formatDate(e.date, true).replace(/ \d{4}$/, ""), text: splitHeadline(e.text).title, href: eventHref(e) }));
-/** What other publishers put at the top of their own report. */
-export const otherHeadlines = (c: StoryCluster, n = 3): Update[] => oneEach(c).filter((a) => a.publisherId !== c.lead.publisherId).slice(0, n).map((a) => ({ when: a.publisher.replace(/ (News|Newsroom)$/, ""), text: a.title, href: a.url }));
-
-/** A headline list where the number of publishers is the point. */
-export function PublisherCounts({ clusters }: { clusters: StoryCluster[] }) {
-  return (
-    <ul className="list tight">
-      {clusters.map((c) => (
-        <li key={c.id} className="story brief">
-          <h4 className="headline"><Link href={`/story/${c.id}`}>{c.lead.title}</Link></h4>
-          <div className="meta"><strong>{plural(c.publishers.length, "publisher")}</strong><span>{c.publishers.slice(0, 3).join(", ")}{c.publishers.length > 3 ? " and others" : ""}</span></div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Two unequal parts separated by a rule. */
+/** Columns that fold as the screen narrows. */
 export const Columns = ({ at, children }: { at?: string; children: ReactNode }) => <div className="columns" style={at ? ({ "--at": at } as React.CSSProperties) : undefined}>{children}</div>;

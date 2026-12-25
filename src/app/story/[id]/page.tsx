@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { oneEach, CoverageRows } from "@/components/coverage";
+import { ChangeList } from "@/components/changes";
+import { placeOf } from "@/lib/card";
+import { CoverageBar, CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
+import { UsChart } from "@/components/data-parts";
+import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
-import { Connections, ReportCertainty, StoryHistory, StoryTop } from "@/components/story-parts";
+import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
 import { Time } from "@/components/time";
-import { Aside, Facts, LinkList, Section, WikiText } from "@/components/ui";
+import { Developing, LinkList, Section, SourceCount, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
-import { formatDateTime, plural } from "@/lib/format";
+import { getUsIndicator } from "@/content/indicators";
+import { compareCoverage, oneEach } from "@/lib/compare";
+import { plural } from "@/lib/format";
+import { headlineOf } from "@/lib/front";
 import { matchText } from "@/lib/search";
-import { articleFor, countryName, site } from "@/lib/snapshot";
-import { clusterCards, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, timelinesFor } from "@/lib/stories";
+import { articleFor, site } from "@/lib/snapshot";
+import { clusterCard, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
 
 export const revalidate = 600;
 type Params = { params: Promise<{ id: string }> };
@@ -25,13 +32,13 @@ export default async function Story({ params }: Params) {
     return (
       <div className="wrap page-head">
         <h1>This story is no longer listed</h1>
-        <p className="intro">Worldview keeps publisher headlines for seven days and stores no articles. If you saved this page, search for its subject to find newer reports.</p>
+        <p className="intro">Headlines are kept for seven days. Search for the subject to find newer reports.</p>
         <p className="actions"><Link className="btn" href="/live">Go to the live feed</Link></p>
       </div>
     );
   }
-  const { lead } = story;
-  const [card] = await clusterCards([story], desk.developing);
+  const { article: lead, note } = headlineOf(story);
+  const card = clusterCard(story);
   const text = story.articles.map((a) => `${a.title}. ${a.summary}`).join(" ");
   const people = profilesFor(text);
   const countries = [...new Set(story.articles.flatMap((a) => a.countries))];
@@ -44,43 +51,58 @@ export default async function Story({ params }: Params) {
   const related = relatedDeveloping(desk, cited.flatMap((e) => e.topics.flatMap((t) => (t.article ? [t.article] : []))));
   // Someone or something the headline itself names, so the background is about the story and not a passing mention.
   const subject = profilesFor(lead.title).find((p) => articleFor(p.wiki));
-  const several = story.publishers.length > 1;
+  const context = await contextFor(desk, story);
+  const wider = continues(desk, story);
+  const history = historyOf(lead.title, hubs, subtopics);
+  const series = getUsIndicator(seriesInNews(story) ?? "");
+  const compared = compareCoverage(story);
+  const ids = new Set(story.articles.map((a) => a.id));
+  const changes = desk.news.changes.filter((c) => ids.has(c.articleId));
+  const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
 
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["Live", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [["Other", "/live?subject=other"] as [string, string]])]}
         title={lead.title}
-        standfirst={lead.summary}
         meta={<>
-          <span>Headline and summary: <strong>{lead.publisher}</strong></span>
-          <span>Published <Time iso={lead.published} /></span>
-          {story.latest > lead.published && <span>Latest report <Time iso={story.latest} /></span>}
-          {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
-          {lead.category !== "Original reporting" && <span className="tag">{lead.category}</span>}
+          <span>First report <Time iso={story.first} /></span>
+          {story.latest > story.first && <span>Latest <Time iso={story.latest} /></span>}
+          {story.publishers.length > 1 ? <SourceCount names={story.publishers} /> : <span>1 source</span>}
+        </>}
+        flags={<>
+          {note && <span>{note}.</span>}
+          {lead.category !== "Original reporting" && <span>{lead.category}</span>}
+          {changes.some((c) => c.kind === "correction") && <a href="#changes">Corrected by its publisher</a>}
+          {wider && <span className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
-        picture={{ image: card!.image, pictured: card!.pictured, alt: card!.pictured ?? card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
+        picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: placeOf(lead.title, countries) }}
       />
-      <div className="split">
+      <div className="split blocks">
         <div>
-          {reports.length > 0 && <Section id="coverage" title={several ? "What happened, newsroom by newsroom" : "What happened"} intro={several ? "The same event in each publisher’s own words. Compare what they put first and what they leave out." : undefined}>
-            <CoverageRows articles={reports} summaries />
-            {more.length > 0 && <details style={{ marginTop: 18 }}><summary>{plural(more.length, "more report")} from the same publishers</summary><CoverageRows articles={more} summaries /></details>}
-          </Section>}
-          {reports.length > 0 && <ReportCertainty story={story} />}
+          {oldestFirst.length > 0 && (
+            <Section id="coverage" title={reports.length > 1 ? "The news, newsroom by newsroom" : "The news"}>
+              <CoverageBar reports={compared.reports} />
+              <CoverageRows articles={oldestFirst.slice(0, 8)} summaries comparison={compared} />
+              {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
+              <p className="source">Based on {plural(oldestFirst.length, "report")}.{compared.independent < compared.publishers && ` ${independence(compared)}`}{oneCountry(compared)}</p>
+            </Section>
+          )}
+          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
+          {context && <Section id="why" title={context.title}><Context context={context} plain /></Section>}
+          <StoryHistory timeline={history} title={lead.title} />
+          {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
+          {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
+          {cited.length > 0 && <Section title="Related entries with citations" intro="Written by Wikipedia volunteers."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
+          {changes.length > 0 && <Section id="changes" title="What has changed"><ChangeList changes={changes} /></Section>}
           {opinion.length > 0 && (
-            <Section title="Opinion" intro={reports.length ? "Commentary, kept apart from reporting." : "This is an argument by its author. No connected publisher has a news report grouped with it, so nothing here is listed as known."}>
+            <Section title="Opinion" intro={reports.length ? undefined : "An argument by its author. No news report is grouped with it."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
             </Section>
           )}
-          <StoryHistory timeline={historyOf(lead.title, hubs, subtopics)} title={lead.title} />
-          {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
-          {cited.length > 0 && <Section title="Related entries with citations" intro="From Wikipedia’s Current Events portal, each linked to its reports."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
         </div>
-        <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text)} explainers={explainersFor(hubs, people)}>
-          <Aside title="Story status"><Facts rows={[["First report", formatDateTime(story.first)], ["Latest report", formatDateTime(story.latest)], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["Feeds checked", desk.news.checkedAt ? formatDateTime(desk.news.checkedAt) : ""]]} /></Aside>
-        </Connections>
+        <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text).filter((t) => t !== history)} explainers={explainersFor(hubs, people)} />
       </div>
     </div>
   );

@@ -19,7 +19,7 @@ const people = (iso: string) => latestOf(seriesFor("SP.POP.TOTL", iso))?.[1] ?? 
 /** Opens with the map, then the conflicts and crises that keep returning in the news. */
 export function GlobalAffairsHub(props: HubProps) {
   const { hub, desk } = props;
-  const news = countriesInNews(desk.events, desk.latestDay);
+  const news = countriesInNews(desk);
   const crises = desk.developing.filter((s) => s.days > 1 && hubsForCategory(s.category).includes("global-affairs")).sort((a, b) => b.events.length - a.events.length || b.latest.localeCompare(a.latest)).slice(0, 10);
   const regions = Object.entries(Object.groupBy(countries, (c) => c.region)).sort((a, b) => a[0].localeCompare(b[0]));
   const count = new Map(news.map((n) => [n.iso3, n.count]));
@@ -29,12 +29,12 @@ export function GlobalAffairsHub(props: HubProps) {
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
         <section id="map" className="section" aria-label="World map">
-          <WorldMap layers={[...(desk.latestDay ? [newsLayer(news, desk.latestDay)] : []), ...indicatorLayers()]} places={places} />
+          <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
         </section>
         <OnPage items={[["map", "Map"], ["now", "Now"], ["crises", "Conflicts and crises"], ["regions", "Regions"], ["organizations", "Organizations"], ["history", "History"], ["topics", "Topics"], ["research", "Research"]]} />
         <ColumnNews {...props} />
 
-        <Section id="crises" title="Conflicts and crises" intro="Stories with cited reports on several days in the past four weeks. The bars show entries per day, so a tall recent bar means reporting has picked up. They measure coverage, not severity.">
+        <Section id="crises" title="Conflicts and crises" intro="Bars show reports per day, not severity.">
           {crises.length ? (
             <div className="table-wrap folds">
               <table className="big-table">
@@ -42,8 +42,8 @@ export function GlobalAffairsHub(props: HubProps) {
                 <tbody>
                   {crises.map((s) => (
                     <tr key={s.slug}>
-                      <th scope="row" style={{ width: "27%" }}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><span className="small muted" style={{ display: "block", font: "400 var(--t-meta)/1.45 var(--sans)", marginTop: 4 }}>{storyCountries(s.events).slice(0, 3).map(countryName).join(", ")}</span></th>
-                      <td>{splitHeadline(s.events[0]!.text).title}<span className="small muted" style={{ display: "block", marginTop: 4 }}>{s.events[0]!.sources[0]!.publisher}, {formatDate(s.latest, true)}</span></td>
+                      <th scope="row" style={{ width: "27%" }}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><span className="small muted" style={{ display: "block", font: "400 var(--fs-15)/1.45 var(--sans)", marginTop: "var(--sp-4)" }}>{storyCountries(s.events).slice(0, 3).map(countryName).join(", ")}</span></th>
+                      <td>{splitHeadline(s.events[0]!.text).title}<span className="small muted" style={{ display: "block", marginTop: "var(--sp-4)" }}>{s.events[0]!.sources[0]!.publisher}, {formatDate(s.latest)}</span></td>
                       <td style={{ width: 190 }}><Activity events={s.events} latestDay={desk.latestDay!} /><span className="small muted">{plural(s.events.length, "entry", "entries")}</span></td>
                     </tr>
                   ))}
@@ -53,7 +53,7 @@ export function GlobalAffairsHub(props: HubProps) {
           ) : <Unavailable source="Wikipedia's Current Events portal, which this list is built from," url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} />}
         </Section>
 
-        <Section id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }} intro={count.size ? "The countries named most often in this week’s reports, or the most populous where a region is quiet." : "The most populous countries in each region."}>
+        <Section id="regions" title="Countries by region" more={{ href: "/map", label: "All countries" }}>
           <dl className="terms">
             {regions.map(([region, list]) => (
               <div key={region}><dt>{region}</dt><dd className="inline-links" style={{ maxWidth: "none" }}>{[...list!].sort((a, b) => (count.get(b.iso3) ?? 0) - (count.get(a.iso3) ?? 0) || people(b.iso3) - people(a.iso3)).slice(0, 9).map((c) => <Link key={c.iso3} href={`/country/${c.iso3.toLowerCase()}`}>{c.name}</Link>)}</dd></div>
@@ -61,7 +61,7 @@ export function GlobalAffairsHub(props: HubProps) {
           </dl>
         </Section>
 
-        <Section id="organizations" title="International organizations" intro="What each one is for, and how old and how large it is.">
+        <Section id="organizations" title="International organizations">
           <div className="table-wrap folds">
             <table className="big-table">
               <thead><tr><th scope="col">Organization</th><th scope="col">What it does</th><th scope="col">Founded</th><th scope="col">Members</th><th scope="col">Seat</th></tr></thead>
@@ -75,7 +75,7 @@ export function GlobalAffairsHub(props: HubProps) {
               </tbody>
             </table>
           </div>
-          <p className="source">Founding dates, member counts and seats come from each organization&rsquo;s Wikipedia article, dated on its profile. A blank means the article gives no single figure.</p>
+          <p className="source">From each organization&rsquo;s Wikipedia article.</p>
         </Section>
       </div>
 

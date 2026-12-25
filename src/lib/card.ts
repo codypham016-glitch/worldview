@@ -15,17 +15,27 @@ export interface CardData {
   countries: string[];
   /** The source credited first. */
   publisher: string;
-  /** How many source reports the page behind the card links to. */
-  reports: number;
+  /** Set when the wording is Wikipedia's and the publisher is only cited by it. */
+  viaWikipedia?: boolean;
+  /** Every publisher whose reports the page behind the card links to. */
+  sources: string[];
+  /** Says so when earlier reports gave another figure. */
+  note?: string;
   /** ISO date, or an ISO timestamp when the publisher gives a time. */
   date: string;
   updated?: string;
   /** Set when the piece is not straight reporting. */
   kind?: SourceCategory;
+  /** The publisher's own photograph of the event, where its policy allows reuse. */
   image?: ImageInfo;
-  /** What a file photograph shows, when it was not taken at the event itself. */
-  pictured?: string;
-  /** Developing stories only. */
-  entries?: number;
-  first?: string;
+}
+
+/**
+ * The place a story's satellite picture shows: a country, or "orbit" for the space station, which is over no country.
+ * News about the Moon, planets and telescopes happens nowhere on the map, so it gets none.
+ */
+export function placeOf(title: string, countries: string[]): string | undefined {
+  if (/\b(space station|spacewalks?|low[- ]earth orbit)\b/i.test(title)) return "orbit";
+  if (/\b(lunar|on the moon|to the moon|mars|jupiter|saturn|asteroid|comet|galax(?:y|ies)|space telescope|webb telescope|hubble)\b/i.test(title)) return undefined;
+  return countries[0];
 }

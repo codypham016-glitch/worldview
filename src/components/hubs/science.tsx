@@ -2,16 +2,15 @@ import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { Columns } from "@/components/front";
 import { ColumnNews, HubHead, HubHistory, Issues, Reading, References, Topics, type HubProps } from "@/components/hub-parts";
-import { Picture } from "@/components/media";
 import { ImageCreditsLink, OnPage, PeopleGroups, Section } from "@/components/ui";
 import { countryIndicators } from "@/content/indicators";
 import { profiles } from "@/content/profiles";
 import { getMedicalResearch, getPreprints } from "@/lib/public-data";
-import { hasIndicator, imageFor } from "@/lib/snapshot";
+import { hasIndicator } from "@/lib/snapshot";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
 
-/** Opens with a photograph from research itself and keeps reviewed and unreviewed findings apart. */
+/** Keeps reviewed and unreviewed findings apart. */
 export async function ScienceHub(props: HubProps) {
   const { hub, desk } = props;
   const [medical, preprints] = await Promise.all([getMedicalResearch(), getPreprints("science")]);
@@ -20,16 +19,15 @@ export async function ScienceHub(props: HubProps) {
     <>
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
-        <div className="story-photo"><Picture image={imageFor("Artemis II")} alt="Earth setting behind the curved edge of the Moon, seen from the Orion spacecraft" hub={hub.slug} priority pictured="Earth sets behind the Moon, photographed by the Artemis II crew on 6 April 2026" sizes="(max-width: 1400px) 100vw, 1320px" /></div>
         <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 
-        <Section id="new-research" title="New research" intro="Two lists, kept apart because the evidence differs.">
+        <Section id="new-research" title="New research">
           <Columns at="repeat(2, minmax(0, 1fr))">
-            <div><h3 className="column-title">Published trials and reviews</h3><ResearchList result={medical} source="PubMed" url="https://pubmed.ncbi.nlm.nih.gov/" note="Randomized trials, systematic reviews and meta-analyses from leading medical journals. Peer reviewed, though a single study rarely settles a question." /></div>
-            <div><h3 className="column-title">Early findings, not yet reviewed</h3><ResearchList result={preprints} source="arXiv" url="https://arxiv.org/" note="Neuroscience, genomics, planetary science and chemistry. Treat every result as provisional." /></div>
+            <div><h3 className="column-title">Published trials and reviews</h3><ResearchList result={medical} source="PubMed" url="https://pubmed.ncbi.nlm.nih.gov/" note="Peer reviewed." /></div>
+            <div><h3 className="column-title">Early findings, not yet reviewed</h3><ResearchList result={preprints} source="arXiv" url="https://arxiv.org/" note="Not peer reviewed." /></div>
           </Columns>
-          <p style={{ marginTop: 28 }}><Link href="/research/explainers/reading-medical-research">How to read a medical study</Link></p>
+          <p style={{ marginTop: "var(--sp-32)" }}><Link href="/research/explainers/reading-medical-research">How to read a medical study</Link></p>
         </Section>
         <Reading hub={hub} title="Landmark papers and explainers" />
       </div>

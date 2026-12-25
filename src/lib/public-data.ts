@@ -8,23 +8,57 @@ import { parseFeed, type Article } from "./feeds";
 import { getJson, getText, type Fetched } from "./http";
 import { XMLParser } from "fast-xml-parser";
 import { excerpt, stripHtml } from "./text";
+import { halfReadBy, readRecord, stateOf, type Change, type FeedState, type NewsRecord } from "./record";
 import { shared } from "./shared";
 
 /* ---------- News feeds ---------- */
 
-export interface FeedStatus { publisherId: string; publisher: string; url: string; ok: boolean; items: number; fetchedAt?: string; reason?: string }
-export interface News { articles: Article[]; status: FeedStatus[]; checkedAt?: string }
+/** `state` is judged by when the copy in use was read, so an old copy that still loads is reported as old. */
+export interface FeedStatus { publisherId: string; publisher: string; url: string; ok: boolean; state: FeedState; items: number; fetchedAt?: string; reason?: string }
+export interface News {
+  articles: Article[]; status: FeedStatus[];
+  /** At least half of the feeds were read at or before this time. */
+  checkedAt?: string;
+  state: FeedState;
+  changes: Change[];
+  /** When the scheduled job last saved its record, if one could be read. */
+  recordedAt?: string; recordingSince?: string;
+}
 
-export const getNews = shared(60, async (): Promise<News> => {
+/** Address of the news record. On Vercel it follows from the repository. Without one the site still works, but cannot show changes. */
+export function recordUrl(): string | undefined {
+  const { NEWS_RECORD_URL, VERCEL_GIT_PROVIDER, VERCEL_GIT_REPO_OWNER, VERCEL_GIT_REPO_SLUG } = process.env;
+  if (NEWS_RECORD_URL) return NEWS_RECORD_URL;
+  return VERCEL_GIT_PROVIDER === "github" && VERCEL_GIT_REPO_OWNER && VERCEL_GIT_REPO_SLUG ? `https://raw.githubusercontent.com/${VERCEL_GIT_REPO_OWNER}/${VERCEL_GIT_REPO_SLUG}/news-record/record.json` : undefined;
+}
+
+/** Fills the gaps in what the feeds say now with what the record saw in the past week. The live version always wins. */
+export function withRecord(live: Article[], record: NewsRecord | undefined): Article[] {
+  if (!record) return live;
+  const known = new Map(record.articles.map((a) => [a.id, a]));
+  const current = live.map((a) => { const k = known.get(a.id); return k ? { ...a, firstSeen: k.firstSeen, published: k.published < a.published ? k.published : a.published, updated: a.updated ?? k.updated } : a; });
+  const have = new Set(live.map((a) => a.id));
+  const saved = record.articles.flatMap((a): Article[] => {
+    const p = publishers.find((x) => x.id === a.publisherId);
+    if (!p || have.has(a.id)) return [];
+    return [{ id: a.id, title: a.title, summary: "", url: a.url, publisherId: p.id, publisher: p.name, region: p.region, category: a.category, author: a.author, published: a.published, updated: a.updated, firstSeen: a.firstSeen, saved: true, hubs: a.hubs ?? [], subtopics: a.subtopics ?? [], countries: a.countries ?? [] }];
+  });
+  return [...current, ...saved];
+}
+
+/** Reads every connected feed. The scheduled job uses this alone, and pages add the record to it. */
+export async function readFeeds(): Promise<Pick<News, "articles" | "status">> {
   const results = await Promise.all(publishers.flatMap((publisher) => publisher.feeds.map(async (feed) => {
-    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000 });
+    const res = await getText(feed.url, { revalidate: 600, timeoutMs: 8000, retries: 2 });
     let items: Article[] = [];
     let reason = res.ok ? undefined : res.reason;
     if (res.ok) {
       try { items = parseFeed(res.data, publisher, feed.hubs); } catch { reason = "The feed could not be read"; }
       if (!reason && items.length === 0) reason = "The feed was empty";
     }
-    const status: FeedStatus = { publisherId: publisher.id, publisher: publisher.name, url: feed.url, ok: !reason, items: items.length, reason, fetchedAt: res.ok ? res.fetchedAt : undefined };
+    const fetchedAt = res.ok && !reason ? res.fetchedAt : undefined;
+    if (reason) console.warn(`[feeds] ${publisher.name}: ${reason} (${feed.url})`);
+    const status: FeedStatus = { publisherId: publisher.id, publisher: publisher.name, url: feed.url, ok: !reason, state: stateOf(fetchedAt, Date.now()), items: items.length, reason, fetchedAt };
     return { items, status };
   })));
   const cutoff = new Date(Date.now() - 7 * 86_400_000).toISOString();
@@ -35,10 +69,28 @@ export const getNews = shared(60, async (): Promise<News> => {
     // The same report in two feeds of one publisher belongs to both subjects.
     seen.set(a.id, prior ? { ...prior, hubs: [...new Set([...prior.hubs, ...a.hubs])], subtopics: [...new Set([...prior.subtopics, ...a.subtopics])] } : a);
   }
+  return { articles: [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)), status: results.map((r) => r.status) };
+}
+
+async function getRecord(): Promise<NewsRecord | undefined> {
+  const url = recordUrl();
+  const res = url ? await getText(url, { revalidate: 600, timeoutMs: 8000, retries: 2 }) : undefined;
+  return res?.ok ? readRecord(res.data) : undefined;
+}
+
+export const getNews = shared(60, async (): Promise<News> => {
+  const [live, record] = await Promise.all([readFeeds(), getRecord()]);
+  const now = Date.now(), cutoff = new Date(now - 7 * 86_400_000).toISOString();
+  // When the site's own copy of a feed is older than the scheduled job's reading, the job's time is the true one.
+  const status = live.status.map((s): FeedStatus => {
+    const okAt = record?.feeds[s.url]?.okAt;
+    const readAt = [s.fetchedAt, okAt].filter((t) => t !== undefined).sort().at(-1);
+    return { ...s, fetchedAt: readAt, state: stateOf(readAt, now) };
+  });
+  const checkedAt = halfReadBy(status.flatMap((s) => (s.fetchedAt ? [s.fetchedAt] : [])));
   return {
-    articles: [...seen.values()].sort((a, b) => b.published.localeCompare(a.published)),
-    status: results.map((r) => r.status),
-    checkedAt: results.flatMap((r) => (r.status.fetchedAt ? [r.status.fetchedAt] : [])).sort().at(-1),
+    articles: withRecord(live.articles, record).filter((a) => a.published >= cutoff).sort((a, b) => b.published.localeCompare(a.published)),
+    status, checkedAt, state: stateOf(checkedAt, now), changes: record?.changes ?? [], recordedAt: record?.updatedAt, recordingSince: record?.startedAt,
   };
 });
 

@@ -153,4 +153,6 @@ export const explainers: Explainer[] = [
     ],
   },
 ];
+/** Minutes to read the ten parts at 230 words a minute, a common average for adults reading nonfiction. */
+export const readingMinutes = (x: Explainer) => Math.max(1, Math.round(Object.values(x.parts).join(" ").split(/\s+/).length / 230));
 export const getExplainer = (slug: string) => explainers.find((x) => x.slug === slug);

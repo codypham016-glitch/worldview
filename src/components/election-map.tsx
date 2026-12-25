@@ -61,7 +61,7 @@ export function ElectionMap({ heading: H = "h3" }: { heading?: "h2" | "h3" }) {
             <path key={code} d={d} fill={dem.has(code) ? "var(--dem)" : "var(--rep)"} stroke="var(--bg)" strokeWidth="1.5"
               onPointerMove={(ev) => { const r = stage.current!.getBoundingClientRect(); setTip({ code, x: ev.clientX - r.left, y: ev.clientY - r.top }); }} onPointerLeave={() => setTip(undefined)} opacity={tip && tip.code !== code ? 0.72 : 1} />
           ))}
-          {states?.filter((s) => !small.has(s.code)).map(({ code, at }) => <text key={code} x={at[0]} y={at[1] + 5} textAnchor="middle" style={{ fill: "#fff", fontWeight: 600, fontSize: 16, pointerEvents: "none", paintOrder: "stroke", stroke: "rgb(7 20 38 / 0.6)", strokeWidth: 3 }}>{code}</text>)}
+          {states?.filter((s) => !small.has(s.code)).map(({ code, at }) => <text key={code} x={at[0]} y={at[1] + 5} textAnchor="middle" style={{ fill: "#fff", fontWeight: 600, fontSize: 16, pointerEvents: "none", paintOrder: "stroke", stroke: "rgb(0 0 0 / 0.55)", strokeWidth: 3 }}>{code}</text>)}
           {!states && <text x="487" y="305" textAnchor="middle">{error ? "The map outlines did not load. The table below has every result." : "Loading map"}</text>}
         </svg>
         {tip && <div className="tip" style={{ top: Math.max(0, tip.y - 62), ...(tip.x > (stage.current?.clientWidth ?? 900) * 0.6 ? { right: `calc(100% - ${tip.x - 12}px)` } : { left: tip.x + 12 }) }}><b>{STATE_NAMES[tip.code]}</b><br /><span>{describe(tip.code)}</span></div>}

@@ -1,9 +1,12 @@
 import type { NextRequest } from "next/server";
 import { getProfile } from "@/content/profiles";
 import { slugToArticle } from "@/lib/current-events";
-import { currentCards, eventCard, eventText, getDesk } from "@/lib/stories";
+import type { CardData } from "@/lib/card";
+import { clusterCard, clustersNaming, currentCards, eventCard, eventText, getDesk, reportsOn } from "@/lib/stories";
 import { matchText } from "@/lib/search";
 import { articleFor, getCountry } from "@/lib/snapshot";
+
+const newest = (cards: CardData[]) => cards.sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date)).slice(0, 4);
 
 /** Recent stories for one followed item. Followed lists stay in the browser and are never stored here. */
 export async function GET(request: NextRequest) {
@@ -15,15 +18,16 @@ export async function GET(request: NextRequest) {
       case "hub": return currentCards(desk, (x) => x.hubs.some((h) => h === id), 4);
       case "subtopic": return currentCards(desk, (x) => x.subtopics.includes(id), 4);
       case "country": { const c = getCountry(id); return c ? currentCards(desk, (x) => x.countries.includes(c.iso3), 4) : []; }
-      case "story": { const a = slugToArticle(id); return desk.events.filter((e) => e.topics.some((t) => t.article === a)).slice(0, 4).map(eventCard); }
+      case "story": { const a = slugToArticle(id); const filed = desk.events.filter((e) => e.topics.some((t) => t.article === a)); return newest([...reportsOn(desk.clusters, filed).map((c) => clusterCard(c)), ...filed.filter((e) => !desk.reported.has(e.id)).map(eventCard)]); }
       case "profile": {
         const p = getProfile(id);
         if (!p) return [];
         const title = articleFor(p.wiki)?.title ?? p.wiki;
-        return desk.events.filter((e) => e.articles.includes(title) || e.articles.includes(p.wiki) || matchText(eventText(e), p.name) > 0).slice(0, 4).map(eventCard);
+        const entries = desk.events.filter((e) => !desk.reported.has(e.id) && (e.articles.includes(title) || e.articles.includes(p.wiki) || matchText(eventText(e), p.name) > 0));
+        return newest([...clustersNaming(desk.clusters, p).map((c) => clusterCard(c)), ...entries.map(eventCard)]);
       }
       default: return [];
     }
   })();
-  return Response.json({ cards, checkedAt: desk.eventsAt ?? null, error: desk.eventsError ?? null }, { headers: { "Cache-Control": "public, max-age=300" } });
+  return Response.json({ cards, checkedAt: desk.news.checkedAt ?? desk.eventsAt ?? null, error: desk.news.state === "down" ? desk.eventsError ?? null : null }, { headers: { "Cache-Control": "public, max-age=300" } });
 }

@@ -54,7 +54,7 @@ export function ThenAndNow({ initial, indicators, places }: Props) {
         {year("tn-a", "Then", a, (n) => setA(n as number))}{year("tn-b", "Now", b, setB, true)}
       </div>
       <p className="muted" role="status">{state === "loading" ? "Loading figures." : state === "failed" ? `The figures could not be loaded, so ${shown} is still shown. Choose the place again to retry.` : `${shown}, ${from} and ${to === "latest" ? "the latest year with data" : to}`}</p>
-      <div className="table-wrap folds" style={{ marginTop: 18 }}>
+      <div className="table-wrap folds" style={{ marginTop: "var(--sp-16)" }}>
         <table className="big-table compare">
           <thead><tr><th scope="col">Measure</th><th scope="col">{from}</th><th scope="col">{to === "latest" ? "Latest" : to}</th><th scope="col">Change</th></tr></thead>
           <tbody>

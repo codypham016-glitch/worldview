@@ -26,13 +26,13 @@ export default async function Profiles({ searchParams }: { searchParams: Promise
   const chip = (label: string, href: string, on: boolean) => <li key={label}><Link className="chip" href={href} aria-current={on ? "true" : undefined} scroll={false}>{label}</Link></li>;
   return (
     <div className="wrap">
-      <PageHead title="People and organizations" intro="Who shapes the news and the history behind it. The directory covers the five launch subjects and will grow." updated={`Facts as of ${formatDate(site.retrieved)}`} />
+      <PageHead title="People and organizations" intro="Who shapes the news and the history behind it." updated={`Facts as of ${formatDate(site.retrieved)}`} />
       <nav className="stack" aria-label="Filter the directory">
-        <ul className="chips" aria-label="Subject">{chip("All subjects", link("", group?.id ?? ""), !hub)}{hubs.map((h) => chip(h.short, link(h.slug, group?.id ?? ""), hub === h))}</ul>
+        <ul className="chips" aria-label="Subject">{chip("All subjects", link("", group?.id ?? ""), !hub)}{hubs.map((h) => chip(h.name, link(h.slug, group?.id ?? ""), hub === h))}</ul>
         <ul className="chips" aria-label="Type">{chip("All types", link(hub?.slug ?? "", ""), !group)}{GROUPS.map((g) => chip(g.label, link(hub?.slug ?? "", g.id), group === g))}</ul>
       </nav>
       {shown.length === 0 && <p className="section">No profile matches both filters. <Link href="/profiles">Show all</Link></p>}
-      <div className="section" style={{ paddingTop: 44 }}>
+      <div className="section" style={{ paddingTop: "var(--sp-48)" }}>
         <PeopleGroups heading="h2" groups={shown.map(({ g, list }) => ({ title: g.label, note: plural(list.length, "profile"), items: list }))} />
         <ImageCreditsLink />
       </div>

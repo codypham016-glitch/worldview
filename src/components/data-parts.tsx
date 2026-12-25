@@ -2,13 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CountryIndicator, UsIndicator } from "@/content/indicators";
 import { models as allModels, type AiModel, type Paper } from "@/content/library";
-import { formatDate, formatDateTime, readingNote } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type { Fetched } from "@/lib/http";
 import { getUsSeries, type GovernmentAction, type ResearchItem } from "@/lib/public-data";
 import { countryName, indicatorData, seriesFor } from "@/lib/snapshot";
 import { getElectionCalendar } from "@/lib/wikipedia";
 import { LineChart } from "./line-chart";
 import { Unavailable } from "./ui";
+import { Moment, ReadingNote } from "./time";
 
 const viaMirror = /mirror/i.test(indicatorData.via);
 export const WorldBankSource = ({ indicator }: { indicator: CountryIndicator }) => (
@@ -21,7 +22,7 @@ export function CountryChart({ indicator, isos, title, defaultRange, heading }: 
   return <LineChart title={title ?? indicator.name} unit={indicator.definition} series={series} format={indicator.format} x="year" zero={indicator.zero} why={indicator.why} headline={series.length === 1} defaultRange={defaultRange} heading={heading} source={<WorldBankSource indicator={indicator} />} />;
 }
 
-export async function UsChart({ indicator, heading, range = 10, height }: { indicator: UsIndicator; heading?: "h2" | "h3"; range?: number | null; height?: number }) {
+export async function UsChart({ indicator, heading, range = 10, height, big }: { big?: boolean; indicator: UsIndicator; heading?: "h2" | "h3"; range?: number | null; height?: number }) {
   const res = await getUsSeries(indicator.slug);
   const url = `https://fred.stlouisfed.org/series/${indicator.series}`;
   if (!res.ok) {
@@ -29,8 +30,8 @@ export async function UsChart({ indicator, heading, range = 10, height }: { indi
     return <div className="chart stack"><div className="chart-head"><H>{indicator.name}</H><p>{indicator.definition}</p></div><Unavailable source="FRED" url={url} reason={res.reason} /><p className="why">{indicator.why}</p></div>;
   }
   return (
-    <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
-      source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. {readingNote(res.fetchedAt, res.data.saved, "FRED")}.</>} />
+    <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline big={big} defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
+      source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. <ReadingNote iso={res.fetchedAt} saved={res.data.saved} source="FRED" />.</>} />
   );
 }
 
@@ -38,8 +39,8 @@ export function GovernmentList({ result, source, url, limit = 7 }: { result: Fet
   if (!result.ok || !result.data.length) return <Unavailable source={source} url={url} reason={result.ok ? undefined : result.reason} />;
   return (
     <>
-      <ul className="links">{result.data.slice(0, limit).map((a) => <li key={a.url}><a className="go" href={a.url}><strong>{a.title}</strong><span>{[a.number, a.agency, formatDate(a.date, true), a.summary].filter(Boolean).join(". ")}</span></a></li>)}</ul>
-      <p className="source">Source: <a href={url}>{source}</a>, checked {formatDateTime(result.fetchedAt)}.</p>
+      <ul className="links">{result.data.slice(0, limit).map((a) => <li key={a.url}><a className="go" href={a.url}><strong>{a.title}</strong><span>{[a.number, a.agency, formatDate(a.date), a.summary].filter(Boolean).join(". ")}</span></a></li>)}</ul>
+      <p className="source">Source: <a href={url}>{source}</a>, checked <Moment iso={result.fetchedAt} />.</p>
     </>
   );
 }
@@ -49,8 +50,8 @@ export function GovernmentRegister({ result, source, url, limit = 9 }: { result:
   if (!result.ok || !result.data.length) return <Unavailable source={source} url={url} reason={result.ok ? undefined : result.reason} />;
   return (
     <>
-      <ol className="agenda">{result.data.slice(0, limit).map((a) => <li key={a.url}><span className="d">{formatDate(a.date, true)}</span><span><a href={a.url}><strong>{a.title}</strong></a><span className="t">{[a.number, a.summary].filter(Boolean).join(". ")}</span></span></li>)}</ol>
-      <p className="source">Source: <a href={url}>{source}</a>, checked {formatDateTime(result.fetchedAt)}.</p>
+      <ol className="agenda">{result.data.slice(0, limit).map((a) => <li key={a.url}><span className="d">{formatDate(a.date)}</span><span><a href={a.url}><strong>{a.title}</strong></a><span className="t">{[a.number, a.summary].filter(Boolean).join(". ")}</span></span></li>)}</ol>
+      <p className="source">Source: <a href={url}>{source}</a>, checked <Moment iso={result.fetchedAt} />.</p>
     </>
   );
 }
@@ -59,17 +60,17 @@ export function ResearchList({ result, source, url, note, limit = 6, columns, he
   if (!result.ok) return <Unavailable source={source} url={url} reason={result.reason} />;
   return (
     <>
-      <p className="muted measure" style={{ marginBottom: 26 }}>{note}</p>
+      <p className="muted measure" style={{ marginBottom: "var(--sp-24)" }}>{note}</p>
       <ul className={columns ? "grid cols-2" : "list"}>
         {result.data.slice(0, limit).map((r) => (
           <li key={r.id} className="story brief">
             <H className="headline"><a href={r.url}>{r.title}</a></H>
             {r.abstract && <p>{r.abstract}</p>}
-            <div className="meta"><strong>{r.venue}</strong><span>{r.authors}</span><span>{formatDate(r.date, true)}</span><span className={r.status === "Preprint" ? "tag warn" : "tag"}>{r.status === "Preprint" ? "Preprint, not peer reviewed" : r.status}</span></div>
+            <div className="meta"><strong>{r.venue}</strong><span>{r.authors}</span><span>{formatDate(r.date)}</span><span className={r.status === "Preprint" ? "tag warn" : "tag"}>{r.status === "Preprint" ? "Preprint, not peer reviewed" : r.status}</span></div>
           </li>
         ))}
       </ul>
-      <p className="source" style={{ marginTop: 24 }}>Source: <a href={url}>{source}</a>, checked {formatDateTime(result.fetchedAt)}.</p>
+      <p className="source" style={{ marginTop: "var(--sp-24)" }}>Source: <a href={url}>{source}</a>, checked <Moment iso={result.fetchedAt} />.</p>
     </>
   );
 }
@@ -88,7 +89,7 @@ export async function ElectionCalendar({ limit = 12, iso3, compact }: { limit?: 
           <tbody>{rows.map((e, i) => <tr key={`${e.sort}${e.country}${i}`}><td className="nowrap">{e.date}</td><th scope="row">{e.iso3 ? <Link href={`/country/${e.iso3.toLowerCase()}`}>{e.country}</Link> : e.country}</th><td>{e.url ? <a href={e.url}>{e.contests}</a> : e.contests}</td></tr>)}</tbody>
         </table>
       </div>
-      <p className="source">Source: Wikipedia&rsquo;s national electoral calendars, checked {formatDateTime(res.fetchedAt)}. Dates can change, and some are known only by month.</p>
+      <p className="source">Source: Wikipedia&rsquo;s national electoral calendars, checked <Moment iso={res.fetchedAt} />. Dates can change, and some are known only by month.</p>
     </>
   );
 }
@@ -103,7 +104,7 @@ export function ModelTable({ models = allModels }: { models?: AiModel[] }) {
             <tr key={m.name}>
               <th scope="row">{m.name}</th>
               <td data-label="Developer:">{m.profile ? <Link href={`/profiles/${m.profile}`}>{m.developer}</Link> : m.developer}</td>
-              <td className="nowrap" data-label="Released:">{formatDate(m.released, true)}</td><td data-label="Type:">{m.type}</td><td data-label="Access:">{m.access}</td><td style={{ minWidth: 220 }}>{m.capabilities}</td>
+              <td className="nowrap" data-label="Released:">{formatDate(m.released)}</td><td data-label="Type:">{m.type}</td><td data-label="Access:">{m.access}</td><td style={{ minWidth: 220 }}>{m.capabilities}</td>
               <td data-label="Source:"><a href={m.link.url}>{m.link.label}</a>{m.paper && m.paper !== m.link.url && <>, <a href={m.paper}>Paper</a></>}</td>
             </tr>
           ))}
@@ -118,9 +119,9 @@ export function PaperCard({ paper, full, heading: H = "h3" }: { paper: Paper; fu
     <article className="story" id={full ? paper.slug : undefined} style={{ scrollMarginTop: 130 }}>
       <H className="headline">{full ? <a href={paper.url}>{paper.title}</a> : <Link href={`/research/papers#${paper.slug}`}>{paper.title}</Link>}</H>
       <div className="meta"><strong>{paper.authors}</strong><span>{paper.venue}, {paper.year}</span><span className={paper.status === "Preprint" ? "tag warn" : "tag"}>{paper.status}</span></div>
-      <p><strong style={{ color: "var(--ink)" }}>Found:</strong> {paper.finding}</p>
-      {full && <p><strong style={{ color: "var(--ink)" }}>How:</strong> {paper.method}</p>}
-      <p><strong style={{ color: "var(--ink)" }}>Limits:</strong> {paper.limits}</p>
+      <p><strong style={{ color: "var(--text)" }}>Found:</strong> {paper.finding}</p>
+      {full && <p><strong style={{ color: "var(--text)" }}>How:</strong> {paper.method}</p>}
+      <p><strong style={{ color: "var(--text)" }}>Limits:</strong> {paper.limits}</p>
     </article>
   );
 }

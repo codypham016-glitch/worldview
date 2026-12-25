@@ -5,15 +5,25 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 import { SearchBox } from "./search-box";
 
-const NAV: [label: string, href: string][] = [
-  ["Home", "/"], ["Live", "/live"], ["Explore", "/explore"], ["History", "/history"], ["World map", "/map"], ["Research", "/research"], ["Following", "/following"], ["Saved", "/saved"],
+type Entry = [label: string, href: string];
+/** Pages under Topics that are not one of the five subjects. */
+const REFERENCE: Entry[] = [["Timelines", "/history"], ["People and organizations", "/profiles"], ["Elections", "/elections"], ["All topics", "/explore"]];
+/** The main sections, each with the start of every address that belongs to it. Topics opens a menu of the subjects. */
+const NAV: [...Entry, within: string[]][] = [
+  ["News", "/live", ["/story", "/event", "/developing"]],
+  ["Topics", "/explore", ["/history", "/profiles", "/elections"]],
+  ["Countries", "/map", ["/country"]],
+  ["Data", "/research", ["/economy"]],
 ];
-export interface HeaderSubject { slug: string; name: string; short: string; topics: { slug: string; name: string }[] }
-type Panel = "menu" | "search" | "explore";
+const KEPT: Entry[] = [["Following", "/following"], ["Saved", "/saved"]];
+/** Starting points shown under the empty search field. */
+const TRY = ["Ukraine", "Inflation", "Supreme Court", "How do large language models work?"];
+export interface HeaderSubject { slug: string; name: string }
+type Panel = "menu" | "search" | "topics" | "kept";
 const subscribe = (cb: () => void) => { const o = new MutationObserver(cb); o.observe(document.documentElement, { attributeFilter: ["data-theme"] }); return () => o.disconnect(); };
 
 function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "dark", () => true);
+  const dark = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "dark", () => false);
   return (
     <button type="button" className="icon-btn" aria-label={dark ? "Use light theme" : "Use dark theme"} onClick={() => {
       const next = dark ? "light" : "dark";
@@ -39,53 +49,58 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
     document.addEventListener("focusin", away);
     return () => { document.removeEventListener("keydown", esc); document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); };
   }, [panel]);
-  const here = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`) || (href === "/map" && path.startsWith("/country")) || (href === "/explore" && (path === "/elections" || path === "/economy" || path.startsWith("/profiles"))));
-  const current = (href: string) => (here(href) ? ("page" as const) : undefined);
+  const inside = (href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+  /** "page" on the page itself, "true" anywhere else in its section. */
+  const current = (href: string, within: string[] = []) => (path === href ? ("page" as const) : inside(href) || within.some(inside) ? ("true" as const) : undefined);
   const opener = (id: Panel, controls: string) => ({ ref: (el: HTMLButtonElement | null) => { openers.current[id] = el; }, type: "button" as const, "aria-expanded": panel === id, "aria-controls": controls, onClick: () => setPanel(panel === id ? null : id) });
 
+  const link = ([label, href]: Entry) => <li key={href}><Link href={href} aria-current={current(href)}>{label}</Link></li>;
+
   return (
-    <header className="site-header on-navy" ref={header}>
+    <header className="site-header" ref={header}>
       <div className="wrap bar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link className="brand" href="/"><img src="/brand/worldview-logo.webp" alt="Worldview home" width={560} height={143} fetchPriority="high" /></Link>
+        <Link className="brand wordmark" href="/" aria-label="Worldview home"><img src="/brand/globe.webp" alt="" width={32} height={32} />Worldview</Link>
         <nav className="main-nav" aria-label="Main">
           <ul>
-            {NAV.map(([label, href]) => (
+            {NAV.map(([label, href, within]) => (
               <li key={href}>
-                {href === "/explore"
-                  ? <button className="nav-link" aria-current={here(href) ? "true" : undefined} {...opener("explore", "site-explore")}>{label}<Icon name="chevron" size={16} /></button>
-                  : <Link className="nav-link" href={href} aria-current={current(href)}>{label}</Link>}
+                {href === "/explore" ? (
+                  <>
+                    <button className="nav-link" aria-current={current(href, within) && "true"} {...opener("topics", "site-topics")}>{label}<Icon name="chevron" size={16} /></button>
+                    <div id="site-topics" className="popover" hidden={panel !== "topics"}>
+                      <ul>{subjects.map((s) => link([s.name, `/explore/${s.slug}`]))}</ul>
+                      <ul>{REFERENCE.map(link)}</ul>
+                    </div>
+                  </>
+                ) : <Link className="nav-link" href={href} aria-current={current(href, within)}>{label}</Link>}
               </li>
             ))}
           </ul>
         </nav>
         <div className="bar-tools">
-          <button className="icon-btn" aria-label="Search" {...opener("search", "site-search")}><Icon name={panel === "search" ? "close" : "search"} /><span className="label" aria-hidden="true">Search</span></button>
+          <button className="icon-btn" aria-label="Search" {...opener("search", "site-search")}><Icon name={panel === "search" ? "close" : "search"} /></button>
+          <div className="kept">
+            <button className="icon-btn" aria-label="Following and saved" aria-current={KEPT.some(([, href]) => inside(href)) ? "true" : undefined} {...opener("kept", "site-kept")}><Icon name="bookmark" /></button>
+            <div id="site-kept" className="popover end" hidden={panel !== "kept"}><ul>{KEPT.map(link)}</ul></div>
+          </div>
           <ThemeToggle />
           <button className="icon-btn menu-btn" aria-label="Menu" {...opener("menu", "site-menu")}><Icon name={panel === "menu" ? "close" : "menu"} /></button>
         </div>
       </div>
-      <div id="site-search" className="sheet" hidden={panel !== "search"} style={{ overflow: "visible" }}>
-        {panel === "search" && <div className="wrap" style={{ paddingBlock: 20 }}><SearchBox autoFocus onNavigate={() => setPanel(null)} /></div>}
-      </div>
-      <nav id="site-explore" className="sheet" aria-label="Subjects" hidden={panel !== "explore"}>
-        <div className="wrap">
-          <div className="explore-menu">
-            {subjects.map((s) => (
-              <div key={s.slug}>
-                <h2><Link href={`/explore/${s.slug}`} aria-current={current(`/explore/${s.slug}`)}>{s.name}</Link></h2>
-                <ul>{s.topics.map((t) => <li key={t.slug}><Link href={`/explore/${s.slug}/${t.slug}`}>{t.name}</Link></li>)}</ul>
-              </div>
-            ))}
+      <div id="site-search" className="sheet search-sheet" hidden={panel !== "search"}>
+        {panel === "search" && (
+          <div className="wrap">
+            <SearchBox autoFocus label="Search the whole site" onNavigate={() => setPanel(null)} />
+            <p>Try {TRY.map((q) => <Link key={q} href={`/search?q=${encodeURIComponent(q)}`} onClick={() => setPanel(null)}>{q}</Link>)}</p>
           </div>
-          <p className="explore-all"><Link href="/explore">All subjects and topics</Link><Link href="/elections">Election center</Link><Link href="/economy">US economy</Link><Link href="/profiles">People and organizations</Link></p>
-        </div>
-      </nav>
+        )}
+      </div>
       <nav id="site-menu" className="sheet mobile-menu" aria-label="Menu" hidden={panel !== "menu"}>
         <div className="wrap">
-          <ul>{NAV.map(([label, href]) => <li key={href}><Link href={href} aria-current={current(href)}>{label}</Link></li>)}</ul>
-          <h2>Subjects</h2>
-          <ul>{subjects.map((s) => <li key={s.slug}><Link href={`/explore/${s.slug}`} aria-current={current(`/explore/${s.slug}`)}>{s.short}</Link></li>)}</ul>
+          <ul>{NAV.filter(([, href]) => href !== "/explore").map(([label, href]) => link([label, href]))}{KEPT.map(link)}</ul>
+          <h2>Topics</h2>
+          <ul>{subjects.map((s) => link([s.name, `/explore/${s.slug}`]))}{REFERENCE.map(link)}</ul>
         </div>
       </nav>
     </header>

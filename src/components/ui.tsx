@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { profileTypeLabel, type Profile } from "@/content/profiles";
 import type { SourceRef, Timeline } from "@/content/types";
-import { getHub } from "@/content/hubs";
-import type { CardData } from "@/lib/card";
+import { placeOf, type CardData } from "@/lib/card";
 import { formatDate, plural } from "@/lib/format";
 import { cleanIntro } from "@/lib/text";
 import { articleFor, countryName, imageFor, revisionUrl, type ArticleSnapshot, type ImageInfo } from "@/lib/snapshot";
@@ -36,13 +35,16 @@ export function PageHead({ title, intro, crumbs, actions, art, artTop, updated }
   return <header className="page-head">{art ? <div className={artTop ? "with-art top" : "with-art"}>{text}{art}</div> : text}</header>;
 }
 
-export function Section({ id, title, intro, more, children, quiet }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode; quiet?: boolean }) {
+/** Marks a story that is still going on. */
+export const Developing = () => <span className="marker">Developing</span>;
+
+export function Section({ id, title, intro, more, children }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section id={id} className={`section${quiet ? " quiet" : ""}`}>
+    <section id={id} className="section">
       <div className="section-head">
         <h2>{title}</h2>
-        {more && <Link className="more" href={more.href}>{more.label}</Link>}
-        {intro && <p>{intro}</p>}
+        {more && <p className="more"><Link href={more.href}>{more.label}</Link></p>}
+        {intro && <p className="intro">{intro}</p>}
       </div>
       {children}
     </section>
@@ -63,47 +65,72 @@ export function Notice({ title, children }: { title: string; children?: ReactNod
 }
 export const Unavailable = ({ source, url, reason, children }: { source: string; url?: string; reason?: string; children?: ReactNode }) => (
   <Notice title={`${source} is not available right now.`}>
-    {children ?? "Nothing is shown in its place, because this site never fills gaps with sample data."}{reason ? ` Reason: ${reason.replace(/\.$/, "")}.` : ""}{" "}
+    {children ?? ""}{reason ? ` Reason: ${reason.replace(/\.$/, "")}.` : ""}{" "}
     {url && <a href={url}>Open the source</a>}
   </Notice>
 );
 
+/** Pages that belong together, one level below the main navigation. */
+const TABS = {
+  Kept: [["Following", "/following"], ["Saved", "/saved"]],
+  Data: [["Explainers and papers", "/research"], ["Country data", "/research/data"], ["US economy", "/economy"]],
+} satisfies Record<string, Crumb[]>;
+export function SectionTabs({ of, current }: { of: keyof typeof TABS; current: string }) {
+  return (
+    <nav className="tabs" aria-label={`${of} pages`}>
+      <ul>{TABS[of].map(([label, href]) => <li key={href}><Link href={href!} aria-current={href === current ? "page" : undefined}>{label}</Link></li>)}</ul>
+    </nav>
+  );
+}
+
 /* ---------- Stories ---------- */
 
-export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
-  const hub = card.hubs[0] ? getHub(card.hubs[0])?.short : card.category;
-  const places = card.countries.slice(0, 2).map(countryName).join(", ");
+/** How many publishers stand behind a card. Opening it names them. */
+export function SourceCount({ names }: { names: string[] }) {
+  if (names.length < 2) return null;
   return (
-    <div className="meta">
-      <strong>{card.publisher}</strong>
-      <span><Time iso={card.date} />{card.updated && !brief && <>, updated <Time iso={card.updated} /></>}</span>
-      {card.kind && <span className="tag">{card.kind}</span>}
-      {card.topic && !brief && <span>{card.topic}</span>}
-      {!brief && hub && <span>{hub}</span>}
-      {!brief && places && <span>{places}</span>}
-      {(!brief || card.reports > 1) && <span>{plural(card.reports, "report")}</span>}
-      {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!, true)}</span>}
+    <details className="source-count">
+      <summary>{names.length} sources</summary>
+      <ul>{names.slice(0, 12).map((n) => <li key={n}>{n}</li>)}{names.length > 12 && <li>and {names.length - 12} more</li>}</ul>
+    </details>
+  );
+}
+
+/** Publisher and time, then how many sources there are. Always one line. */
+export function CardMeta({ card }: { card: CardData }) {
+  return (
+    <div className="meta one-line">
+      <span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>
+      <Time iso={card.date} />
+      <SourceCount names={card.sources} />
     </div>
   );
 }
 
-export type CardVariant = "feature" | "image" | "row" | "text" | "brief";
-const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 640px", row: "(max-width: 760px) 34vw, 200px" };
+export type CardVariant = "feature" | "image" | "tile" | "row" | "text" | "brief";
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "112px", tile: "(max-width: 760px) 112px, 300px" };
 
-/** One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only). */
+/**
+ * One story. The variant sets its weight on the page: feature, image, tile, row, text, then brief (headline and source only).
+ * A tile or a row shows the place from orbit when there is no photograph. Any other story without one is set in type alone.
+ */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
-  const long = card.title.length > 130;
+  // In a list the picture may also be the place from orbit. Larger cards wait for a photograph.
+  const placed = variant === "row" || variant === "tile";
+  const art = placed ? Boolean(card.image || placeOf(card.title, card.countries)) : Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
-      <H className={`headline${long ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
-      {card.summary && variant !== "brief" && variant !== "row" && <p>{card.summary}</p>}
-      <CardMeta card={card} brief={variant === "brief" || variant === "row"} />
+      <H className="headline"><Link href={card.href}>{card.title}</Link></H>
+      {card.summary && variant !== "brief" && !placed && <p>{card.summary}</p>}
+      {card.note && <p className="figure-note">{card.note}.</p>}
+      <CardMeta card={card} />
     </>
   );
+  const style = variant === "tile" ? (art ? " tile" : " tile plain") : variant === "row" ? (art ? " row-card" : "") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
   return (
-    <article className={`story${variant === "row" ? " row-card" : variant === "text" || variant === "image" ? "" : ` ${variant}`}`}>
-      {variant !== "text" && variant !== "brief" && <CardImage card={card} priority={priority} ratio={ratio} sizes={SIZES[variant]} />}
-      {variant === "row" ? <div>{text}</div> : text}
+    <article className={`story${style}`}>
+      {art && <CardImage card={card} priority={priority} ratio={ratio ?? (variant === "row" ? "1 / 1" : undefined)} sizes={SIZES[variant]} />}
+      {placed ? <div>{text}</div> : text}
     </article>
   );
 }
@@ -137,14 +164,14 @@ export function ProfileCard({ profile, note }: { profile: Profile; note?: string
   );
 }
 export const ProfileGrid = ({ items, cols = 3 }: { items: Profile[]; cols?: 2 | 3 }) => (
-  <ul className={`grid cols-${cols}`} style={{ rowGap: 28 }}>{items.map((p) => <li key={p.slug}><ProfileCard profile={p} /></li>)}</ul>
+  <ul className={`grid cols-${cols}`} style={{ rowGap: "var(--sp-32)" }}>{items.map((p) => <li key={p.slug}><ProfileCard profile={p} /></li>)}</ul>
 );
 /** Profiles sorted by the part they play, with the role named beside each group. */
 export const PeopleGroups = ({ groups, heading: H = "h3" }: { groups: { title: string; note?: string; items: Profile[] }[]; heading?: "h2" | "h3" }) => (
   <div>
     {groups.filter((g) => g.items.length).map((g) => (
       <section key={g.title} className="people-group">
-        <div><H>{g.title}</H>{g.note && <p className="small muted" style={{ marginTop: 6 }}>{g.note}</p>}</div>
+        <div><H>{g.title}</H>{g.note && <p className="small muted" style={{ marginTop: "var(--sp-8)" }}>{g.note}</p>}</div>
         <ProfileGrid items={g.items} />
       </section>
     ))}
@@ -152,7 +179,7 @@ export const PeopleGroups = ({ groups, heading: H = "h3" }: { groups: { title: s
 );
 
 /** Small thumbnails cannot carry a credit, so pages that use them link to this list of authors and licenses. */
-export const ImageCreditsLink = () => <p className="credit" style={{ marginTop: 24 }}><Link href="/sources/images">Credits for all small images</Link></p>;
+export const ImageCreditsLink = () => <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for all small images</Link></p>;
 
 /* ---------- Links and sources ---------- */
 
@@ -179,7 +206,7 @@ export function WikiText({ article, paragraphs = 2, retrieved }: { article: Arti
   return (
     <div className="prose">
       {parts.map((p, i) => <p key={i}>{p}</p>)}
-      <p className="attribution">Opening of Wikipedia&rsquo;s article <a href={revisionUrl(article)}>{article.title}</a>, as it stood on {formatDate(retrieved)}, without pronunciations. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      <p className="attribution">From Wikipedia: <a href={revisionUrl(article)}>{article.title}</a>, {formatDate(retrieved)}. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
     </div>
   );
 }

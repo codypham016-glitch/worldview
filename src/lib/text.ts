@@ -22,6 +22,15 @@ export function excerpt(text: string, max = 240): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 30)).replace(/[,;:.\s]+$/, "")}…`;
 }
 
+/** Shortens a headline at a natural break: a clause if one falls late enough, otherwise a word that can end a phrase. */
+export function shortened(title: string, max: number): string {
+  if (title.length <= max) return title;
+  const cut = title.slice(0, max).replace(/\s+\S*$/, "");
+  const clause = cut.match(/^.*(?=[,;:]\s)/)?.[0];
+  if (clause && clause.length >= max * 0.55) return `${clause}…`;
+  return `${cut.replace(/(?:[\s,;:]+(?:a|an|the|of|in|on|at|to|by|for|from|with|and|or|but|that|which|who|its|his|her|their|under|over|into|as|is|are|was|were|has|have|had|be))+$/i, "")}…`;
+}
+
 /** A file's own caption, when English readers can read it. Many archive files are described only in another script. */
 export function readableCaption(caption?: string): string | undefined {
   const text = caption?.replace(/^Depicted (?:person|place):\s*/i, "").replace(/[\s.。,;:]+$/u, "");
@@ -32,18 +41,6 @@ export function readableCaption(caption?: string): string | undefined {
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/**
- * Pictures beside a story come from an archive and are seldom of the event itself, so each says when it was taken.
- * A publisher's own photograph belongs to its report and needs no such note.
- */
-export function photoNote(image: { page: string; src: string; date?: string }): string {
-  if (!image.page.includes("commons.wikimedia.org") || /\.svg/i.test(image.src)) return "";
-  const [, year, month] = image.date?.match(/\b(1[89]\d\d|20\d\d)(?:-(\d\d))?/) ?? [];
-  if (!year) return "File photo.";
-  if (/circa|about|before|after/i.test(image.date!)) return `Photo from about ${year}.`;
-  return `Photo from ${[MONTHS[Number(month) - 1], year].filter(Boolean).join(" ")}.`;
-}
-
 export const foldAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const STOP = new Set(
@@ -91,3 +88,19 @@ export const creditName = (artist: string) => (/^unknown author/i.test(artist) ?
 const MONTH = /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/;
 /** Lower-cases the first letter for use inside a sentence, except in names of months. */
 export const inSentence = (s: string) => (MONTH.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
+/** The first sentences of a text, never more than `words` words. Initials and titles such as "U.S." or "St." do not end a sentence. */
+export function firstSentences(text: string, count = 2, words = 110): string {
+  const flat = text.replace(/\s+/g, " ").trim(), out: string[] = [];
+  let from = 0;
+  for (const m of flat.matchAll(/[.!?]["”’)]*(?=\s+["“(]?[\p{Lu}\d])/gu)) {
+    const end = m.index + m[0].length;
+    if (/(?:\b\p{Lu}|\b(?:St|Mt|Dr|Mr|Mrs|Ms|Jr|Sr|No|Gen|Lt|ca?|approx|etc|vs))\.$/u.test(flat.slice(from, m.index + 1))) continue;
+    out.push(flat.slice(from, end).trim());
+    from = end;
+    if (out.length === count) break;
+  }
+  if (out.length < count && from < flat.length) out.push(flat.slice(from).trim());
+  const kept = out.join(" ").split(" ");
+  return kept.length > words ? `${kept.slice(0, words).join(" ")}…` : kept.join(" ");
+}

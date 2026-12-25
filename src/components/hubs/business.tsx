@@ -23,7 +23,7 @@ export function BusinessHub(props: HubProps) {
         <Section id="rates" title="What money costs">
           <div className="split narrow-lead">
             <div className="stack">
-              <h3 className="headline" style={{ fontSize: "var(--h-feature)" }}>One rate moves mortgages, car loans and currencies</h3>
+              <h3 className="headline" style={{ fontSize: "var(--fs-28)" }}>One rate moves mortgages, car loans and currencies</h3>
               <p className="muted">The Federal Reserve sets a target for the rate banks charge each other overnight. It raises the target to cool inflation and cuts it to support jobs, and other borrowing costs follow.</p>
               <p><Link href="/research/explainers/federal-reserve">Understanding the US Federal Reserve</Link></p>
               <p><Link href="/history/federal-reserve">How the Fed came about</Link></p>

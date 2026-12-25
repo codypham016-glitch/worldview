@@ -13,10 +13,9 @@ export interface Subtopic {
 export interface Hub {
   slug: HubSlug;
   name: string;
-  short: string;
+  /** Longer description of the subject, matched by search but not shown. */
+  aka: string;
   intro: string;
-  /** Wikipedia article whose licensed photograph stands for the subject. */
-  photo: string;
   /** Durable questions that frame the subject. */
   issues: { title: string; body: string; href: string }[];
   /** Current Events portal headings that belong to this hub. */
@@ -30,9 +29,8 @@ const s = (slug: string, name: string, wiki: string, intro: string, keywords: st
 export const hubs: Hub[] = [
   {
     slug: "politics",
-    photo: "Legislature",
-    name: "Politics and Government",
-    short: "Politics",
+    name: "Politics",
+    aka: "Politics and Government",
     intro: "Who holds power, how they got it and what they are doing with it. Start with an election, a court ruling or a bill, and follow it back to the rules and history behind it.",
     issues: [
       { title: "How far presidential power reaches", body: "Executive orders, emergency powers and control over independent agencies are being tested in the courts.", href: "/explore/politics/presidents" },
@@ -64,9 +62,8 @@ export const hubs: Hub[] = [
   },
   {
     slug: "global-affairs",
-    photo: "International relations",
-    name: "Global Affairs and International Relations",
-    short: "Global affairs",
+    name: "World",
+    aka: "Global Affairs and International Relations",
     intro: "How countries cooperate, compete and fight. Use the map and country pages to place a headline, then the timelines to see how the situation formed.",
     issues: [
       { title: "Ongoing wars and crises", body: "Follow each conflict as a dated series of reported developments, with every entry linked to its source.", href: "/live#developing" },
@@ -96,9 +93,8 @@ export const hubs: Hub[] = [
   },
   {
     slug: "business",
-    photo: "Economy of the United States",
-    name: "Business and Economics",
-    short: "Business",
+    name: "Business",
+    aka: "Business and Economics",
     intro: "Prices, jobs, trade and the companies behind them. Every indicator here comes with a definition, its history and an explanation of why it matters.",
     issues: [
       { title: "Where interest rates go next", body: "Central banks are weighing inflation against slower growth and high public debt.", href: "/history/federal-reserve" },
@@ -131,9 +127,8 @@ export const hubs: Hub[] = [
   },
   {
     slug: "technology",
-    photo: "TSMC",
-    name: "Artificial Intelligence and Technology",
-    short: "AI & technology",
+    name: "Technology",
+    aka: "Artificial Intelligence and Technology",
     intro: "What is being built, who is building it and how it works. The model directory and timelines separate what a system does from what is claimed for it.",
     issues: [
       { title: "How AI should be governed", body: "The European Union has a comprehensive law. The United States and China are taking different routes.", href: "/explore/technology/technology-policy" },
@@ -165,9 +160,8 @@ export const hubs: Hub[] = [
   },
   {
     slug: "science",
-    photo: "Hubble Space Telescope",
-    name: "Science and Medicine",
-    short: "Science",
+    name: "Science",
+    aka: "Science and Medicine",
     intro: "What researchers have found, how sure they are and what is still unknown. One study is rarely the last word, so research here is labeled by how far it has been checked.",
     issues: [
       { title: "What counts as established", body: "Preprints, single trials and scientific consensus carry very different weight.", href: "/research/explainers/reading-medical-research" },

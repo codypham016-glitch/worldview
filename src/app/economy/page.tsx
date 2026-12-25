@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { UsChart } from "@/components/data-parts";
 import { Columns } from "@/components/front";
 import { IndicatorTable } from "@/components/indicator-table";
-import { LinkList, PageHead, Section, Unavailable } from "@/components/ui";
+import { LinkList, PageHead, Section, SectionTabs, Unavailable } from "@/components/ui";
 import { getUsIndicator, usIndicators } from "@/content/indicators";
 import { getTimeline } from "@/content/timelines";
 import { getAllUsSeries } from "@/lib/public-data";
@@ -23,7 +23,8 @@ export default async function Economy() {
   const history = getTimeline("financial-crises");
   return (
     <div className="wrap">
-      <PageHead title="US economy" intro="Nine official measures, each with its latest value, its history and why it matters. No single number describes an economy." crumbs={[["Explore", "/explore"], ["Business & economics", "/explore/business"]]} />
+      <SectionTabs of="Data" current="/economy" />
+        <PageHead title="US economy" intro="Nine official measures and why each matters." crumbs={[["Topics", "/explore"], ["Business & economics", "/explore/business"]]} />
       {down && (
         <div className="stack">
           <Unavailable source="FRED, which supplies these charts," url="https://fred.stlouisfed.org/" reason={reason} />
@@ -32,7 +33,7 @@ export default async function Economy() {
       )}
       {!down && (
         <>
-          <Section title="All nine at a glance" intro="Choose a measure to see its full history." quiet><IndicatorTable indicators={usIndicators} /></Section>
+          <Section title="All nine at a glance"><IndicatorTable indicators={usIndicators} /></Section>
           {GROUPS.map((g) => (
             <Section key={g.title} title={g.title} intro={g.intro}>
               <div className={g.items.length === 3 ? "stack-lg" : "halves"}>

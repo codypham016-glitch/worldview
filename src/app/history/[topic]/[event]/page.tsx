@@ -30,21 +30,21 @@ export default async function EventPage({ params }: Params) {
   return (
     <div className="wrap">
       <header className="story-head">
-        <Crumbs items={[["History", "/history"], [t.title, `/history/${t.slug}`]]} />
-        <h1 className={e.title.length > 80 ? "long" : undefined}>{e.title}</h1>
+        <Crumbs items={[["Timelines", "/history"], [t.title, `/history/${t.slug}`]]} />
+        <h1>{e.title}</h1>
         <p className="standfirst">{e.summary}</p>
         <div className="meta"><strong>{formatSpan(e.date, e.end)}</strong>{e.place && <span>{e.place}</span>}{e.turning && <span>Turning point</span>}</div>
         <div className="row actions"><SaveButton item={{ key: `event:${t.slug}/${e.slug}`, href: `/history/${t.slug}/${e.slug}`, title: e.title, type: "Historical event" }} /></div>
       </header>
       <div className="split">
         <div>
-          {image && <div className="event-photo" style={{ marginBottom: 44 }}><Picture image={image} alt={image.caption ?? e.title} hub={t.hub} caption priority ratio={String(Math.min(1.9, Math.max(1.1, image.width / image.height)))} sizes="(max-width: 1080px) 100vw, 900px" /></div>}
+          {image && <div className="event-photo" style={{ marginBottom: "var(--sp-48)" }}><Picture image={image} alt={image.caption ?? e.title} hub={t.hub} caption priority ratio={String(Math.min(1.9, Math.max(1.1, image.width / image.height)))} sizes="(max-width: 1080px) 100vw, 900px" /></div>}
           <Section title="Why it matters"><p className="prose">{e.significance}</p></Section>
           <Section title="Background and main developments">{article ? <WikiText article={article} retrieved={site.retrieved} paragraphs={5} /> : <p>No background text is stored for this event. Follow the sources below.</p>}</Section>
           <Section title="What came before and after" more={{ href: `/history/${t.slug}#timeline`, label: "Full timeline" }}>
             <HistoryLine points={around.map((x) => ({ year: x.date.slice(0, 4), title: x.title, href: `/history/${t.slug}/${x.slug}` }))} current={`/history/${t.slug}/${e.slug}`} />
           </Section>
-          <Section title="Sources" intro="Primary documents and research first, then reference works.">
+          <Section title="Sources">
             <LinkList items={[...(e.sources ?? []).map((s) => ({ href: s.url, title: s.title, note: s.category })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}. It lists its own primary and secondary sources` }] : [])]} />
           </Section>
         </div>
