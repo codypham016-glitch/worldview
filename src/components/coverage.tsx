@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { publishers } from "@/content/sources";
 import type { StoryCluster } from "@/lib/cluster";
+import { articleSource } from "@/lib/cite";
+import { CiteButton } from "./cite";
 import { agencyOf, compareCoverage, type Comparison as Compared, type Discrepancy } from "@/lib/compare";
 import { Time } from "./time";
 
@@ -103,7 +105,7 @@ export function CoverageRows({ articles, summaries, comparison, heading: H = "h3
         return (
           <li key={a.id}>
             <div className="who">{a.publisher}<Time iso={a.published} />{a.category !== "Original reporting" && <span>{a.category}</span>}{how && <span>{how}</span>}</div>
-            <div><H className="headline"><a href={a.url}>{a.title}</a></H>{summaries && a.summary && <p>{a.summary}</p>}{summaries && (agency ? <p className="small">Text credited to {agency}</p> : a.author && <p className="small">By {a.author}</p>)}{summaries && a.saved && <p className="small">No longer in the publisher’s feed. Shown from Worldview’s record of its headline.</p>}</div>
+            <div><H className="headline"><a href={a.url}>{a.title}</a></H>{summaries && a.summary && <p>{a.summary}</p>}{summaries && (agency ? <p className="small">Text credited to {agency}</p> : a.author && <p className="small">By {a.author}</p>)}{summaries && a.saved && <p className="small">No longer in the publisher’s feed. Shown from Worldview’s record of its headline.</p>}<CiteButton items={[{ source: articleSource(a, !!agency) }]} quiet what={`the ${a.publisher} report`} /></div>
           </li>
         );
       })}

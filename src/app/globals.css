@@ -188,6 +188,28 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .btn.quiet:hover { background: var(--surface-2); }
 .btn.quiet[aria-pressed="true"] { border-color: var(--text); background: var(--surface-2); }
 .btn.sm { min-height: 40px; padding: 0 var(--sp-16); }
+/* Cite: MLA and APA with copy buttons. The panel opens in the flow of the page, so it never runs off a phone's screen. */
+.cite > summary { list-style: none; }
+.cite > summary::-webkit-details-marker { display: none; }
+.cite[open] { flex-basis: 100%; }
+.row .cite[open] { order: 10; }
+.cite-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-13); font-weight: 500; color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; cursor: pointer; }
+.cite-link:hover { color: var(--accent); }
+.cite-panel { margin-top: var(--sp-8); padding: var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--fs-15); }
+.cite-styles { display: flex; gap: var(--sp-8); }
+.cite-list { margin-top: var(--sp-16); }
+.cite-list > li + li { margin-top: var(--sp-16); padding-top: var(--sp-16); border-top: 1px solid var(--border); }
+.cite-label { font-size: var(--fs-13); font-weight: 600; color: var(--text-muted); margin-bottom: var(--sp-4); }
+.cite-text { margin-bottom: var(--sp-8); padding-left: 2em; text-indent: -2em; user-select: all; overflow-wrap: anywhere; }
+.cite-panel > .row { margin-top: var(--sp-16); }
+.cite-note { margin-top: var(--sp-12); font-size: var(--fs-13); color: var(--text-muted); }
+/* Research studies under a story and in search. */
+.studies > li { padding-block: var(--sp-16); border-top: 1px solid var(--border); }
+.studies > li:first-child { border-top: 0; padding-top: 0; }
+.studies .headline { font-size: var(--fs-17); font-weight: 600; }
+.studies .meta { margin-top: var(--sp-4); font-size: var(--fs-13); color: var(--text-muted); }
+.studies .row { margin-top: var(--sp-4); gap: 0 var(--sp-16); font-size: var(--fs-13); }
+.studies .row > a { display: inline-flex; align-items: center; min-height: 44px; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 .chip { display: inline-flex; align-items: center; gap: var(--sp-8); min-height: 40px; padding: 0 var(--sp-16); border: 1px solid var(--border); border-radius: var(--radius); background: none; color: var(--text); text-decoration: none; font-size: var(--fs-15); transition: border-color var(--ease), background-color var(--ease); }
 .chip:hover { border-color: var(--text-muted); }
@@ -311,8 +333,15 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .lead-story > .marker, .story-head > .marker { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--sp-12)); }
 .story-head > .marker { display: flex; margin: var(--sp-12) 0 var(--sp-8); }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
-/* The homepage's one line in its own voice, under the logo. The words are in src/content/masthead.ts. */
-.masthead-line { padding-top: var(--sp-16); font: italic 400 var(--fs-15)/var(--lh-body) var(--serif); color: var(--text-muted); }
+/* The homepage's promise and its one main search. The words are in src/content/promise.ts. */
+.promise { padding-block: var(--sp-48) var(--sp-32); max-width: 760px; }
+.promise h1 { font: 600 var(--h-page)/var(--lh-head) var(--serif); letter-spacing: var(--track); }
+.promise .promise-support { margin-top: var(--sp-12); font-size: var(--fs-17); color: var(--text-muted); max-width: 62ch; }
+.promise .search { margin-top: var(--sp-24); }
+.promise .search input { min-height: 56px; font-size: var(--fs-17); }
+.promise .promise-try { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-24); margin-top: var(--sp-8); font-size: var(--fs-15); color: var(--text-muted); }
+.promise .promise-try a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 760px) { .promise { padding-block: var(--sp-24); } }
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-16); margin-bottom: var(--sp-24); border-bottom: 1px solid var(--border); font-size: var(--fs-15); color: var(--text); }
 .ranked { counter-reset: rank; }
 .ranked > li { counter-increment: rank; display: grid; grid-template-columns: var(--sp-24) minmax(0, 1fr); gap: 0 var(--sp-8); padding-block: var(--sp-16); border-top: 1px solid var(--border); }

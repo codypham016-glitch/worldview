@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChangeList } from "@/components/changes";
+import { CiteButton } from "@/components/cite";
 import { CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Context } from "@/components/front";
@@ -9,8 +10,10 @@ import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
 import { Time } from "@/components/time";
 import { LinkList, Section, SourceCount, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
+import { CITE } from "@/content/promise";
+import { articleSource } from "@/lib/cite";
 import { getUsIndicator } from "@/content/indicators";
-import { compareCoverage, oneEach } from "@/lib/compare";
+import { agencyOf, compareCoverage, oneEach } from "@/lib/compare";
 import { plural } from "@/lib/format";
 import { headlineOf } from "@/lib/front";
 import { matchText } from "@/lib/search";
@@ -76,7 +79,7 @@ export default async function Story({ params }: Params) {
           {changes.some((c) => c.kind === "correction") && <a href="#changes">Corrected by its publisher</a>}
           {wider && <span>Update to <Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
-        actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
+        actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /><CiteButton label={CITE.story} what={`for ${plural(oldestFirst.length, "report")} in this story`} items={oldestFirst.map((a) => ({ label: a.publisher, source: articleSource(a, !!agencyOf(a)) }))} /></>}
         picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
       />
       <div className="split">
