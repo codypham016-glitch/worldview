@@ -75,6 +75,7 @@ export default async function Story({ params }: Params) {
   const follow = wider && !wider.broad ? { kind: "story" as const, id: wider.slug, title: wider.label, href: `/developing/${encodeURIComponent(wider.slug)}` } : { kind: "report" as const, id: story.id, title: lead.title, href: `/story/${story.id}` };
 
   return (
+    <>
     <div className="wrap">
       <StoryTop
         crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [["Other", "/live?subject=other"] as [string, string]])]}
@@ -93,18 +94,20 @@ export default async function Story({ params }: Params) {
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><FollowButton item={follow} /><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
         picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: placeOf(lead.title, countries) }}
       />
-      <div className="split blocks">
-        <div>
-          <StoryBriefing briefing={briefingOf(story)} context={context} entries={same} subject={subject} differ={compared.differ} scale={series && { text: series.why, name: series.name }} />
+      <div className="reading"><StoryBriefing briefing={briefingOf(story)} context={context} entries={same} subject={subject} differ={compared.differ} scale={series && { text: series.why, name: series.name }} /></div>
+    </div>
           {oldestFirst.length > 0 && (
-            <Section id="coverage" title={reports.length > 1 ? "Coverage comparison" : "Coverage"}>
+            <div className="coverage-band"><div className="wrap"><Section id="coverage" title={reports.length > 1 ? "Coverage comparison" : "Coverage"}>
               <Support articles={reports} first={oldestFirst[0]} compared={compared} readAt={readAt} />
               <CoverageBar reports={compared.reports} />
               {reports.length > 1 ? <CompareTable story={story} comparison={compared} /> : <CoverageRows articles={reports} />}
               {more.length > 0 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(more.length, "earlier report")} from {reports.length > 1 ? "these newsrooms" : "this newsroom"}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={more} /></div></details>}
               <p className="source"><Link href="/how-it-works#compare">How reports are counted</Link></p>
-            </Section>
+            </Section></div></div>
           )}
+    <div className="wrap">
+      <div className="split blocks">
+        <div>
           <StoryTimeline points={points} more={wider && !wider.broad ? { href: `/developing/${encodeURIComponent(wider.slug)}`, label: "The longer story" } : undefined} />
           <Evidence title={lead.title} series={series} chart={chartFor(lead.title, countriesIn(lead.title))} papers={papersFor(lead.title)} reviews={reviews} history={history} />
           {cited.length > 0 && <Section reference title="Related entries with citations" intro="Written by Wikipedia volunteers."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
@@ -117,5 +120,6 @@ export default async function Story({ params }: Params) {
         <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text).filter((t) => t !== history)} explainers={explainersFor(hubs, people)} />
       </div>
     </div>
+    </>
   );
 }

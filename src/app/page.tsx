@@ -84,16 +84,16 @@ export default async function Home() {
               {slides.length > 1 ? <Rotator label="Top stories" slides={slides} pictured={shown.every((x) => placeFor(x))} />
                 : slides[0]?.content ?? (lead ? <LeadStory front card={lead} marker={<Developing />} />
                   : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>)}
-            {beside.length > 0 && (
-              <section className="also wrap" aria-labelledby="also-title">
-                <h2 id="also-title">Also important</h2>
-                <ol>{beside.map((c) => <li key={c.key}><StoryCard card={even ? c : { ...c, art: { kind: "none" } }} variant="row" /></li>)}{below.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="brief" /></li>)}</ol>
-                <p><Link href="/live">All live news</Link></p>
-              </section>
-            )}
       </div>
 
       {desk.news.state !== "fresh" && <div className="wrap strip-top"><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
+
+      {beside.length > 0 && (
+        <section className="also wrap" aria-labelledby="also-title">
+          <div className="also-head"><h2 id="also-title">Also important</h2><p><Link href="/live">All live news</Link></p></div>
+          <ol>{beside.map((c) => <li key={c.key}><StoryCard card={even ? c : { ...c, art: { kind: "none" } }} variant="row" /></li>)}{below.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="brief" /></li>)}</ol>
+        </section>
+      )}
 
       {compared && (
         <div className="stripe compared"><div className="wrap">
@@ -115,7 +115,7 @@ export default async function Home() {
       <div className="stripe"><div className="wrap">
         <Section title="Understand the background" more={{ href: "/research", label: "Research library" }}>
           <div className="backgrounds">
-            <article className="sunlit">
+            <article className="question">
               <h3 className="kind-line">Explainer</h3>
               <p className="headline"><Link href={`/research/explainers/${explainer.slug}`}>{explainer.question}</Link></p>
               <p>{firstSentences(explainer.parts.overview, 4)}</p>

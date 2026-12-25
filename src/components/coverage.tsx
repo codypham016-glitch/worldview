@@ -72,7 +72,8 @@ export function CoverageBar({ reports }: { reports: Compared["reports"] }) {
   return (
     <figure className="coverage-bar">
       <figcaption>Where the newsrooms are based</figcaption>
-      <ul>{parts.map(([name, n]) => <li key={name} style={{ flexGrow: n }}><span>{name} <b>{n}</b></span></li>)}</ul>
+      <div className="split-bar" aria-hidden="true">{parts.map(([name, n]) => <i key={name} style={{ flexGrow: n }} />)}</div>
+      <ul>{parts.map(([name, n]) => <li key={name}><i aria-hidden="true" />{name} <b>{n}</b></li>)}</ul>
     </figure>
   );
 }
