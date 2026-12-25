@@ -68,7 +68,7 @@ export default async function Home() {
 
       {compared && (
         <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} facing link />
+          <Comparison story={compared.story} />
         </Section>
       )}
 

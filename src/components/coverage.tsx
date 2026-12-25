@@ -28,12 +28,12 @@ export function countOrder(d: Discrepancy): string {
 }
 
 /** Figures that do not match, each with who gave it and when. It never says which one is right. */
-export function Differ({ items, heading: H = "h3" }: { items: Discrepancy[]; heading?: "h3" | "h4" }) {
+export function Differ({ items }: { items: Discrepancy[] }) {
   return (
     <div className="differ stack">
       {items.map((d) => (
         <div key={d.measure}>
-          <H>{ASKED[d.measure]}</H>
+          <h3>{ASKED[d.measure]}</h3>
           <ul>
             {d.rows.map((r) => (
               <li key={r.count.value}>
@@ -63,32 +63,27 @@ export function oneCountry({ reports }: Compared) {
 }
 
 /**
- * The same event as different publishers put it, side by side. This is the one raised panel on a page.
+ * Two newsrooms on the same event, facing each other. This is the one raised panel on a page.
  * Labels on emphasis and figures come from fixed rules in lib/compare.
  */
-export function Comparison({ story, title, limit = 4, heading = "h3", link, facing }: { story: StoryCluster;
-  /** Two reports only, set large. */
-  facing?: boolean; title?: boolean; limit?: number; heading?: "h3" | "h4"; link?: boolean }) {
+export function Comparison({ story }: { story: StoryCluster }) {
   const c = compareCoverage(story);
-  const shown = chosen(c, story, facing ? 2 : limit);
-  const H = heading;
-  const left = c.reports.length - shown.length;
+  const shown = chosen(c, story, 2);
   return (
-    <div className={facing ? "panel facing" : "panel"}>
-      {title && <div className="compare-head"><H className="headline"><Link href={`/story/${story.id}`}>{story.lead.title}</Link></H></div>}
-      <ul className="versions" style={{ "--n": shown.length } as React.CSSProperties}>
+    <div className="panel">
+      <ul className="versions">
         {shown.map(({ article: a, emphasis, agency }) => (
           <li key={a.id}>
             <p className="who">{a.publisher}{basedIn(a.publisherId) && <span>{basedIn(a.publisherId)}</span>}</p>
-            {title ? <h4 className="headline"><a href={a.url}>{a.title}</a></h4> : <H className="headline"><a href={a.url}>{a.title}</a></H>}
+            <h3 className="headline"><a href={a.url}>{a.title}</a></h3>
             <div className="meta">{c.varied && <span className="how">{emphasis}</span>}<Time iso={a.published} />{agency && <span>Text credited to {agency}</span>}</div>
           </li>
         ))}
       </ul>
-      {c.differ.length > 0 && <Differ items={c.differ} heading={title ? "h4" : "h3"} />}
+      {c.differ.length > 0 && <Differ items={c.differ} />}
       <div className="compare-foot">
         <p>{independence(c)}{oneCountry(c)}</p>
-        {link && <Link href={`/story/${story.id}`}>{left > 0 ? `See all ${c.reports.length} reports` : "Read the reports in full"}</Link>}
+        <Link href={`/story/${story.id}`}>{c.reports.length > shown.length ? `See all ${c.reports.length} reports` : "Read the reports in full"}</Link>
       </div>
     </div>
   );
