@@ -22,7 +22,7 @@
 
 | Source | Interval |
 | --- | --- |
-| Publisher feeds | After 10 minutes, when visited, and about every 15 minutes by the scheduled job |
+| Publisher feeds | After 10 minutes, when visited, and by the scheduled job, which is set for every 15 minutes but which GitHub ran only once in its first 12 hours (2026-12-25) |
 | Wikipedia Current Events | 15 minutes for recent days, 6 to 24 hours for older ones |
 | Federal Register | 1 hour |
 | FRED, Congress.gov, arXiv, PubMed | 6 hours |
