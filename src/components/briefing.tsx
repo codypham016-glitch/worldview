@@ -19,7 +19,7 @@ function Passages({ items }: { items: Passage[] }) {
   );
 }
 
-const Part = ({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) => <details open={open}><summary><h3>{title}</h3></summary><div className="stack">{children}</div></details>;
+const Part = ({ id, title, open, children }: { id?: string; title: string; open?: boolean; children: ReactNode }) => <details id={id} open={open}><summary><h3>{title}</h3></summary><div className="stack">{children}</div></details>;
 
 /**
  * The story in brief: one publisher's account, then what else is on record under four headings. A heading with nothing
@@ -58,7 +58,7 @@ export function StoryBriefing({ briefing: b, context, entries, subject, differ, 
     background && <Part key="background" title="Background">{background}</Part>,
     (b.open.length > 0 || differ.length > 0) && (
       // Figures that disagree are never hidden behind a click.
-      <Part key="open" title="Unresolved questions" open={differ.length > 0}>
+      <Part key="open" id={differ.length > 0 ? "differ" : undefined} title="Unresolved questions" open={differ.length > 0}>
         {differ.length > 0 && <Differ items={differ} />}
         <Passages items={b.open} />
       </Part>

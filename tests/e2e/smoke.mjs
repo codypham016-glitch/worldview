@@ -144,6 +144,10 @@ async function flows() {
     await check("bookmark menu leads to following and saved", async (page) => {
       await page.goto(BASE); await page.getByRole("button", { name: "Following and saved" }).click(); await page.locator("#site-kept").getByRole("link", { name: "Saved" }).click(); await page.waitForURL("**/saved");
     });
+    await check("the current tab stays readable on a phone", async (page) => {
+      await page.setViewportSize({ width: 375, height: 800 }); await page.goto(`${BASE}/following`);
+      const mark = await page.locator(".tabs a[aria-current]").first().evaluate((a) => parseFloat(getComputedStyle(a, "::after").height)); expect(mark <= 4, `the underline is ${mark}px tall and covers the tab`);
+    });
     await check("theme choice lasts", async (page) => {
       await page.goto(BASE); const before = await page.evaluate(() => document.documentElement.dataset.theme); await page.getByRole("button", { name: /Use (dark|light) theme/ }).click(); await page.reload();
       expect((await page.evaluate(() => document.documentElement.dataset.theme)) !== before, "theme reset after reload");
