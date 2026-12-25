@@ -5,9 +5,15 @@ import { tokens } from "./text";
 
 /** Two groups that tell of one event but were filed apart, as when publishers give different counts of the dead. */
 export function sameEvent(a: Pick<StoryCluster, "lead">, b: Pick<StoryCluster, "lead">): boolean {
-  if (!a.lead.countries[0] || a.lead.countries[0] !== b.lead.countries[0] || Math.abs(Date.parse(a.lead.published) - Date.parse(b.lead.published)) > 2 * 86_400_000) return false;
-  const words = new Set(tokens(a.lead.title)), shared = new Set(tokens(b.lead.title).filter((w) => words.has(w)));
-  return shared.size >= 3 && shared.size * 2 >= Math.min(words.size, new Set(tokens(b.lead.title)).size);
+  if (Math.abs(Date.parse(a.lead.published) - Date.parse(b.lead.published)) > 2 * 86_400_000) return false;
+  const [x, y] = [a.lead.countries, b.lead.countries];
+  // Two places named that never meet are two events. One report may name only a city the site does not know, such as
+  // Quetta for Pakistan, so a missing country is allowed, but the headlines must then share more of their words.
+  if (x.length && y.length && !x.some((c) => y.includes(c))) return false;
+  const placed = x.length > 0 && y.length > 0;
+  const words = new Set(tokens(a.lead.title)), other = new Set(tokens(b.lead.title)), shared = [...other].filter((w) => words.has(w)).length;
+  const smaller = Math.min(words.size, other.size);
+  return placed ? shared >= 3 && shared * 2 >= smaller : shared >= 4 && shared * 3 >= smaller * 2;
 }
 
 /** Each event once, in the order given. Groups left out are kept beside the one that stays, so their figures can be named. */
