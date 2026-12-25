@@ -70,6 +70,8 @@ a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 0
 a:hover, a:focus-visible { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* A press shows at once, on every button and on links that act as one. */
+button:active, .btn:active, .nav-link:active, .icon-btn:active { opacity: .7; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 0; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -145,7 +147,7 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .site-header { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--border); }
 .bar { display: flex; align-items: center; gap: var(--sp-24); height: 60px; }
 .brand { flex: none; }
-.brand img { width: 32px; height: 32px; }
+.brand img { width: 36px; height: 30px; object-fit: contain; }
 .wordmark { display: flex; align-items: center; gap: var(--sp-8); font: 600 var(--fs-21)/1 var(--serif); color: var(--text); text-decoration: none; }
 .main-nav > ul { display: flex; }
 .nav-link { position: relative; display: flex; align-items: center; gap: var(--sp-8); height: 60px; padding: 0 var(--sp-12); border: 0; background: none; color: var(--text-muted); text-decoration: none; font-size: var(--fs-15); font-weight: 500; white-space: nowrap; transition: color var(--ease); }

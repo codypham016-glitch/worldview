@@ -60,7 +60,7 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
     <header className="site-header" ref={header}>
       <div className="wrap bar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link className="brand wordmark" href="/" aria-label="Worldview home"><img src="/brand/globe.webp" alt="" width={32} height={32} />Worldview</Link>
+        <Link className="brand wordmark" href="/" aria-label="Worldview home"><img src="/brand/globe.webp" alt="" width={36} height={30} />Worldview</Link>
         <nav className="main-nav" aria-label="Main">
           <ul>
             {NAV.map(([label, href, within]) => (
