@@ -1,3 +1,4 @@
+import { profileChecks } from "@/content/profile-checks";
 import { describe, expect, it } from "vitest";
 import { checks } from "@/content/checks";
 import { corrections, LOG_OPENED } from "@/content/corrections";
@@ -92,6 +93,15 @@ describe("country data", () => {
     expect(pop.IND!.at(-1)![1]).toBeGreaterThan(1.4e9);
     const [y, gdp] = indicatorData.series["NY.GDP.MKTP.CD"]!.USA!.at(-1)!;
     expect(y).toBeGreaterThanOrEqual(2024); expect(gdp).toBeGreaterThan(2.8e13);
+  });
+});
+
+describe("profile checks", () => {
+  it("name a real profile and a source that is not Wikipedia", () => {
+    for (const [slug, c] of Object.entries(profileChecks)) {
+      expect(profiles.find((p) => p.slug === slug), slug).toBeDefined();
+      expect(new URL(c.source.url).hostname, slug).not.toMatch(/wikipedia/);
+    }
   });
 });
 

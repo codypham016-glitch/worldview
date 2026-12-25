@@ -9,6 +9,7 @@ import { explainers } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
 import { models, papers } from "@/content/library";
 import { groups, MEMBERSHIPS_CHECKED } from "@/content/memberships";
+import { profileChecks } from "@/content/profile-checks";
 import { getProfile, profiles, profileTypeLabel, type Profile } from "@/content/profiles";
 import { allEvents, timelines } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
@@ -38,6 +39,7 @@ export default async function ProfilePage({ params }: Params) {
   const p = getProfile((await params).slug);
   if (!p) notFound();
   const desk = await getDesk();
+  const check = profileChecks[p.slug];
   const article = articleFor(p.wiki);
   const image = imageFor(p.wiki);
   const facts = factsFor(p.slug);
@@ -57,7 +59,7 @@ export default async function ProfilePage({ params }: Params) {
       <PageHead title={p.name} intro={p.why} crumbs={[["People and organizations", "/profiles"]]}
         actions={<><FollowButton item={{ kind: "profile", id: p.slug, title: p.name, href: `/profiles/${p.slug}` }} /><SaveButton item={{ key: `profile:${p.slug}`, href: `/profiles/${p.slug}`, title: p.name, type: profileTypeLabel[p.type] }} /></>}
         art={<Picture image={image} alt={person ? `Portrait of ${p.name}` : image?.caption ?? p.name} hub={p.hubs[0]} caption priority contain={emblem} />}
-        updated={`${profileTypeLabel[p.type]}. Facts as of ${formatDate(site.retrieved)}.`} />
+        updated={<>{profileTypeLabel[p.type]}. Facts as of {formatDate(site.retrieved)}. {check ? <>Summary compared by AI with <a href={check.source.url}>{check.source.title}</a> on {formatDate(check.on)}.{check.open && ` Not settled by it: ${check.open}.`}</> : "Summary not yet compared with an original source."}</>} />
       <div className="split">
         <div>
           <Section title="Background">{article ? <WikiText article={article} retrieved={site.retrieved} paragraphs={4} /> : <p>No background text is stored yet.</p>}</Section>
