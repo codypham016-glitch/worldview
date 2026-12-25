@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import type { CiteSource } from "@/lib/cite";
 import { formatDate, formatTicks, formatValue, type AnyFormat } from "@/lib/format";
+import { CiteButton } from "./cite";
 
 export interface ChartSeries { name: string; points: [x: number, y: number][] }
 export interface LineChartProps {
@@ -18,6 +20,8 @@ export interface LineChartProps {
   defaultRange?: number;
   height?: number;
   heading?: "h2" | "h3";
+  /** The data source behind the chart, for its Cite button. */
+  cite?: CiteSource;
 }
 
 const YEAR = 31_557_600_000;
@@ -35,7 +39,7 @@ function niceTicks(min: number, max: number, count: number): number[] {
   return out;
 }
 
-export function LineChart({ title, unit, series, format, x, zero, headline, why, source, defaultRange, height = 300, heading: H = "h3" }: LineChartProps) {
+export function LineChart({ title, unit, series, format, x, zero, headline, why, source, defaultRange, height = 300, heading: H = "h3", cite }: LineChartProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(620);
@@ -167,7 +171,7 @@ export function LineChart({ title, unit, series, format, x, zero, headline, why,
           </table>
         </div>
       </details>
-      <figcaption className="source">{source}</figcaption>
+      <figcaption className="source">{source}{cite && <> <CiteButton items={[{ source: cite }]} quiet label="Cite this data" what={`for ${title}`} /></>}</figcaption>
     </figure>
   );
 }

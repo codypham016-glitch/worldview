@@ -16,10 +16,15 @@ export const WorldBankSource = ({ indicator }: { indicator: CountryIndicator }) 
   <>Source: <a href={`https://data.worldbank.org/indicator/${indicator.code}`}>World Bank, World Development Indicators</a>{viaMirror ? ", read through DataHub’s copy" : ""}. Retrieved {formatDate(indicatorData.retrieved)}.</>
 );
 
+/** FRED names the federal agencies behind its series this way. */
+const AGENCY: Record<string, string> = { "Federal Reserve Board": "Board of Governors of the Federal Reserve System" };
+const agencyName = (a: string) => AGENCY[a] ?? (/^(Bureau|Census)/.test(a) ? `U.S. ${a}` : a);
+
 export function CountryChart({ indicator, isos, title, defaultRange, heading }: { indicator: CountryIndicator; isos: string[]; title?: string; defaultRange?: number; heading?: "h2" | "h3" }) {
   const series = isos.map((iso) => ({ name: iso === "WLD" ? "World" : countryName(iso), points: seriesFor(indicator.code, iso) })).filter((s) => s.points.length > 1);
   if (!series.length) return <Unavailable source={`${indicator.name} for this country`} url={`https://data.worldbank.org/indicator/${indicator.code}`}>The World Bank publishes no series for it.</Unavailable>;
-  return <LineChart title={title ?? indicator.name} unit={indicator.definition} series={series} format={indicator.format} x="year" zero={indicator.zero} why={indicator.why} headline={series.length === 1} defaultRange={defaultRange} heading={heading} source={<WorldBankSource indicator={indicator} />} />;
+  return <LineChart title={title ?? indicator.name} unit={indicator.definition} series={series} format={indicator.format} x="year" zero={indicator.zero} why={indicator.why} headline={series.length === 1} defaultRange={defaultRange} heading={heading} source={<WorldBankSource indicator={indicator} />}
+    cite={{ kind: "dataset", author: "World Bank", title: indicator.name, container: "World Development Indicators", url: `https://data.worldbank.org/indicator/${indicator.code}` }} />;
 }
 
 export async function UsChart({ indicator, heading, range = 10, height }: { indicator: UsIndicator; heading?: "h2" | "h3"; range?: number | null; height?: number }) {
@@ -31,6 +36,7 @@ export async function UsChart({ indicator, heading, range = 10, height }: { indi
   }
   return (
     <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
+      cite={{ kind: "dataset", author: agencyName(indicator.agency), title: `${indicator.name} (${indicator.series})`, container: "FRED", publisher: "Federal Reserve Bank of St. Louis", url }}
       source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. <ReadingNote iso={res.fetchedAt} saved={res.data.saved} source="FRED" />.</>} />
   );
 }

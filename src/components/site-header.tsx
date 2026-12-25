@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
+import { MAIN_SEARCH } from "@/content/promise";
 import { SearchBox } from "./search-box";
 
 type Entry = [label: string, href: string];
@@ -91,7 +92,7 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
       <div id="site-search" className="sheet search-sheet" hidden={panel !== "search"}>
         {panel === "search" && (
           <div className="wrap">
-            <SearchBox autoFocus label="Search the whole site" onNavigate={() => setPanel(null)} />
+            <SearchBox autoFocus label={MAIN_SEARCH.label} placeholder={MAIN_SEARCH.placeholder} onNavigate={() => setPanel(null)} />
             <p>Try {TRY.map((q) => <Link key={q} href={`/search?q=${encodeURIComponent(q)}`} onClick={() => setPanel(null)}>{q}</Link>)}</p>
           </div>
         )}

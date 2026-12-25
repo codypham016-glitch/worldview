@@ -7,7 +7,7 @@ import { getDesk } from "@/lib/stories";
 async function recent(q: string): Promise<Suggestion[]> {
   const desk = await Promise.race([getDesk(), new Promise<undefined>((done) => setTimeout(done, 600))]);
   const { subject } = parseQuery(q);
-  return (desk?.clusters ?? []).filter((c) => matchText(c.lead.title, subject) > 0).slice(0, 3).map((c) => ({ title: c.lead.title, group: "News", href: `/story/${c.id}` }));
+  return (desk?.clusters ?? []).filter((c) => matchText(c.lead.title, subject) > 0).slice(0, 3).map((c) => ({ title: c.lead.title, group: "Story", href: `/story/${c.id}` }));
 }
 
 export async function GET(request: NextRequest) {

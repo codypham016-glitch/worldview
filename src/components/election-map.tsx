@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geoPath } from "d3-geo";
 import { elections, STATE_NAMES } from "@/content/elections";
+import { CiteButton } from "./cite";
 import { loadShapes, type Shapes } from "./geo";
 
 const CODE = new Map(Object.entries(STATE_NAMES).map(([code, name]) => [name, code]));
@@ -75,6 +76,10 @@ export function ElectionMap({ heading: H = "h3" }: { heading?: "h2" | "h3" }) {
         </div>
       </details>
       <p className="source">Certified results as listed by the <a href="https://www.archives.gov/electoral-college/results">US National Archives</a> and the <a href="https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/">Federal Election Commission</a>. Maine and Nebraska award some electors by district.</p>
+      <CiteButton quiet label="Cite this data" what="for the election results" items={[
+        { label: "US National Archives", source: { kind: "dataset", author: "U.S. National Archives and Records Administration", title: "Electoral College Results", url: "https://www.archives.gov/electoral-college/results" } },
+        { label: "Federal Election Commission", source: { kind: "dataset", author: "Federal Election Commission", title: "Election Results and Voting Information", url: "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/" } },
+      ]} />
       </div>
     </figure>
   );
