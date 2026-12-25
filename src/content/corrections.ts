@@ -5,6 +5,8 @@ export const LOG_OPENED = "2026-12-24";
 
 /** Factual corrections to Worldview's own text, newest first. Add one whenever a published fact is fixed. Style edits do not belong here. */
 export const corrections: SiteCorrection[] = [
+  { date: "2026-12-25", page: { title: "Walmart", href: "/profiles/walmart" }, was: "The world's largest private employer.", now: "The largest private employer in the United States, which is what the company's own 2026 report says." },
+  { date: "2026-12-25", page: { title: "How to read a medical study", href: "/research/explainers/reading-medical-research#today" }, was: "Trials test safety first, then dose and early effect.", now: "The first phase tests safety and dose. The second tests early effect and side effects." },
   { date: "2026-12-25", page: { title: "Warren Buffett", href: "/profiles/warren-buffett" }, was: "Listed among economists and investors of the past.", now: "Listed among people today. Buffett stepped down as chairman of Berkshire Hathaway in September 2026 and is still a director." },
   { date: "2026-12-25", page: { title: "A disputed count ends Reconstruction", href: "/history/us-electoral-system/disputed-election-of-1876" }, was: "Federal troops withdrew from the South.", now: "Hayes ordered them away from the statehouses of South Carolina and Louisiana. Troops did not leave the South altogether." },
   { date: "2026-12-25", page: { title: "NAFTA takes effect", href: "/history/global-trade/nafta" }, was: "The three countries removed most tariffs in 1994.", now: "They began removing them in 1994. The last were phased out in 2008." },

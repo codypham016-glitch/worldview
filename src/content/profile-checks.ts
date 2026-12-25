@@ -2,7 +2,7 @@ import type { Check } from "./checks";
 import type { SourceCategory } from "./types";
 
 const at = (title: string, url: string, category: SourceCategory, open?: string): Check => ({ on: "2026-12-25", source: { title, url, category }, ...(open && { open }) });
-const O = "Official statement", I = "Institutional report", N = "Original reporting", A = "Analysis", R = "Reference work";
+const O = "Official statement", I = "Institutional report", N = "Original reporting", A = "Analysis", R = "Reference work", P = "Academic research";
 
 /**
  * Profiles whose one-sentence summary was compared with a source that is not Wikipedia, by profile slug.
@@ -82,4 +82,38 @@ export const profileChecks: Record<string, Check> = {
   "warren-buffett": at("Buffett steps down as Berkshire Hathaway chairman, OPB", "https://www.opb.org/article/2026/09/18/warren-buffett-berkshire-hathaway/", N),
   "cern": at("The Higgs boson, CERN", "https://home.cern/science/physics/higgs-boson/", O),
   "fda": at("What does FDA regulate?, US Food and Drug Administration", "https://www.fda.gov/about-fda/what-we-do/what-does-fda-regulate", O, "the approval step"),
+  "katalin-kariko": at("The Nobel Prize in Medicine 2023, NobelPrize.org", "https://www.nobelprize.org/prizes/medicine/2023/press-release/", O),
+  "anthropic": at("What is Anthropic?, Built In", "https://builtin.com/articles/anthropic", N),
+  "dario-amodei": at("What is Anthropic?, Built In", "https://builtin.com/articles/anthropic", N),
+  "adam-smith": at("What is the Wealth of Nations?, University of Glasgow", "https://www.gla.ac.uk/explore/adamsmith300/wealthofnations250/wealthofnations250whatisthewealthofnations/", I),
+  "spacex": at("11 Key Takeaways From the SpaceX S-1 Filing, Inc.", "https://www.inc.com/chris-morris/spacex-ipo-11-key-takeaways-from-its-s-1-filing/91347569", N, "its reusable rockets"),
+  "noaa": at("Weather, NOAA", "https://www.noaa.gov/weather", O, "its climate records"),
+  "red-cross": at("The International Red Cross and Red Crescent Movement, ICRC", "https://www.icrc.org/en/about-international-red-cross-and-red-crescent-movement", O),
+  "united-states-congress": at("About Congress, US House of Representatives", "https://wenstrup.house.gov/about/congress.htm", O),
+  "us-department-of-state": at("US Department of State, USA.gov", "https://www.usa.gov/agencies/u-s-department-of-state", O),
+  "european-central-bank": at("Tasks, European Central Bank", "https://www.ecb.europa.eu/ecb/orga/tasks/html/index.en.html", O),
+  "bureau-of-labor-statistics": at("Information Guide, US Bureau of Labor Statistics", "https://www.bls.gov/bls/bureau-of-labor-statistics-information-guide.pdf", O),
+  "apple": at("Apple regains top spot as world's most valuable company, Al Jazeera", "https://aljazeera.com/economy/2026/7/17/apple-regains-top-spot-as-worlds-most-valuable-company", N),
+  "alphabet": at("Prospectus filed with the US Securities and Exchange Commission, Alphabet", "https://www.sec.gov/Archives/edgar/data/1652044/000119312526252374/d159942d424b5.htm", O, "Google DeepMind"),
+  "meta": at("Annual report for 2025, Meta", "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm", O),
+  "mistral-ai": at("What is Mistral AI?, TechCrunch", "https://techcrunch.com/2026/07/04/what-is-mistral-ai-everything-to-know-about-the-openai-competitor/", N),
+  "samsung-electronics": at("Samsung leads the DRAM market in 2026, SamMobile", "https://sammobile.com/news/samsung-dominates-global-dram-market-2026", N, "its rank in phones and displays"),
+  "boston-dynamics": at("About us, Boston Dynamics", "https://bostondynamics.com/about/", O),
+  "toyota": at("Toyota tops global auto sales for the sixth year, Nippon.com", "https://www.nippon.com/en/japan-data/h02670/toyota-tops-global-auto-sales-for-the-sixth-consecutive-year.html", N, "how widely its methods were copied"),
+  "tesla": at("Tesla robotaxis, Built In", "https://builtin.com/articles/tesla-robotaxis", N, "its part in making electric cars mainstream"),
+  "walmart": at("2026 jobs spotlight report, Walmart", "https://corporate.walmart.com/news/2026/07/16/2026-jobs-spotlight-report", O),
+  "walt-disney-company": at("Annual report for 2025, The Walt Disney Company", "https://s206.q4cdn.com/979796730/files/doc_financials/2025/ar/2025-Annual-Report.pdf", O),
+  "mcdonalds": at("Burger survey provides taste of international economics, Federal Reserve Bank of St. Louis", "https://www.stlouisfed.org/publications/regional-economist/january-2004/burger-survey-provides-taste-of-international-economics", I),
+  "sam-altman": at("CEO of the Year 2023: Sam Altman, TIME", "https://time.com/6342827/ceo-of-the-year-2023-sam-altman/", N),
+  "elon-musk": at("What Elon Musk touches turns to gold, NPR", "https://www.npr.org/2022/10/27/1131736191/elon-musk-twitter-tesla-spacex", N, "the renaming of Twitter to X"),
+  "ada-lovelace": at("Ada Lovelace, Computer History Museum", "https://www.computerhistory.org/babbage/adalovelace/", I),
+  "cdc": at("About CDC, US Centers for Disease Control and Prevention", "https://www.cdc.gov/about/cdc/index.html", O, "that it is the main agency"),
+  "european-space-agency": at("ESA facts, European Space Agency", "https://www.esa.int/About_Us/Corporate_news/ESA_facts", O),
+  "allen-institute": at("Data and technology, Allen Institute", "https://alleninstitute.org/division/brain-science/data-and-technology/", O),
+  "stanford-university": at("Stanford and Silicon Valley, US National Academies", "https://www.nationalacademies.org/read/18364/chapter/17", I),
+  "university-of-tokyo": at("University of Tokyo climbs in world rankings, Nippon.com", "https://www.nippon.com/en/japan-data/h02571/university-of-tokyo-climbs-again-in-world-rankings.html", N),
+  "jennifer-doudna": at("Jennifer Doudna awarded 2020 Nobel Prize, Howard Hughes Medical Institute", "https://www.hhmi.org/news/jennifer-doudna-awarded-2020-nobel-prize-chemistry", I),
+  "santiago-ramon-y-cajal": at("Cajal, the neuronal theory and the idea of brain plasticity, PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10910026/", P, "the drawings"),
+  "albert-einstein": at("Albert Einstein questions and answers, NobelPrize.org", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/", O),
+  "sigmund-freud": at("Freudian Psychology, Psychology Today", "https://www.psychologytoday.com/us/basics/freud", R),
 };
