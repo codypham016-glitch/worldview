@@ -94,7 +94,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
           <div className="field"><label htmlFor="map-region">Region</label><select id="map-region" value={regionId} onChange={(e) => setRegion(e.target.value)}>{REGIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></div>
           <form className="field go-country" onSubmit={(e) => { e.preventDefault(); if (goTo) router.push(`/country/${goTo.toLowerCase()}`); }}>
             <label htmlFor="map-country">Go to a country</label>
-            <span style={{ display: "flex", gap: 8 }}>
+            <span style={{ display: "flex", gap: "var(--sp-8)" }}>
               <select id="map-country" value={goTo} onChange={(e) => setGoTo(e.target.value)}><option value="">Choose</option>{places.map((p) => <option key={p.iso3} value={p.iso3}>{p.name}</option>)}</select>
               <button className="btn quiet" type="submit">Open</button>
             </span>
@@ -102,7 +102,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
         </div>
       )}
       <Title className="map-title">{layer.title}</Title>
-      <p className="muted" aria-live="polite" style={{ marginBottom: 20 }}>{takeaway}</p>
+      <p className="muted" aria-live="polite" style={{ marginBottom: "var(--sp-24)" }}>{takeaway}</p>
       <div className="map-panel">
       <div>
       <div className="map-stage" ref={stage}>
@@ -110,7 +110,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`World map: ${layer.label}. The table below lists every value, with a link to each country.`}>
           {drawn?.land.map((f) => f.iso ? <path key={f.key} className="land on" d={f.d} fill={fill(f.iso)} {...mark(f.iso)} /> : <path key={f.key} className="land" d={f.d} fill={empty} />)}
           {drawn?.dots.map(({ iso, at }) => <g key={iso} className="on" {...mark(iso)}><circle cx={at[0]} cy={at[1]} r="11" fill="transparent" /><circle className="pt" cx={at[0]} cy={at[1]} r="4.5" fill={fill(iso)} /></g>)}
-          {!drawn && <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--ink-2)">{error ? "The map outlines did not load. The table below has every value." : "Loading map"}</text>}
+          {!drawn && <text x={W / 2} y={H / 2} textAnchor="middle" fill="var(--text-muted)">{error ? "The map outlines did not load. The table below has every value." : "Loading map"}</text>}
         </svg>
         {tip && <div className="tip" style={{ top: Math.max(4, tip.y - 58), ...(tipRight ? { right: `calc(100% - ${tip.x - 14}px)` } : { left: tip.x + 14 }) }}><b>{byIso.get(tip.iso)!.name}</b><br /><span>{say(layer.values[tip.iso])}</span></div>}
       </div>
@@ -128,7 +128,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2" }: { l
       </div>
       </div>
       <p className="source">{layer.about} {layer.date}. Source: <a href={layer.source.url}>{layer.source.name}</a>. Small countries appear as dots. Borders follow Natural Earth and take no position on disputes.</p>
-      <details style={{ marginTop: 12 }}>
+      <details style={{ marginTop: "var(--sp-12)" }}>
         <summary>View all {ranked.length} countries as a table</summary>
         <div className="table-wrap tall" tabIndex={0} role="region" aria-label={`${layer.label}, table`}>
           <table><thead><tr><th scope="col">Country</th><th scope="col" className="num">{layer.label}</th></tr></thead><tbody>{ranked.map(([iso, v]) => <tr key={iso}><th scope="row"><a href={`/country/${iso.toLowerCase()}`}>{byIso.get(iso)!.name}</a></th><td className="num">{say(v)}</td></tr>)}</tbody></table>

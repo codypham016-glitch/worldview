@@ -6,9 +6,10 @@ import { Certainty, Connections, CoverageTable, EntryList, EntryText, EntrySourc
 import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, StoryList, Unavailable } from "@/components/ui";
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { clusterCard, eventClass, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, reportsOn, storyCountries, timelinesFor } from "@/lib/stories";
 import { getArticles, WINDOW_DAYS } from "@/lib/wikipedia";
+import { Moment } from "@/components/time";
 
 export const revalidate = 900;
 type Params = { params: Promise<{ slug: string }> };
@@ -69,12 +70,12 @@ export default async function Developing({ params }: Params) {
         <div>
           <Section id="happened" title="What happened most recently">
             <p className="report-text reading"><EntryText event={latest!} /></p>
-            <div style={{ marginTop: 14 }}><EntrySources event={latest!} /></div>
+            <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={latest!} /></div>
           </Section>
           {direct.length > 0 && <Section id="reports" title="From publishers directly" intro="Reports in connected publishers’ own words, matched to this story by wording, place and date."><StoryList cards={direct.map(clusterCard)} /></Section>}
           {threads.length > 0 && (
             <Section id="threads" title="Separate stories inside it" intro="This topic covers several events at once. Each of these has its own page.">
-              <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }))} />
+              <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} />
             </Section>
           )}
           {background && <Section id="background" title="Background"><LiveBackground article={background} paragraphs={2} /></Section>}
@@ -90,11 +91,11 @@ export default async function Developing({ params }: Params) {
         </div>
         <Connections people={people} countries={countries} developing={relatedDeveloping(desk, articles, article)} timelines={timelinesFor(text)} explainers={explainersFor(hubs, people)}>
           <Aside title="Story status">
-            {events.length > 1 && <div style={{ marginBottom: 18 }}><Activity events={events} latestDay={desk.latestDay!} /><p className="small muted">Entries per day over four weeks, up to {formatDate(desk.latestDay!, true)}</p></div>}
+            {events.length > 1 && <div style={{ marginBottom: "var(--sp-16)" }}><Activity events={events} latestDay={desk.latestDay!} /><p className="small muted">Entries per day over four weeks, up to {formatDate(desk.latestDay!)}</p></div>}
             <Facts rows={[
               ["First entry", <>{formatDate(first.date)}{first.date <= new Date(Date.parse(desk.today) - (WINDOW_DAYS - 2) * 86_400_000).toISOString().slice(0, 10) ? ". It may have begun earlier" : ""}</>],
               ["Latest entry", formatDate(latest!.date)],
-              ["Part of", parents.length ? parents.map((p) => p.replace(/ \([^)]*\)$/, "")).join(", ") : ""], ["Checked", desk.eventsAt ? formatDateTime(desk.eventsAt) : ""],
+              ["Part of", parents.length ? parents.map((p) => p.replace(/ \([^)]*\)$/, "")).join(", ") : ""], ["Checked", desk.eventsAt ? <Moment iso={desk.eventsAt} /> : ""],
             ]} />
           </Aside>
         </Connections>

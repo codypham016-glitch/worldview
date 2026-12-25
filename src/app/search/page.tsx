@@ -26,7 +26,7 @@ export default async function Search({ searchParams }: Props) {
       <div className="wrap">
         <PageHead title="Search" intro="Ask a question or name a person, place, subject or event. Search covers news, history, profiles, countries, data and research." />
         <div style={{ maxWidth: 760 }}><SearchBox /></div>
-        <div className="section" style={{ paddingTop: 44 }}><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
+        <div className="section" style={{ paddingTop: "var(--sp-48)" }}><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
       </div>
     );
   }
@@ -48,9 +48,9 @@ export default async function Search({ searchParams }: Props) {
   const library = groups.map((g) => ({ ...g, docs: g.docs.filter((d) => d !== best) })).filter((g) => g.docs.length).map((g) => <Section key={g.group} id={idOf(g.group)} title={g.group}><LinkList items={g.docs.map((d) => ({ href: d.href, title: d.title, note: d.sub }))} /></Section>);
   return (
     <div className="wrap">
-      <header className="page-head"><h1>Results for &ldquo;{q}&rdquo;</h1><div style={{ maxWidth: 760, marginTop: 20 }}><SearchBox key={q} initial={q} /></div><p className="updated" role="status">{plural(total, "library result")} and {plural(news.length, "recent report")}{news.length === 6 ? " or more" : ""}</p></header>
+      <header className="page-head"><h1>Results for &ldquo;{q}&rdquo;</h1><div style={{ maxWidth: 760, marginTop: "var(--sp-24)" }}><SearchBox key={q} initial={q} /></div><p className="updated" role="status">{plural(total, "library result")} and {plural(news.length, "recent report")}{news.length === 6 ? " or more" : ""}</p></header>
       {total === 0 && news.length === 0 ? (
-        <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word. Worldview&rsquo;s library covers five subjects so far, so some topics are not in it yet.</p><p className="inline-links stacked" style={{ marginTop: 16 }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
+        <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word. Worldview&rsquo;s library covers five subjects so far, so some topics are not in it yet.</p><p className="inline-links stacked" style={{ marginTop: "var(--sp-16)" }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
       ) : (
         <>
         {(kinds.length > 1 || news.length > 0) && <nav className="jump" aria-label="Types of result">{news.length > 0 && <a className="chip" href="#news">Latest news <span className="n">{news.length}</span></a>}{kinds.map((k) => <a key={k.group} className="chip" href={`#${idOf(k.group)}`}>{k.group} <span className="n">{k.n}</span></a>)}</nav>}
@@ -61,8 +61,8 @@ export default async function Search({ searchParams }: Props) {
                 <p className="kind">Best match in {best.group.toLowerCase()}</p>
                 <h2 className="headline"><Link href={best.href}>{best.title}</Link></h2>
                 {best.sub && <p>{best.sub}</p>}
-                {country && <><div style={{ margin: "16px 0" }}><Facts rows={[["Capital", listOf(country.capital)], ...country.leaders.slice(0, 2).map((l) => [l.title, l.name] as [string, string]), ["Government", country.government]]} /></div><p className="small muted">As of {formatDate(countriesRetrieved)}</p><p className="inline-links" style={{ marginTop: 8 }}>{[["Government", "government"], ["Economy", "economy"], ["History", "history"], ["Statistics", "statistics"]].map(([l, id]) => <Link key={id} href={`${best.href}#${id}`}>{l}</Link>)}</p></>}
-                {timeline && <ol className="agenda" style={{ marginTop: 22 }}>{timeline.events.filter((e) => (from ? Number(e.date.slice(0, 4)) >= from : e.turning)).slice(0, 8).map((e) => <li key={e.slug}><span className="d">{e.date.slice(0, 4)}</span><Link href={`/history/${timeline.slug}/${e.slug}`}>{e.title}</Link></li>)}</ol>}
+                {country && <><div style={{ margin: "var(--sp-16) 0" }}><Facts rows={[["Capital", listOf(country.capital)], ...country.leaders.slice(0, 2).map((l) => [l.title, l.name] as [string, string]), ["Government", country.government]]} /></div><p className="small muted">As of {formatDate(countriesRetrieved)}</p><p className="inline-links" style={{ marginTop: "var(--sp-8)" }}>{[["Government", "government"], ["Economy", "economy"], ["History", "history"], ["Statistics", "statistics"]].map(([l, id]) => <Link key={id} href={`${best.href}#${id}`}>{l}</Link>)}</p></>}
+                {timeline && <ol className="agenda" style={{ marginTop: "var(--sp-24)" }}>{timeline.events.filter((e) => (from ? Number(e.date.slice(0, 4)) >= from : e.turning)).slice(0, 8).map((e) => <li key={e.slug}><span className="d">{e.date.slice(0, 4)}</span><Link href={`/history/${timeline.slug}/${e.slug}`}>{e.title}</Link></li>)}</ol>}
               </div>
             )}
             {intent === "history" || intent === "data" ? [...library, newsSection] : [newsSection, ...library]}

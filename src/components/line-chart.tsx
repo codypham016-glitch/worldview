@@ -78,7 +78,7 @@ export function LineChart({ title, unit, series, format, x, zero, headline, why,
   const label = (v: number) => {
     if (x === "year") return String(v);
     const d = new Date(v).toISOString();
-    return formatDate(d.slice(0, 7), true);
+    return formatDate(d.slice(0, 7));
   };
   const yearOf = (v: number) => (x === "year" ? v : 1970 + v / YEAR);
   const xTicks = (() => {

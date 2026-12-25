@@ -7,7 +7,7 @@ import { isoOf, loadShapes, type Place, type Shapes } from "./geo";
 
 export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string; source: string } }
 
-/** Stronger teal means named more often, on the same scale as the world map. */
+/** A darker shade means named more often, on the same scale as the world map. */
 const heat = (share: number) => (share > 0.66 ? "--s6" : share > 0.33 ? "--s5" : share > 0.12 ? "--s4" : "--s3");
 
 /**
@@ -33,7 +33,6 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     let shapes: Shapes | undefined;
     let size = 0, frame = 0, focus = top?.iso3, stop = false;
     let spin: [number, number] = top ? [-top.at[1], -Math.max(-35, Math.min(35, top.at[0]))] : [-10, -20];
-    if (!calm) spin = [spin[0] + 70, spin[1] / 2];
     const projection: GeoProjection = geoOrthographic().clipAngle(90).precision(0.4);
     const path = geoPath(projection, ctx);
     const grid = geoGraticule10();
@@ -42,7 +41,7 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
     const color = (name: string) => styles.getPropertyValue(name).trim();
     const draw = () => {
       if (!size) return;
-      const sea = color("--bg-2"), ink = color("--ink");
+      const sea = color("--surface"), ink = color("--text");
       const c = size / 2;
       projection.translate([c, c]).scale(size * 0.485).rotate([spin[0], spin[1]]);
       ctx.clearRect(0, 0, size, size);
@@ -58,18 +57,18 @@ export function Globe({ places, others, days, latest }: { places: NewsPlace[]; o
         ctx.lineWidth = iso && iso === focus ? 1.8 : 0.6;
         ctx.stroke();
       }
-      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = color("--line-2"); ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = color("--text-muted"); ctx.lineWidth = 1; ctx.stroke();
       const f = focus ? info.get(focus) : undefined;
       const point = f && geoDistance([f.at[1], f.at[0]], [-spin[0], -spin[1]]) < 1.35 ? projection([f.at[1], f.at[0]]) : null;
       if (f && point) {
         const n = counts.get(f.iso3);
         const text = n ? `${f.name}, ${n} ${n === 1 ? "story" : "stories"}` : f.name;
-        ctx.font = `600 14px "Inter Variable", sans-serif`;
+        ctx.font = `600 14px "IBM Plex Sans Variable", sans-serif`;
         const w = ctx.measureText(text).width + 20;
         const x = Math.max(4, Math.min(size - w - 4, point[0] - w / 2)), y = Math.max(4, point[1] - 44);
         ctx.beginPath(); ctx.moveTo(point[0], point[1]); ctx.lineTo(point[0], y + 28); ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.beginPath(); ctx.arc(point[0], point[1], 3.5, 0, 7); ctx.fillStyle = ink; ctx.fill();
-        ctx.beginPath(); ctx.roundRect(x, y, w, 28, 4); ctx.fill();
+        ctx.beginPath(); ctx.rect(x, y, w, 28); ctx.fill();
         ctx.fillStyle = color("--bg"); ctx.textBaseline = "middle"; ctx.fillText(text, x + 10, y + 15);
       }
     };

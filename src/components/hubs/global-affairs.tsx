@@ -42,8 +42,8 @@ export function GlobalAffairsHub(props: HubProps) {
                 <tbody>
                   {crises.map((s) => (
                     <tr key={s.slug}>
-                      <th scope="row" style={{ width: "27%" }}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><span className="small muted" style={{ display: "block", font: "400 var(--t-meta)/1.45 var(--sans)", marginTop: 4 }}>{storyCountries(s.events).slice(0, 3).map(countryName).join(", ")}</span></th>
-                      <td>{splitHeadline(s.events[0]!.text).title}<span className="small muted" style={{ display: "block", marginTop: 4 }}>{s.events[0]!.sources[0]!.publisher}, {formatDate(s.latest, true)}</span></td>
+                      <th scope="row" style={{ width: "27%" }}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><span className="small muted" style={{ display: "block", font: "400 var(--fs-15)/1.45 var(--sans)", marginTop: "var(--sp-4)" }}>{storyCountries(s.events).slice(0, 3).map(countryName).join(", ")}</span></th>
+                      <td>{splitHeadline(s.events[0]!.text).title}<span className="small muted" style={{ display: "block", marginTop: "var(--sp-4)" }}>{s.events[0]!.sources[0]!.publisher}, {formatDate(s.latest)}</span></td>
                       <td style={{ width: 190 }}><Activity events={s.events} latestDay={desk.latestDay!} /><span className="small muted">{plural(s.events.length, "entry", "entries")}</span></td>
                     </tr>
                   ))}

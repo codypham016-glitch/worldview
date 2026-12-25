@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ChangeList } from "@/components/changes";
 import { Notice, PageHead, Section } from "@/components/ui";
 import { corrections, LOG_OPENED } from "@/content/corrections";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { getNews } from "@/lib/public-data";
+import { Moment } from "@/components/time";
 
 export const metadata: Metadata = { title: "Corrections and changes", description: "Corrections to Worldview's own text, and changes publishers made to their headlines and figures after publication." };
 export const revalidate = 900;
@@ -15,7 +16,7 @@ export default async function CorrectionsPage() {
   return (
     <div className="wrap">
       <PageHead title="Corrections and changes" intro="News changes after it is published. This page keeps what was said before, so that a change does not pass without a trace."
-        updated={recordedAt ? `Feeds last compared ${formatDateTime(recordedAt)}. Record began ${formatDateTime(recordingSince!)}.` : undefined} />
+        updated={recordedAt ? <>Feeds last compared <Moment iso={recordedAt} />. Record began <Moment iso={recordingSince!} />.</> : undefined} />
       <Section title="Corrections to Worldview" intro={`Factual fixes to timelines, explainers and other text written for this site, since ${formatDate(LOG_OPENED)}.`}>
         {corrections.length ? (
           <ol className="list changes">{corrections.map((c) => <li key={`${c.date}${c.page.href}`}><h3><Link href={c.page.href}>{c.page.title}</Link></h3><dl><div><dt>Before</dt><dd>{c.was}</dd></div><div><dt>After</dt><dd>{c.now}</dd></div></dl><p className="small muted">Corrected {formatDate(c.date)}</p></li>)}</ol>

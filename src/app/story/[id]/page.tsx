@@ -6,12 +6,12 @@ import { UsChart } from "@/components/data-parts";
 import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
 import { Connections, ReportCertainty, StoryHistory, StoryTop } from "@/components/story-parts";
-import { Time } from "@/components/time";
+import { Moment, Time } from "@/components/time";
 import { Aside, Facts, LinkList, Section, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
 import { getUsIndicator } from "@/content/indicators";
 import { oneEach } from "@/lib/compare";
-import { formatDateTime, plural } from "@/lib/format";
+import { plural } from "@/lib/format";
 import { matchText } from "@/lib/search";
 import { articleFor, site } from "@/lib/snapshot";
 import { clusterCards, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
@@ -103,7 +103,7 @@ export default async function Story({ params }: Params) {
           {oldestFirst.length > 0 && (
             <Section id="sources" title="Original sources" intro={oldestFirst.length > 1 ? "Every report in this group, first to latest." : undefined}>
               <CoverageRows articles={oldestFirst.slice(0, 8)} summaries />
-              {oldestFirst.length > 8 && <details style={{ marginTop: 16 }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: 16 }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
+              {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
             </Section>
           )}
           {changes.length > 0 && <Section id="changes" title="What has changed" intro="Differences between what these publishers’ feeds said earlier and now."><ChangeList changes={changes} /></Section>}
@@ -114,7 +114,7 @@ export default async function Story({ params }: Params) {
           )}
         </div>
         <Connections people={people} countries={countries} developing={related} timelines={timelinesFor(text).filter((t) => t !== history)} explainers={explainersFor(hubs, people)}>
-          <Aside title="Story status"><Facts rows={[["First report", formatDateTime(story.first)], ["Latest report", formatDateTime(story.latest)], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["First seen here", seen ? formatDateTime(seen) : ""], ["Last checked", desk.news.checkedAt ? formatDateTime(desk.news.checkedAt) : ""]]} /></Aside>
+          <Aside title="Story status"><Facts rows={[["First report", <Moment iso={story.first} />], ["Latest report", <Moment iso={story.latest} />], ["Coverage", `${plural(story.articles.length, "report")}, ${plural(story.publishers.length, "publisher")}`], ["First seen here", seen ? <Moment iso={seen} /> : ""], ["Last checked", desk.news.checkedAt ? <Moment iso={desk.news.checkedAt} /> : ""]]} /></Aside>
         </Connections>
       </div>
     </div>

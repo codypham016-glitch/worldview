@@ -49,9 +49,9 @@ export function EntryList({ events, link = true }: { events: CurrentEvent[]; lin
     <ol className="years">
       {events.map((e) => (
         <li key={e.id} id={e.id}>
-          <span className="when"><time dateTime={e.date}>{link ? <Link href={eventHref(e)}>{formatDate(e.date, true)}</Link> : formatDate(e.date, true)}</time></span>
+          <span className="when"><time dateTime={e.date}>{link ? <Link href={eventHref(e)}>{formatDate(e.date)}</Link> : formatDate(e.date)}</time></span>
           <div>
-            <p style={{ color: "var(--ink)", margin: 0, fontSize: "var(--t-body)" }}><EntryText event={e} /></p>
+            <p style={{ color: "var(--text)", margin: 0, fontSize: "var(--fs-17)" }}><EntryText event={e} /></p>
             <EntrySources event={e} />
           </div>
         </li>
@@ -68,7 +68,7 @@ function KnownAndUnclear({ known, unclear }: { known: ReactNode; unclear: ReactN
         <section id="known"><h2>What is known</h2>{known}</section>
         <section id="unclear"><h2>What remains uncertain</h2>{unclear}</section>
       </div>
-      <p className="small muted" style={{ marginTop: 24 }}>Sorted by fixed rules on wording and number of sources, not by an editor. <Link href="/sources#stories">How it works</Link></p>
+      <p className="small muted" style={{ marginTop: "var(--sp-24)" }}>Sorted by fixed rules on wording and number of sources, not by an editor. <Link href="/sources#stories">How it works</Link></p>
     </div>
   );
 }
@@ -84,12 +84,12 @@ export function Certainty({ events }: { events: CurrentEvent[] }) {
     <KnownAndUnclear
       known={<>
         <p className="small muted">Entries that cite two or more publishers and do not rest on one side’s account.</p>
-        {known.length ? <ul className="list">{known.map(row)}</ul> : <p style={{ marginTop: 16 }}>No entry meets that test yet. {single.length > 0 && `${plural(single.length, "entry rests", "entries rest")} on a single report.`}</p>}
-        {known.length > 0 && single.length > 0 && <p className="small muted" style={{ marginTop: 18 }}>{plural(single.length, "other entry rests", "other entries rest")} on a single report.</p>}
+        {known.length ? <ul className="list">{known.map(row)}</ul> : <p style={{ marginTop: "var(--sp-16)" }}>No entry meets that test yet. {single.length > 0 && `${plural(single.length, "entry rests", "entries rest")} on a single report.`}</p>}
+        {known.length > 0 && single.length > 0 && <p className="small muted" style={{ marginTop: "var(--sp-16)" }}>{plural(single.length, "other entry rests", "other entries rest")} on a single report.</p>}
       </>}
       unclear={<>
         <p className="small muted">Entries that repeat what one side says, or contain accusations, denials or unconfirmed claims.</p>
-        {contested.length ? <ul className="list">{contested.slice(0, 5).map(row)}</ul> : <p style={{ marginTop: 16 }}>No entry uses the language of a disputed claim. That does not mean everything is settled.</p>}
+        {contested.length ? <ul className="list">{contested.slice(0, 5).map(row)}</ul> : <p style={{ marginTop: "var(--sp-16)" }}>No entry uses the language of a disputed claim. That does not mean everything is settled.</p>}
               </>}
     />
   );
@@ -115,7 +115,7 @@ export function ReportCertainty({ story }: { story: StoryCluster }) {
       </> : <>{official}<p>{names.length > 1 ? `${names.join(" and ")} carry the same text, so the event rests on one report.` : `Only ${names[0]} has reported this among the publishers connected here.`} Treat the details as preliminary until another newsroom reports them too.</p></>}
       unclear={<>
         {coverage.differ.length > 0 && <p>Reports do not agree on the number of people {coverage.differ.map((d) => d.measure).join(" or ")}. The figures are compared above.</p>}
-        {claims.length ? <><p style={coverage.differ.length ? { marginTop: 12 } : undefined}>These attribute key points to someone else, or mention claims, denials or accusations.</p><ul className="list tight">{claims.slice(0, 4).map(row)}</ul></>
+        {claims.length ? <><p style={coverage.differ.length ? { marginTop: "var(--sp-12)" } : undefined}>These attribute key points to someone else, or mention claims, denials or accusations.</p><ul className="list tight">{claims.slice(0, 4).map(row)}</ul></>
           : coverage.differ.length === 0 && <p>No headline or summary uses the language of a disputed claim. The full reports may still raise doubts.</p>}
       </>}
     />
@@ -170,7 +170,7 @@ export function Connections({ people, countries, developing, timelines, explaine
       {places.length > 0 && <Aside title="Countries"><LinkList items={places.map((c) => ({ href: `/country/${c.iso3.toLowerCase()}`, title: c.name, note: mainLeaders(c).map((l) => `${l.title}: ${l.name}`).join(". ") || c.subregion }))} /></Aside>}
       {timelines.length > 0 && <Aside title="Related timelines"><LinkList items={timelines.map(timelineLink)} /></Aside>}
       {explainers.length > 0 && <Aside title="Explainers"><LinkList items={explainers.map((x) => ({ href: `/research/explainers/${x.slug}`, title: x.title, note: x.question }))} /></Aside>}
-      {developing.length > 0 && <Aside title="Related stories"><LinkList items={developing.map((s) => ({ href: `/developing/${storySlug(s.article)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }))} /></Aside>}
+      {developing.length > 0 && <Aside title="Related stories"><LinkList items={developing.map((s) => ({ href: `/developing/${storySlug(s.article)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} /></Aside>}
     </aside>
   );
 }

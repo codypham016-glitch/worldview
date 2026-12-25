@@ -42,22 +42,22 @@ export default function History() {
                 <Picture image={pictured} alt="" hub={t.hub} sizes="112px" quiet />
                 <div>
                   <h3 className="headline"><Link href={`/history/${t.slug}`}>{questionFor(t)}</Link></h3>
-                  <p><span style={{ color: "var(--ink)" }}>{t.title}</span>, <span className="span">{t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}, {plural(t.events.length, "event")}</span></p>
+                  <p><span style={{ color: "var(--text)" }}>{t.title}</span>, <span className="span">{t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}, {plural(t.events.length, "event")}</span></p>
                 </div>
               </li>
             );
           })}
         </ul>
-        <p className="credit" style={{ marginTop: 24 }}><Link href="/sources/images">Credits for these images</Link></p>
+        <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for these images</Link></p>
       </Section>
 
       <Section title="Around this date in history">
         <article className={`lead-story${image ? " has-art" : ""}`}>
           <div>
             <p className="muted small">{formatDate(lead.date)}</p>
-            <h3 className="headline" style={{ fontSize: "var(--t-section)", marginTop: 6 }}><Link href={href(lead)}>{lead.title}</Link></h3>
+            <h3 className="headline" style={{ fontSize: "var(--fs-28)", marginTop: "var(--sp-8)" }}><Link href={href(lead)}>{lead.title}</Link></h3>
             <p className="standfirst">{lead.summary}</p>
-            <ul className="agenda" style={{ marginTop: 24 }}>{near.map((e) => <li key={href(e)}><span className="d">{formatDate(e.date, true)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
+            <ul className="agenda" style={{ marginTop: "var(--sp-24)" }}>{near.map((e) => <li key={href(e)}><span className="d">{formatDate(e.date)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
           </div>
           {image && <Picture image={image} alt={image.caption ?? lead.title} hub={lead.timeline.hub} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 500px" />}
         </article>

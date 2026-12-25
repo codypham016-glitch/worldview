@@ -28,9 +28,9 @@ export async function TechnologyHub(props: HubProps) {
           <ol className="years">
             {newest.map((m) => (
               <li key={m.name}>
-                <p className="when">{formatDate(m.released, true)}</p>
+                <p className="when">{formatDate(m.released)}</p>
                 <div>
-                  <h3>{m.name} <span className="muted" style={{ font: "400 var(--t-base) var(--sans)" }}>{m.profile ? <Link href={`/profiles/${m.profile}`}>{m.developer}</Link> : m.developer}</span></h3>
+                  <h3>{m.name} <span className="muted" style={{ font: "400 var(--fs-17) var(--sans)" }}>{m.profile ? <Link href={`/profiles/${m.profile}`}>{m.developer}</Link> : m.developer}</span></h3>
                   <p>{m.capabilities} {m.access}.</p>
                   <p className="small"><a href={m.link.url}>{m.link.label}</a>{m.paper && m.paper !== m.link.url && <>, <a href={m.paper}>research paper</a></>}</p>
                 </div>
@@ -62,7 +62,7 @@ export async function TechnologyHub(props: HubProps) {
           <Section id="data" title="Who is online">
             <div className="split narrow-lead">
               <div className="stack">
-                <h3 className="headline" style={{ fontSize: "var(--h-feature)" }}>Access to the internet is still uneven</h3>
+                <h3 className="headline" style={{ fontSize: "var(--fs-28)" }}>Access to the internet is still uneven</h3>
                 <p className="muted">New tools reach people through the connections they have. {getIndicator("internet-users")!.why}</p>
                 <p><Link href="/history/internet">How the internet developed</Link></p>
               </div>

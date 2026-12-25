@@ -93,7 +93,7 @@ export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
       {card.kind && <span className="tag">{card.kind}</span>}
       {!brief && place && <span>{place}</span>}
       {card.reports > 1 && <span>{plural(card.reports, "report")}</span>}
-      {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!, true)}</span>}
+      {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!)}</span>}
     </div>
   );
 }
@@ -153,14 +153,14 @@ export function ProfileCard({ profile, note }: { profile: Profile; note?: string
   );
 }
 export const ProfileGrid = ({ items, cols = 3 }: { items: Profile[]; cols?: 2 | 3 }) => (
-  <ul className={`grid cols-${cols}`} style={{ rowGap: 28 }}>{items.map((p) => <li key={p.slug}><ProfileCard profile={p} /></li>)}</ul>
+  <ul className={`grid cols-${cols}`} style={{ rowGap: "var(--sp-32)" }}>{items.map((p) => <li key={p.slug}><ProfileCard profile={p} /></li>)}</ul>
 );
 /** Profiles sorted by the part they play, with the role named beside each group. */
 export const PeopleGroups = ({ groups, heading: H = "h3" }: { groups: { title: string; note?: string; items: Profile[] }[]; heading?: "h2" | "h3" }) => (
   <div>
     {groups.filter((g) => g.items.length).map((g) => (
       <section key={g.title} className="people-group">
-        <div><H>{g.title}</H>{g.note && <p className="small muted" style={{ marginTop: 6 }}>{g.note}</p>}</div>
+        <div><H>{g.title}</H>{g.note && <p className="small muted" style={{ marginTop: "var(--sp-8)" }}>{g.note}</p>}</div>
         <ProfileGrid items={g.items} />
       </section>
     ))}
@@ -168,7 +168,7 @@ export const PeopleGroups = ({ groups, heading: H = "h3" }: { groups: { title: s
 );
 
 /** Small thumbnails cannot carry a credit, so pages that use them link to this list of authors and licenses. */
-export const ImageCreditsLink = () => <p className="credit" style={{ marginTop: 24 }}><Link href="/sources/images">Credits for all small images</Link></p>;
+export const ImageCreditsLink = () => <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for all small images</Link></p>;
 
 /* ---------- Links and sources ---------- */
 

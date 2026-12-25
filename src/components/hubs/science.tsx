@@ -29,7 +29,7 @@ export async function ScienceHub(props: HubProps) {
             <div><h3 className="column-title">Published trials and reviews</h3><ResearchList result={medical} source="PubMed" url="https://pubmed.ncbi.nlm.nih.gov/" note="Randomized trials, systematic reviews and meta-analyses from leading medical journals. Peer reviewed, though a single study rarely settles a question." /></div>
             <div><h3 className="column-title">Early findings, not yet reviewed</h3><ResearchList result={preprints} source="arXiv" url="https://arxiv.org/" note="Neuroscience, genomics, planetary science and chemistry. Treat every result as provisional." /></div>
           </Columns>
-          <p style={{ marginTop: 28 }}><Link href="/research/explainers/reading-medical-research">How to read a medical study</Link></p>
+          <p style={{ marginTop: "var(--sp-32)" }}><Link href="/research/explainers/reading-medical-research">How to read a medical study</Link></p>
         </Section>
         <Reading hub={hub} title="Landmark papers and explainers" />
       </div>

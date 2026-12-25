@@ -1,19 +1,21 @@
 import type { Format, UsIndicator } from "@/content/indicators";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2026-12-24" becomes "24 December 2026"; "1913-12" and "1913" keep their precision. */
-export function formatDate(date: string, short = false): string {
+/** "2026-12-24" becomes "24 Dec 2026"; "1913-12" and "1913" keep their precision. */
+export function formatDate(date: string): string {
   const [y, m, d] = date.slice(0, 10).split("-");
   const name = m ? MONTHS[Number(m) - 1] : undefined;
   if (!name) return y!;
-  const month = short ? name.slice(0, 3) : name;
-  return d ? `${Number(d)} ${month} ${y}` : `${month} ${y}`;
+  return d ? `${Number(d)} ${name} ${y}` : `${name} ${y}`;
 }
 export const formatSpan = (date: string, end?: string) => (end ? `${formatDate(date)} to ${formatDate(end)}` : formatDate(date));
-export const formatDateTime = (iso: string) => `${formatDate(iso, true)}, ${iso.slice(11, 16)} UTC`;
-/** Says when figures were read, and whether they are a stored copy standing in for a source that did not answer. */
-export const readingNote = (iso: string, saved = false, source = "The source") => (saved ? `${source} did not answer at the last check, so this is the copy saved ${formatDateTime(iso)}` : `Checked ${formatDateTime(iso)}`);
+/** For the page as the server sends it, before the reader's own clock is known. */
+export const formatDateTime = (iso: string) => `${formatDate(iso)}, ${iso.slice(11, 16)} UTC`;
+const pad = (n: number) => String(n).padStart(2, "0");
+/** The day and the clock time where the reader is. Runs in the browser only. */
+export const localDay = (d: Date) => formatDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+export const localClock = (d: Date) => `${d.getHours() % 12 || 12}:${pad(d.getMinutes())} ${d.getHours() < 12 ? "AM" : "PM"}`;
 
 const nf = (digits: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });

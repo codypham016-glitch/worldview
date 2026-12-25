@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import "@fontsource-variable/inter/wght.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
+import "@fontsource-variable/ibm-plex-sans/wght.css";
+import "@fontsource/ibm-plex-serif/600.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { hubs } from "@/content/hubs";
@@ -13,26 +13,26 @@ export const metadata: Metadata = {
   description: "Current events, history, research and data in one place, with every claim linked to its source.",
   openGraph: { siteName: "Worldview", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#0b1624" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#faf8f4" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
 
-/** Navy is the brand ground, so it is the default until the reader picks a theme. Runs before the first paint to avoid a flash. */
-const THEME = `(function(){var t;try{t=localStorage.getItem("worldview.theme")}catch(e){}document.documentElement.dataset.theme=t==="light"?"light":"dark"})()`;
+/** Follows the device setting until the reader picks a theme. Runs before the first paint to avoid a flash. */
+const THEME = `(function(){var t;try{t=localStorage.getItem("worldview.theme")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <SiteHeader subjects={hubs.map(({ slug, name, short, subtopics }) => ({ slug, name, short, topics: subtopics.slice(0, 5).map((t) => ({ slug: t.slug, name: t.name })) }))} />
         <main id="main" tabIndex={-1} style={{ outline: "none" }}>{children}</main>
-        <footer className="site-footer on-navy">
+        <footer className="site-footer">
           <div className="wrap">
             <div className="cols">
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/worldview-logo-tagline.webp" alt="Worldview" width={900} height={282} loading="lazy" style={{ width: 200 }} />
-                <p style={{ marginTop: 14, maxWidth: "40ch" }}>Don&rsquo;t just learn what happened. See why it matters, how it developed and what it connects to.</p>
+                <p className="brand wordmark"><img src="/brand/globe.webp" alt="" width={32} height={32} loading="lazy" />Worldview</p>
+                <p style={{ marginTop: "var(--sp-16)", maxWidth: "40ch" }}>Don&rsquo;t just learn what happened. See why it matters, how it developed and what it connects to.</p>
               </div>
               <div>
                 <h2>Subjects</h2>

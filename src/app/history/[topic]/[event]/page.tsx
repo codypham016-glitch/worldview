@@ -38,7 +38,7 @@ export default async function EventPage({ params }: Params) {
       </header>
       <div className="split">
         <div>
-          {image && <div className="event-photo" style={{ marginBottom: 44 }}><Picture image={image} alt={image.caption ?? e.title} hub={t.hub} caption priority ratio={String(Math.min(1.9, Math.max(1.1, image.width / image.height)))} sizes="(max-width: 1080px) 100vw, 900px" /></div>}
+          {image && <div className="event-photo" style={{ marginBottom: "var(--sp-48)" }}><Picture image={image} alt={image.caption ?? e.title} hub={t.hub} caption priority ratio={String(Math.min(1.9, Math.max(1.1, image.width / image.height)))} sizes="(max-width: 1080px) 100vw, 900px" /></div>}
           <Section title="Why it matters"><p className="prose">{e.significance}</p></Section>
           <Section title="Background and main developments">{article ? <WikiText article={article} retrieved={site.retrieved} paragraphs={5} /> : <p>No background text is stored for this event. Follow the sources below.</p>}</Section>
           <Section title="What came before and after" more={{ href: `/history/${t.slug}#timeline`, label: "Full timeline" }}>

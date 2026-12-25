@@ -11,9 +11,10 @@ import { getUsIndicator } from "@/content/indicators";
 import { allEvents, questionFor, timelines } from "@/content/timelines";
 import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { newsPlaces, places } from "@/lib/places";
 import { clusterCard, clusterCards, contextFor, currentCards, developingCard, getDesk, reportOn, reportsOn, timelinesFor, withImages } from "@/lib/stories";
+import { Moment } from "@/components/time";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -67,10 +68,10 @@ export default async function Home() {
       <SectionTabs of="Today" current="/" />
       <header className="front">
         <h1>Today&rsquo;s briefing</h1>
-        <p>{formatDate(desk.today)}{desk.news.checkedAt && `. News checked ${formatDateTime(desk.news.checkedAt)}`}</p>
+        <p>{formatDate(desk.today)}{desk.news.checkedAt && <>. News checked <Moment iso={desk.news.checkedAt} /></>}</p>
       </header>
 
-      {desk.news.state !== "fresh" && <div style={{ marginBottom: 28 }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? `Most publishers were last read ${formatDateTime(desk.news.checkedAt)}. Newer reports may be missing.` : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
+      {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       <div className="section">
         {lead ? (
           <div className="briefing">
@@ -107,7 +108,7 @@ export default async function Home() {
 
       {inNews.length > 0 && (
         <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }} intro={`Countries named in the most stories over the seven days to ${formatDate(desk.today)}.`}>
-          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today, true)} />
+          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today)} />
         </Section>
       )}
 

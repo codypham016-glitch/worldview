@@ -14,7 +14,7 @@ export default function Credits() {
     <div className="wrap">
       <PageHead title="Image credits" intro={`${plural(rows.length, "image")} from Wikimedia Commons, each used under the license shown. Drawings and locator maps are Worldview’s own.`} crumbs={[["Sources and methods", "/sources"]]} updated={`Credits recorded ${formatDate(site.retrieved)}`} />
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Image credits"><table><thead><tr><th scope="col">Image</th><th scope="col">Creator</th><th scope="col">License</th></tr></thead><tbody>{rows.map(({ i, name }) => <tr key={i.page}><th scope="row"><a href={i.page}>{name}</a></th><td>{creditName(i.artist)}</td><td>{i.licenseUrl ? <a href={i.licenseUrl}>{i.license}</a> : i.license}</td></tr>)}</tbody></table></div>
-      <p className="small muted" style={{ marginTop: 14 }}>Photographs on developing stories load from the current Wikipedia article and are credited beside the picture. <Link href="/sources">Sources and methods</Link></p>
+      <p className="small muted" style={{ marginTop: "var(--sp-16)" }}>Photographs on developing stories load from the current Wikipedia article and are credited beside the picture. <Link href="/sources">Sources and methods</Link></p>
     </div>
   );
 }

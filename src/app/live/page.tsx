@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
-import { Time } from "@/components/time";
+import { Moment, Time } from "@/components/time";
 import { Aside, LinkList, Notice, PageHead, Section, SectionTabs, StoryCard, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
@@ -9,7 +9,7 @@ import type { CardData } from "@/lib/card";
 import type { StoryCluster } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { groupPublishers, type DevelopingStory } from "@/lib/current-events";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { countries, countryName, getCountry } from "@/lib/snapshot";
 import { clusterCard, clusterHubs, continues, developingCard, eventCard, eventCountries, eventClass, getDesk } from "@/lib/stories";
 import { getEventsOn, WINDOW_DAYS } from "@/lib/wikipedia";
@@ -80,7 +80,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
   const running = [...leading, ...specific.filter((s) => !leading.includes(s))].slice(0, 6);
   const more = specific.filter((s) => !running.includes(s)).slice(0, 24);
   const showStories = !validDate && !f.publisher && !f.kind && !f.from;
-  const storyLinks = (list: DevelopingStory[]) => list.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest, true)}` }));
+  const storyLinks = (list: DevelopingStory[]) => list.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }));
 
   const names = [...new Map([...publishers.filter((p) => desk.news.articles.some((a) => a.publisherId === p.id)).map((p) => p.name), ...groupPublishers(desk.events).filter((p) => p.count >= 3).map((p) => p.name)].map((n) => [n.toLowerCase(), n])).values()].sort((a, b) => a.localeCompare(b));
   const mentions = new Map<string, number>();
@@ -98,10 +98,10 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
     <div className="wrap">
       <SectionTabs of="Today" current="/live" />
       <PageHead title="Live news" intro="What is being reported now, newest first. Every item names its source and time."
-        updated={[desk.news.checkedAt && `Most publisher feeds checked by ${formatDateTime(desk.news.checkedAt)}.`, desk.eventsAt && `Current Events portal checked ${formatDateTime(desk.eventsAt)}.`].filter(Boolean).join(" ") || undefined} />
+        updated={<>{desk.news.checkedAt && <>Most publisher feeds checked by <Moment iso={desk.news.checkedAt} />. </>}{desk.eventsAt && <>Current Events portal checked <Moment iso={desk.eventsAt} />.</>}</>} />
 
-      {desk.news.state !== "fresh" && <div style={{ marginBottom: 28 }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? `Most publishers were last read ${formatDateTime(desk.news.checkedAt)}. Newer reports may be missing.` : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
-      {desk.eventsIncomplete && <div style={{ marginBottom: 28 }}><Notice title="Some days are missing.">Part of the past four weeks could not be read from the Current Events portal, so a developing story may be absent or shorter than it should be. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
+      {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
+      {desk.eventsIncomplete && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title="Some days are missing.">Part of the past four weeks could not be read from the Current Events portal, so a developing story may be absent or shorter than it should be. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
 
       <div className="filter-bar">
       <nav aria-label="Subjects"><ul className="chips">
@@ -124,10 +124,10 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
       {showStories && (
         <Section id="developing" title="Ongoing stories" intro={`Specific stories with cited entries on more than one day in the past ${WINDOW_DAYS} days.`}>
-          {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="brief" /><p className="small" style={{ marginTop: 6 }}>{plural(s.events.length, "update")} since {formatDate(s.first, true)}</p></li>)}</ul>
+          {running.length ? <ul className="running">{running.map((s) => <li key={s.slug}><StoryCard card={{ ...developingCard(s), title: s.label, summary: "" }} variant="brief" /><p className="small" style={{ marginTop: "var(--sp-8)" }}>{plural(s.events.length, "update")} since {formatDate(s.first)}</p></li>)}</ul>
             : desk.eventsError ? <Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>It is what tracks stories over several days.</Unavailable> : <p>No ongoing story matches these filters.</p>}
-          {more.length > 0 && <details style={{ marginTop: 20 }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
-          {broad.length > 0 && <details style={{ marginTop: 4 }}><summary>{plural(broad.length, "wider situation")} that gather several stories</summary><LinkList items={storyLinks(broad)} /></details>}
+          {more.length > 0 && <details style={{ marginTop: "var(--sp-24)" }}><summary>{plural(more.length, "more ongoing story", "more ongoing stories")}</summary><LinkList items={storyLinks(more)} /></details>}
+          {broad.length > 0 && <details style={{ marginTop: "var(--sp-4)" }}><summary>{plural(broad.length, "wider situation")} that gather several stories</summary><LinkList items={storyLinks(broad)} /></details>}
         </Section>
       )}
 
@@ -143,11 +143,11 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
             <div className="stack-lg">
               {[...days.entries()].map(([d, list]) => <div key={d}>{!validDate && <h3 className="day">{formatDate(d)}</h3>}<ul className="updates">{list.map((x) => <Row key={x.card.key} {...x} heading={validDate ? "h3" : "h4"} />)}</ul></div>)}
             </div>
-            {cards.length > show && <p style={{ marginTop: 28 }}><Link className="btn quiet" href={`${link({ show: String(show + PAGE * 2) })}#feed`} scroll={false}>Show more reports</Link></p>}
+            {cards.length > show && <p style={{ marginTop: "var(--sp-32)" }}><Link className="btn quiet" href={`${link({ show: String(show + PAGE * 2) })}#feed`} scroll={false}>Show more reports</Link></p>}
           </div>
           <aside className="stack-lg">
             <Aside title="Most mentioned countries">
-              <ul className="links">{countries.filter((c) => mentions.has(c.iso3)).map((c) => ({ c, n: mentions.get(c.iso3)! })).sort((a, b) => b.n - a.n).slice(0, 8).map(({ c, n }) => <li key={c.iso3}><Link className="go" href={`/live?country=${c.iso3}`} aria-current={f.country === c.iso3 ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", gap: 16, paddingBlock: 9 }}><strong>{c.name}</strong><span>{n}</span></Link></li>)}</ul>
+              <ul className="links">{countries.filter((c) => mentions.has(c.iso3)).map((c) => ({ c, n: mentions.get(c.iso3)! })).sort((a, b) => b.n - a.n).slice(0, 8).map(({ c, n }) => <li key={c.iso3}><Link className="go" href={`/live?country=${c.iso3}`} aria-current={f.country === c.iso3 ? "true" : undefined} style={{ display: "flex", justifyContent: "space-between", gap: "var(--sp-16)", paddingBlock: "var(--sp-8)" }}><strong>{c.name}</strong><span>{n}</span></Link></li>)}</ul>
             </Aside>
             <Aside title="Where this comes from">
               <div className="stack small muted">

@@ -65,11 +65,11 @@ export default async function EventPage({ params }: Params) {
         <div>
           <Section title="What happened">
             <p className="report-text reading"><EntryText event={event} /></p>
-            <div style={{ marginTop: 14 }}><EntrySources event={event} /></div>
+            <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={event} /></div>
           </Section>
           <Section title="What is known, and how well">
             <p className="reading">{publishers > 1 ? `The entry cites ${plural(publishers, "publisher")}.` : "The entry rests on one report, so treat details as preliminary until others confirm them."}{CONTESTED.test(event.text) ? " It contains accusations, denials or unconfirmed claims." : ATTRIBUTED.test(event.text) ? " It repeats what one side says." : ""} Read the originals before relying on it.</p>
-            <ul className="links" style={{ marginTop: 20, maxWidth: 680 }}>{event.sources.map((s) => <li key={s.url}><a className="go" href={s.url}><strong>{s.publisher}</strong><span>{new URL(s.url).hostname.replace(/^www\./, "")}</span></a></li>)}</ul>
+            <ul className="links" style={{ marginTop: "var(--sp-24)", maxWidth: 680 }}>{event.sources.map((s) => <li key={s.url}><a className="go" href={s.url}><strong>{s.publisher}</strong><span>{new URL(s.url).hostname.replace(/^www\./, "")}</span></a></li>)}</ul>
           </Section>
           <StoryHistory timeline={historyOf(card.title, hubs, subtopics)} title={card.title} />
           {background && <Section title={topic ? "Background to the wider story" : `Background: ${background.title}`}><LiveBackground article={background} /></Section>}

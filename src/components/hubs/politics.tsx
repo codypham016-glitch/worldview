@@ -29,7 +29,7 @@ export async function PoliticsHub(props: HubProps) {
 
         <Section id="elections" title="Election center" more={{ href: "/elections", label: "Full results and calendar" }}>
           <ElectionMap />
-          <div style={{ borderTop: "1px solid var(--line)", marginTop: 44, paddingTop: 32 }}>
+          <div style={{ borderTop: "1px solid var(--border)", marginTop: "var(--sp-48)", paddingTop: "var(--sp-32)" }}>
             <Columns at="minmax(0, 7.6fr) minmax(0, 4.4fr)">
               <div><h3 className="column-title">Elections coming up around the world</h3><ElectionCalendar limit={8} /></div>
               <div className="stack">

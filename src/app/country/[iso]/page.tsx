@@ -13,9 +13,10 @@ import { groupsOf, MEMBERSHIPS_CHECKED } from "@/content/memberships";
 import { profiles } from "@/content/profiles";
 import { allEvents } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
-import { formatDate, formatDateTime, formatValue, listOf, plural } from "@/lib/format";
+import { formatDate, formatValue, listOf, plural } from "@/lib/format";
 import { countries, countriesRetrieved, countryImage, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, seriesFor } from "@/lib/snapshot";
 import { currentCards, developingCard, eventCountries, getDesk } from "@/lib/stories";
+import { Moment } from "@/components/time";
 
 export const revalidate = 900;
 export const dynamicParams = false;
@@ -56,7 +57,7 @@ export default async function CountryPage({ params }: Params) {
       <PageHead title={c.name} intro={c.overview?.description ? `${c.overview.description}${c.capital[0] ? `. Capital: ${listOf(c.capital)}` : ""}.` : undefined} crumbs={[["World map", "/map"], [c.region, "/map#countries"]]}
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
         art={<Picture image={image} alt={image?.caption ?? `Scene connected with ${c.name}`} country={c.iso3} caption priority />}
-        updated={`Reference text and leaders as of ${formatDate(countriesRetrieved)}.${desk.eventsAt ? ` News checked ${formatDateTime(desk.eventsAt)}.` : ""}`} />
+        updated={<>Reference text and leaders as of {formatDate(countriesRetrieved)}.{desk.eventsAt && <> News checked <Moment iso={desk.eventsAt} />.</>}</>} />
       <OnPage items={[["overview", "Overview"], ["government", "Government"], ["economy", "Economy"], ["relations", "Relations"], ["history", "History"], ["news", "News"], ["statistics", "Statistics"], ["related", "Related countries"]]} />
 
       <div className="split">
@@ -69,30 +70,30 @@ export default async function CountryPage({ params }: Params) {
               ...stats.slice(0, 2).map(({ i, p }) => [i.short, p ? `${formatValue(p[1], i.format)} (${p[0]})` : "No data"] as [string, ReactNode]),
             ]} />
           </Aside>
-          <Aside id="issues" title="Ongoing issues">{issues.length ? <LinkList items={issues.map(({ s, n }) => ({ href: developingCard(s).href, title: s.label, note: `${plural(n, "entry", "entries")} naming ${c.name}, latest ${formatDate(s.latest, true)}` }))} /> : <p className="small muted">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : `No developing story has named ${c.name} in the past four weeks.`}</p>}</Aside>
+          <Aside id="issues" title="Ongoing issues">{issues.length ? <LinkList items={issues.map(({ s, n }) => ({ href: developingCard(s).href, title: s.label, note: `${plural(n, "entry", "entries")} naming ${c.name}, latest ${formatDate(s.latest)}` }))} /> : <p className="small muted">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : `No developing story has named ${c.name} in the past four weeks.`}</p>}</Aside>
         </aside>
         <div>
           <Section id="overview" title="Overview">{wiki(c.overview, 3)}</Section>
           <Section id="government" title="Government and political system">
-            {c.leaders.length > 0 && <div style={{ marginBottom: 30 }}><dl className="leaders">{c.leaders.map((l) => <div key={l.title + l.name}><dt>{l.title}</dt><dd>{l.name}</dd></div>)}</dl><p className="small muted" style={{ marginTop: 14 }}>As listed on {formatDate(countriesRetrieved)}. Leaders can change at any time.</p></div>}
+            {c.leaders.length > 0 && <div style={{ marginBottom: "var(--sp-32)" }}><dl className="leaders">{c.leaders.map((l) => <div key={l.title + l.name}><dt>{l.title}</dt><dd>{l.name}</dd></div>)}</dl><p className="small muted" style={{ marginTop: "var(--sp-16)" }}>As listed on {formatDate(countriesRetrieved)}. Leaders can change at any time.</p></div>}
             {wiki(c.politics)}
-            <h3 style={{ margin: "34px 0 14px" }}>Next national votes</h3>
+            <h3 style={{ margin: "var(--sp-32) 0 var(--sp-16)" }}>Next national votes</h3>
             <ElectionCalendar iso3={c.iso3} limit={4} compact />
           </Section>
           <Section id="economy" title="Economy and major industries">
             {wiki(c.economy)}
-            {perPerson && <div style={{ marginTop: 34 }}><CountryChart indicator={perPerson} isos={[c.iso3, "WLD"]} title={`GDP per person, ${c.name} and the world`} /></div>}
-            <div style={{ marginTop: 26 }}><Notice title="Itemized exports and imports are not connected yet.">For trade by product, see <a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>World Integrated Trade Solution</a>.</Notice></div>
+            {perPerson && <div style={{ marginTop: "var(--sp-32)" }}><CountryChart indicator={perPerson} isos={[c.iso3, "WLD"]} title={`GDP per person, ${c.name} and the world`} /></div>}
+            <div style={{ marginTop: "var(--sp-24)" }}><Notice title="Itemized exports and imports are not connected yet.">For trade by product, see <a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>World Integrated Trade Solution</a>.</Notice></div>
           </Section>
           <Section id="relations" title="International relationships">
             {wiki(c.foreign)}
-            <h3 style={{ margin: "34px 0 8px" }}>Organizations and groups</h3>
+            <h3 style={{ margin: "var(--sp-32) 0 var(--sp-8)" }}>Organizations and groups</h3>
             <p className="inline-links">{c.unMember && <Link href="/profiles/united-nations">United Nations</Link>}{member.map((g) => <Link key={g.slug} href={g.profile ? `/profiles/${g.profile}` : `/map#group-${g.slug}`}>{g.name}</Link>)}</p>
-            <p className="small muted" style={{ marginTop: 10 }}>{!c.unMember && `${c.name} is not a UN member state. `}Covers the UN and 12 major groups, checked {formatDate(MEMBERSHIPS_CHECKED)}. It is not a full list.</p>
+            <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>{!c.unMember && `${c.name} is not a UN member state. `}Covers the UN and 12 major groups, checked {formatDate(MEMBERSHIPS_CHECKED)}. It is not a full list.</p>
           </Section>
           <Section id="history" title="History">
             {wiki(c.history)}
-            {past.length > 0 && <><h3 style={{ margin: "34px 0 6px" }}>Events in Worldview&rsquo;s timelines</h3><ol className="agenda" style={{ marginTop: 16 }}>{past.slice(0, 14).map((e) => <li key={`${e.timeline.slug}/${e.slug}`}><span className="d">{e.date.slice(0, 4)}</span><span><Link href={`/history/${e.timeline.slug}/${e.slug}`}><strong>{e.title}</strong></Link><span className="t">{e.timeline.title}</span></span></li>)}</ol></>}
+            {past.length > 0 && <><h3 style={{ margin: "var(--sp-32) 0 var(--sp-8)" }}>Events in Worldview&rsquo;s timelines</h3><ol className="agenda" style={{ marginTop: "var(--sp-16)" }}>{past.slice(0, 14).map((e) => <li key={`${e.timeline.slug}/${e.slug}`}><span className="d">{e.date.slice(0, 4)}</span><span><Link href={`/history/${e.timeline.slug}/${e.slug}`}><strong>{e.title}</strong></Link><span className="t">{e.timeline.title}</span></span></li>)}</ol></>}
           </Section>
         </div>
       </div>
@@ -122,7 +123,7 @@ export default async function CountryPage({ params }: Params) {
               </table>
             </div>
             <p className="source"><WorldBankSource indicator={stats[0]!.i} /> World figures are totals for population and GDP, and averages for the rest. Each line has its own scale.</p>
-            {charts.length > 0 && <div className="halves" style={{ marginTop: 52 }}>{charts.map((i) => <CountryChart key={i.slug} indicator={i} isos={[c.iso3]} />)}</div>}
+            {charts.length > 0 && <div className="halves" style={{ marginTop: "var(--sp-48)" }}>{charts.map((i) => <CountryChart key={i.slug} indicator={i} isos={[c.iso3]} />)}</div>}
           </>
         ) : <Notice title="The World Bank publishes no series for this country." />}
       </Section>

@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { LinkList, OnPage, PageHead, Section } from "@/components/ui";
 import { dataProviders, notConnected, publishers } from "@/content/sources";
-import { formatDate, formatDateTime, plural } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { getAllUsSeries, getExecutiveOrders, getMedicalResearch, getNews, getPreprints, getRecentBills } from "@/lib/public-data";
 import { countriesRetrieved, indicatorData, site } from "@/lib/snapshot";
 import { getDesk } from "@/lib/stories";
+import { Moment } from "@/components/time";
 
 export const metadata: Metadata = { title: "Sources and methods", description: "Where Worldview's information comes from, how stories are grouped, what is updated when, and what the site cannot do." };
 export const revalidate = 900;
@@ -13,12 +15,12 @@ export default async function SourcesPage() {
   const [news, desk, us, orders, bills, medical, preprints] = await Promise.all([getNews(), getDesk(), getAllUsSeries(), getExecutiveOrders(), getRecentBills(), getMedicalResearch(), getPreprints("technology")]);
   const usDown = us.filter((s) => !s.result.ok || s.result.data.saved);
   const usCopy = us.flatMap((s) => (s.result.ok && s.result.data.saved ? [s.result.fetchedAt] : [])).sort()[0];
-  const state = (r: { ok: boolean; reason?: string; fetchedAt?: string }) => (r.ok ? `Responding${r.fetchedAt ? `, checked ${formatDateTime(r.fetchedAt)}` : ""}` : `Not responding. ${r.reason ?? ""}`);
-  const live: Record<string, string> = {
-    "Wikipedia Current Events portal": desk.eventsAt ? `Responding, checked ${formatDateTime(desk.eventsAt)}` : `Not responding. ${desk.eventsError ?? ""}`,
+  const state = (r: { ok: boolean; reason?: string; fetchedAt?: string }) => (r.ok ? <>Responding{r.fetchedAt && <>, checked <Moment iso={r.fetchedAt} /></>}</> : `Not responding. ${r.reason ?? ""}`);
+  const live: Record<string, ReactNode> = {
+    "Wikipedia Current Events portal": desk.eventsAt ? <>Responding, checked <Moment iso={desk.eventsAt} /></> : `Not responding. ${desk.eventsError ?? ""}`,
     "Wikipedia articles": `Snapshot of ${formatDate(site.retrieved)}. Countries ${formatDate(countriesRetrieved)}`, "Wikimedia Commons": `Credits recorded ${formatDate(site.retrieved)}`,
     "World Bank, World Development Indicators": `Snapshot of ${formatDate(indicatorData.retrieved)}, through ${indicatorData.via}`,
-    "FRED, Federal Reserve Bank of St. Louis": usDown.length ? `${us.length - usDown.length} of ${us.length} series responding${usCopy ? `. ${usDown.length === us.length ? "All" : "The rest"} show the copy saved ${formatDateTime(usCopy)}` : ""}` : `All ${us.length} series responding`,
+    "FRED, Federal Reserve Bank of St. Louis": usDown.length ? <>{us.length - usDown.length} of {us.length} series responding{usCopy && <>. {usDown.length === us.length ? "All" : "The rest"} show the copy saved <Moment iso={usCopy} /></>}</> : `All ${us.length} series responding`,
     "Federal Register": state(orders), "Congress.gov": state(bills), arXiv: state(preprints), PubMed: state(medical), "Natural Earth and US Census Bureau": "Bundled",
   };
   return (
@@ -46,11 +48,11 @@ export default async function SourcesPage() {
         <h2 id="pictures">How pictures are chosen</h2>
         <p>News stories use licensed pictures of the event, or a labeled file photo of someone or something the headline names. Archive pictures of an event taken more than about a year before it are left out, as are satellite plates and collages. When nothing suitable exists, the story appears without a picture, or with a map of the country on its own page.</p>
       </div>
-      <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? `Each feed is read again after 10 minutes, when the site is visited, and by a scheduled job. Most were last read by ${formatDateTime(news.checkedAt)}.` : "No feed has responded yet."}>
+      <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? <>Each feed is read again after 10 minutes, when the site is visited, and by a scheduled job. Most were last read by <Moment iso={news.checkedAt} />.</> : "No feed has responded yet."}>
         <div className="table-wrap folds" tabIndex={0} role="region" aria-label="Publisher feeds">
           <table>
             <thead><tr><th scope="col">Publisher</th><th scope="col">Based in</th><th scope="col">Type</th><th scope="col">About</th><th scope="col">Status</th></tr></thead>
-            <tbody>{publishers.map((p) => { const s = news.status.filter((x) => x.publisherId === p.id); const up = s.filter((x) => x.ok); const read = up.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort()[0]; const old = s.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort().at(-1); return <tr key={p.id}><th scope="row"><a href={p.home}>{p.name}</a></th><td data-label="Based in:">{p.based}</td><td data-label="Type:">{p.category}</td><td style={{ minWidth: 240 }}>{p.about}{p.terms && <> <a href={p.terms.url}>{p.terms.note}</a>.</>}</td><td data-label="Status:">{up.length ? `${up.some((x) => x.state === "stale") ? "Showing an older copy" : "Responding"}, ${plural(up.reduce((n, x) => n + x.items, 0), "item")}, read ${formatDateTime(read!)}${up.length < s.length ? `. ${s.length - up.length} of ${s.length} feeds not responding` : ""}` : `Not responding. ${s[0]?.reason ?? ""}${old ? `. Last read ${formatDateTime(old)}` : ""}`}</td></tr>; })}</tbody>
+            <tbody>{publishers.map((p) => { const s = news.status.filter((x) => x.publisherId === p.id); const up = s.filter((x) => x.ok); const read = up.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort()[0]; const old = s.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort().at(-1); return <tr key={p.id}><th scope="row"><a href={p.home}>{p.name}</a></th><td data-label="Based in:">{p.based}</td><td data-label="Type:">{p.category}</td><td style={{ minWidth: 240 }}>{p.about}{p.terms && <> <a href={p.terms.url}>{p.terms.note}</a>.</>}</td><td data-label="Status:">{up.length ? <>{up.some((x) => x.state === "stale") ? "Showing an older copy" : "Responding"}, {plural(up.reduce((n, x) => n + x.items, 0), "item")}, read <Moment iso={read!} />{up.length < s.length && `. ${s.length - up.length} of ${s.length} feeds not responding`}</> : <>Not responding. {s[0]?.reason}{old && <>. Last read <Moment iso={old} /></>}</>}</td></tr>; })}</tbody>
           </table>
         </div>
         <p className="source">Only headlines, short summaries, dates and links are used. Articles and photographs stay with their publishers. The one exception is NASA, which allows its own photographs to be reused with credit.</p>
@@ -76,7 +78,7 @@ export default async function SourcesPage() {
         <p>Charts show figures as the source published them. Missing years are left out, never estimated. Each chart has a table with its exact values.</p>
         <p>Polling averages are not shown. If they are added, each poll will name its pollster, field dates and sample size.</p>
         <h2 id="corrections">Corrections and changes</h2>
-        <p>{news.recordingSince ? <>A scheduled job reads every feed about four times an hour and compares it with a saved record that began {formatDateTime(news.recordingSince)}. The record was last saved {formatDateTime(news.recordedAt!)}.</> : <>A scheduled job is set up to read every feed about four times an hour and compare it with a saved record. No record could be read just now, so changes are not being shown.</>} It keeps headlines, links, times and casualty counts for seven days, and not publishers&rsquo; summaries.</p>
+        <p>{news.recordingSince ? <>A scheduled job reads every feed about four times an hour and compares it with a saved record that began <Moment iso={news.recordingSince} />. The record was last saved <Moment iso={news.recordedAt!} />.</> : <>A scheduled job is set up to read every feed about four times an hour and compare it with a saved record. No record could be read just now, so changes are not being shown.</>} It keeps headlines, links, times and casualty counts for seven days, and not publishers&rsquo; summaries.</p>
         <p>When a publisher rewords a headline, changes a number of people killed or injured, or marks a report as corrected, the earlier version is kept for 90 days on the story and on the <a href="/corrections">corrections page</a>. Changes inside the full article cannot be seen. Factual corrections to Worldview&rsquo;s own text are listed on the same page.</p>
         <p>If a feed stops answering, its earlier headlines stay available with their original times. News that was last read more than three hours ago carries a notice.</p>
       </div>

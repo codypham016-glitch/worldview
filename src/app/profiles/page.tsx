@@ -32,7 +32,7 @@ export default async function Profiles({ searchParams }: { searchParams: Promise
         <ul className="chips" aria-label="Type">{chip("All types", link(hub?.slug ?? "", ""), !group)}{GROUPS.map((g) => chip(g.label, link(hub?.slug ?? "", g.id), group === g))}</ul>
       </nav>
       {shown.length === 0 && <p className="section">No profile matches both filters. <Link href="/profiles">Show all</Link></p>}
-      <div className="section" style={{ paddingTop: 44 }}>
+      <div className="section" style={{ paddingTop: "var(--sp-48)" }}>
         <PeopleGroups heading="h2" groups={shown.map(({ g, list }) => ({ title: g.label, note: plural(list.length, "profile"), items: list }))} />
         <ImageCreditsLink />
       </div>

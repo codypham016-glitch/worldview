@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { usIndicators } from "@/content/indicators";
-import { readingNote } from "@/lib/format";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ReadingNote } from "@/components/time";
 
 vi.mock("server-only", () => ({}));
 beforeEach(() => { vi.resetModules(); });
@@ -28,6 +30,7 @@ it("prefers what FRED says now over the saved copy", async () => {
   expect(res.fetchedAt).toBe("2026-12-24T12:00:00.000Z");
 });
 it("never describes a saved copy as freshly checked", () => {
-  expect(readingNote("2026-12-24T12:00:00Z")).toMatch(/^Checked 24 Dec/);
-  expect(readingNote("2026-12-24T12:00:00Z", true)).toMatch(/did not answer.*saved 24 Dec/);
+  const note = (saved?: boolean) => renderToStaticMarkup(createElement(ReadingNote, { iso: "2026-12-24T12:00:00Z", saved })).replace(/<[^>]+>/g, "");
+  expect(note()).toMatch(/^Checked 24 Dec/);
+  expect(note(true)).toMatch(/did not answer.*saved 24 Dec/);
 });

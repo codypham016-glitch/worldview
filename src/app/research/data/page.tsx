@@ -29,7 +29,7 @@ export default async function Data({ searchParams }: { searchParams: Promise<Rec
           </table>
         </div>
         {ready[0] && <p className="source"><WorldBankSource indicator={ready[0]} /> Money is in current US dollars.</p>}
-        {waiting.length > 0 && <div style={{ marginTop: 18 }}><Notice title={`${waiting.length} more measures are defined but have no data yet.`}>{waiting.map((i) => i.name).join(", ")}. They fill in when the World Bank data is next refreshed.</Notice></div>}
+        {waiting.length > 0 && <div style={{ marginTop: "var(--sp-16)" }}><Notice title={`${waiting.length} more measures are defined but have no data yet.`}>{waiting.map((i) => i.name).join(", ")}. They fill in when the World Bank data is next refreshed.</Notice></div>}
       </Section>
       <Section title="More data">
         <Columns at="minmax(0, 7fr) minmax(0, 5fr)">

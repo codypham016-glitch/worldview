@@ -21,7 +21,7 @@ type Panel = "menu" | "search" | "explore";
 const subscribe = (cb: () => void) => { const o = new MutationObserver(cb); o.observe(document.documentElement, { attributeFilter: ["data-theme"] }); return () => o.disconnect(); };
 
 function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "dark", () => true);
+  const dark = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "dark", () => false);
   return (
     <button type="button" className="icon-btn" aria-label={dark ? "Use light theme" : "Use dark theme"} onClick={() => {
       const next = dark ? "light" : "dark";
@@ -53,10 +53,10 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
   const opener = (id: Panel, controls: string) => ({ ref: (el: HTMLButtonElement | null) => { openers.current[id] = el; }, type: "button" as const, "aria-expanded": panel === id, "aria-controls": controls, onClick: () => setPanel(panel === id ? null : id) });
 
   return (
-    <header className="site-header on-navy" ref={header}>
+    <header className="site-header" ref={header}>
       <div className="wrap bar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link className="brand" href="/"><img src="/brand/worldview-logo.webp" alt="Worldview home" width={560} height={143} fetchPriority="high" /></Link>
+        <Link className="brand wordmark" href="/" aria-label="Worldview home"><img src="/brand/globe.webp" alt="" width={32} height={32} />Worldview</Link>
         <nav className="main-nav" aria-label="Main">
           <ul>
             {NAV.map(([label, href, within]) => (
@@ -76,7 +76,7 @@ export function SiteHeader({ subjects }: { subjects: HeaderSubject[] }) {
         </div>
       </div>
       <div id="site-search" className="sheet" hidden={panel !== "search"} style={{ overflow: "visible" }}>
-        {panel === "search" && <div className="wrap" style={{ paddingBlock: 20 }}><SearchBox autoFocus label="Search the whole site" onNavigate={() => setPanel(null)} /></div>}
+        {panel === "search" && <div className="wrap" style={{ paddingBlock: "var(--sp-24)" }}><SearchBox autoFocus label="Search the whole site" onNavigate={() => setPanel(null)} /></div>}
       </div>
       <nav id="site-explore" className="sheet" aria-label="Explore" hidden={panel !== "explore"}>
         <div className="wrap">

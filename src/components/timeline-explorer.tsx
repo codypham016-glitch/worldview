@@ -65,7 +65,7 @@ export function TimelineExplorer({ items, topics, today, order = "asc" }: { item
         <div className="field"><label htmlFor="tl-decade">Decade</label><select id="tl-decade" value={decade} onChange={(e) => { setDecade(e.target.value); setSpan("all"); }}><option value="all">Any decade</option>{decades.map((d) => <option key={d} value={d}>{d}s</option>)}</select></div>
         <button type="button" className="btn quiet" aria-pressed={turningOnly} onClick={() => setTurning(!turningOnly)}>Turning points only</button>
       </div>
-      <p className="small muted" role="status" style={{ marginBottom: 6 }}>{shown.length === 0 ? "No events match. Widen the period or choose another decade." : `${shown.length} of ${items.length} events${!strip && shown.length > limit ? `, showing ${limit}` : ""}`}</p>
+      <p className="small muted" role="status" style={{ marginBottom: "var(--sp-8)" }}>{shown.length === 0 ? "No events match. Widen the period or choose another decade." : `${shown.length} of ${items.length} events${!strip && shown.length > limit ? `, showing ${limit}` : ""}`}</p>
 
       {strip && current && (
         <>
@@ -73,7 +73,7 @@ export function TimelineExplorer({ items, topics, today, order = "asc" }: { item
             <svg viewBox={`0 0 ${width} 76`} height="76" aria-hidden="true">
               <line x1="0" x2={width} y1="54" y2="54" stroke="var(--axis)" />
               {ticks.map((y) => <g key={y}><line x1={scale(y)} x2={scale(y)} y1="50" y2="58" stroke="var(--axis)" /><text x={scale(y)} y="74" textAnchor={scale(y) < 20 ? "start" : scale(y) > width - 20 ? "end" : "middle"}>{y}</text></g>)}
-              {chrono.map((c, i) => <path key={c.id} d={`M${spots[i]} 24V34L${scale(time(c.date))} 46V54`} fill="none" stroke={c === current ? "var(--ink)" : "var(--line-2)"} strokeWidth={c === current ? 2 : 1} />)}
+              {chrono.map((c, i) => <path key={c.id} d={`M${spots[i]} 24V34L${scale(time(c.date))} 46V54`} fill="none" stroke={c === current ? "var(--text)" : "var(--text-muted)"} strokeWidth={c === current ? 2 : 1} />)}
             </svg>
             <div className="strip-dots">
               {chrono.map((c, i) => <button key={c.id} type="button" className={c.turning ? "turn" : ""} style={{ left: spots[i] }} aria-pressed={c === current} aria-label={`${c.date.slice(0, 4)}: ${c.title}`} title={`${c.date.slice(0, 4)}: ${c.title}`} onClick={() => setPicked(c.id)} />)}
@@ -85,7 +85,7 @@ export function TimelineExplorer({ items, topics, today, order = "asc" }: { item
             <p>{current.summary}</p>
             <p><Link href={current.href}>Read about this event</Link></p>
           </div>
-          <p className="small muted" style={{ margin: "8px 0 24px" }}>Larger dots are turning points. Choose a dot to read about it, or open the full list.</p>
+          <p className="small muted" style={{ margin: "var(--sp-8) 0 var(--sp-24)" }}>Larger dots are turning points. Choose a dot to read about it, or open the full list.</p>
         </>
       )}
 
@@ -102,7 +102,7 @@ export function TimelineExplorer({ items, topics, today, order = "asc" }: { item
           </li>
         ))}
       </ol></List>
-      {!strip && shown.length > limit && <p style={{ marginTop: 22 }}><button type="button" className="btn quiet" onClick={() => setLimit(limit + PAGE * 2)}>Show more events</button></p>}
+      {!strip && shown.length > limit && <p style={{ marginTop: "var(--sp-24)" }}><button type="button" className="btn quiet" onClick={() => setLimit(limit + PAGE * 2)}>Show more events</button></p>}
     </div>
   );
 }
