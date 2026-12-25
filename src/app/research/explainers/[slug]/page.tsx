@@ -35,7 +35,7 @@ export default async function ExplainerPage({ params }: Params) {
     return us ? [<UsChart key={slug} indicator={us} />] : c && hasIndicator(c.code) ? [<CountryChart key={slug} indicator={c} isos={["USA", "CHN", "DEU", "JPN"]} />] : [];
   });
   return (
-    <div className="wrap">
+    <div className="wrap library">
       <PageHead title={x.title} intro={x.question} crumbs={[["Data", "/research"], [hub.name, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read. AI-assisted, not reviewed by a subject expert.${x.check ? ` Compared by AI with original sources on ${formatDate(x.check.on)}: ${x.check.covers}. The rest has not been compared yet.` : " Not yet compared with original sources."}`}
         actions={<SaveButton item={{ key: `explainer:${x.slug}`, href: `/research/explainers/${x.slug}`, title: x.title, type: "Explainer" }} />} />
       {timeline && <div style={{ paddingBottom: "var(--sp-48)" }}><HistoryLine points={pointsOf(timeline, 5)} now={<Link href={`/history/${timeline.slug}`}>Full timeline: {timeline.title}</Link>} /></div>}

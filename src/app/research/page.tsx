@@ -23,20 +23,23 @@ export default async function Research() {
   const lead = explainers.find((x) => x.slug === "large-language-models") ?? explainers[0]!;
   const mortality = getIndicator("child-mortality")!;
   return (
-    <div className="wrap">
+    <div className="wrap library">
       <SectionTabs of="Data" current="/research" />
       <PageHead title="Research library" intro="Explore the ideas and evidence behind the news." />
-      <nav className="jump" aria-label="Browse the library">{[["Explainers", "#explainers"], ["Timelines", "/history"], ["Data", "/research/data"], ["Papers", "/research/papers"]].map(([name, href]) => <Link key={href} className="chip" href={href!}>{name}</Link>)}</nav>
+      <nav className="shelf-marks" aria-label="Browse the library">{([["Explainers", "#explainers", explainers.length], ["Timelines", "/history", timelines.length], ["Data", "/research/data", charted.length], ["Papers", "/research/papers", papers.length]] as const).map(([name, href, n]) => <Link key={href} href={href}>{name}<span>{n}</span></Link>)}</nav>
       <Section id="explainers" title="Start with a question">
-        <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
-          <article className="story feature lead-explainer">
-            <h3 className="headline"><Link href={`/research/explainers/${lead.slug}`}>{lead.question}</Link></h3>
-            <p className="report-text">{firstSentences(lead.parts.overview, 3)}</p>
-            <div className="meta"><strong>{lead.title}</strong><span>{readingMinutes(lead)} min read</span></div>
-            <p><Link className="btn" href={`/research/explainers/${lead.slug}`}>Read the explainer</Link></p>
-          </article>
-          <ul className="list">{explainers.filter((x) => x !== lead).map((x) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3><div className="meta"><strong>{x.title}</strong><span>{readingMinutes(x)} min read</span></div></li>)}</ul>
-        </Columns>
+        <ul className="catalogue">
+          {[lead, ...explainers.filter((x) => x !== lead)].map((x) => (
+            <li key={x.slug} className={x === lead ? "first" : undefined}>
+              <div>
+                <h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3>
+                {x === lead && <p className="report-text">{firstSentences(x.parts.overview, 3)}</p>}
+              </div>
+              <p>{x.title}</p>
+              <p>{readingMinutes(x)} min</p>
+            </li>
+          ))}
+        </ul>
         <div className="sub">
           <h3 className="column-title">Answered by a timeline</h3>
           <p className="inline-links">{timelines.filter((t) => !explainers.some((x) => x.timeline === t.slug)).slice(0, 6).map((t) => <Link key={t.slug} href={`/history/${t.slug}`}>{questionFor(t)}</Link>)}</p>

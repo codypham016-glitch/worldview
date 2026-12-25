@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "AI model directory", description: "N
 export default function Models() {
   const newest = models.reduce((a, m) => (m.released > a ? m.released : a), "");
   return (
-    <div className="wrap">
+    <div className="wrap library">
       <PageHead title="AI model directory" intro="Notable releases, newest first." crumbs={[["Data", "/research"], ["AI & technology", "/explore/technology"]]} updated={`Latest release listed: ${formatDate(newest)}`} />
       <ModelTable />
       <div className="section" style={{ paddingTop: "var(--sp-24)" }}><Notice title="This list is maintained by hand.">New models appear often, so recent releases may be missing. Capabilities are described by their developers unless a paper is linked.</Notice></div>

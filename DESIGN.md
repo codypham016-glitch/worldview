@@ -14,8 +14,9 @@ Each page has one lead, and size falls with importance. Never set two neighbors 
 
 | Rank | Size | Used for |
 | --- | --- | --- |
-| Homepage lead | `--h-lead`, 44px | The top stories, and nothing else on the site |
-| Page title | `--h-page`, 40px | The `h1` in `PageHead` and on story pages |
+| Homepage lead | `--h-lead`, 48px | The top stories |
+| Story and research title | `--h-story`, 48px | The `h1` of a story, and of pages in `.library` |
+| Page title | `--h-page`, 40px | The `h1` in `PageHead`. A country name is 64px on its own land |
 | Section | `--fs-28`, 2px rule | Parts that tell the story: news, comparison, history, statistics. The bands of the homepage use the same size without the rule |
 | Reference section | `--fs-21`, 1px rule | `<Section reference>`: lists to look things up in, such as directories, topics and sources |
 | Story headline | 24px, 20px or `--fs-17` | Compared headlines, then lists and the live feed, then side columns. All cards in one row share a size |
@@ -34,7 +35,7 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 ## Color
 
 - Ivory paper (`#f7f6f1`), navy ink and deep ocean (`#071a2c`). `.ocean` stands behind the header, page openings, the globe and the footer, the same in both themes. `.mist` is the pale ground for figures.
-- `--sun` yellow is the one bold color. It marks a place on a map, the main button and the current page. Do not use it for decoration.
+- `--sun` yellow is the one bold color. It marks a place on a map, the main button and the current page. Do not use it for decoration. The one large yellow surface on the site is the explainer on the homepage (`.sunlit`).
 - `--c1` to `--c5` are for charts only, in that order. Map shades are `--s1` to `--s6`. Missing data is hatched, never the lowest shade.
 - Color never carries meaning alone. Check both themes.
 
@@ -49,12 +50,19 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 - `/map` is the atlas: a globe or a flat map, one layer at a time, with the chosen country beside it. Every value is also in a table.
 - The homepage globe turns only when a reader points at a story. Everything on it is also in the list beside it.
 
-## Pages
+## Each kind of page has its own character
 
-- Homepage: Today's briefing, Across newsrooms, World at a glance, Understand the background. A section with nothing to show is left out. No date or "Updated" line there.
-- Live: one feed in time order with small filters. Ongoing stories sit beside it.
-- Story: one column of 720px. Briefing, coverage comparison, timeline, related evidence, then sources.
+The tokens, type and spacing are shared. The composition is not. Do not give two kinds of page the same opening.
+
+- **Homepage, expressive.** The place in the news fills the opening from edge to edge (`<Picture wide>`), with the headline on the darkened land at the left. Then a line of further stories, the comparison set large with the newsrooms at the left, the globe rising out of the left edge, and one question in full sun beside a chart. Sections: Today's briefing, Across newsrooms, World at a glance, Understand the background. A section with nothing to show is left out. No date or "Updated" line there.
+- **Story, quiet paper.** `StoryTop` sets the headline on paper, not on the ocean, then one wide picture, then a column of 720px without rules between its parts. Briefing, coverage comparison, timeline, related evidence, then sources. What it connects to stands at the side.
+- **Atlas, immersive.** On `/map` the globe takes the screen, with its tools at the left and the chosen country at the right. A country page opens on its own land.
+- **Research, precise.** Pages in `.library` are a catalogue on paper: section names in the margin, entries on one edge, thin rules, counts and reading times lined up.
+- **History, one scale of time.** `Ages` draws every timeline on one axis. Each light is a real event and the yellow ones are turning points. Photographs follow, one large and four small, never drawings among them.
+- **Live, a ledger.** Filters sit in the band at the top and times run down one edge. Ongoing stories sit beside it.
 - Header: Today, Live, Explore, Map, Research, Saved, then search and theme.
+
+The panoramas are `public/earth/{iso}-wide.webp`, made by `scripts/build-maps.ts` with the country to the right. Below 861px the ordinary picture is used. The gradients over them are there for the contrast of the words, not as decoration.
 
 ## Comparison and evidence
 
