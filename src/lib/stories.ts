@@ -9,6 +9,7 @@ import type { CardData } from "./card";
 import { headlineOf } from "./front";
 import { classify, confidentHubs, countriesIn, hubScores, hubsForCategory } from "./classify";
 import { clusterArticles, prominence, rankClusters, type StoryCluster } from "./cluster";
+import { countryBases } from "./countries-base";
 import { developingStories, groupPublishers, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
 import { getNews } from "./public-data";
 import { shared } from "./shared";
@@ -150,6 +151,19 @@ const sameSubject = (name: string, about: string, report: string) => {
   const own = new Set(tokens(name)), words = new Set(tokens(about));
   return new Set(tokens(report).filter((w) => w.length > 3 && !own.has(w) && words.has(w))).size >= 2;
 };
+
+/** Holidays and days of the calendar, by name or by how their page opens. They say when something happened, not what it is about. */
+const CALENDAR = /^(?:Christmas(?: Day| Eve)?|New Year[’']s (?:Day|Eve)|Thanksgiving|Easter|Halloween|Hanukkah|Ramadan|Diwali|Passover|Eid al-\w+|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/;
+const HOLIDAY = /\b(?:holiday|day of observance|religious festival)\b/i;
+/**
+ * Whether a page can explain a story. A holiday, a whole country or the newsroom itself only sets the scene: readers
+ * know it already, or it has a page of its own, and a paragraph on it says nothing about the news.
+ */
+export function explains(page: { title: string; description?: string | null; intro: string }): boolean {
+  const opening = page.intro.split(/(?<=[.!?])\s/)[0]!, name = page.title.toLowerCase();
+  if (CALENDAR.test(page.title) || HOLIDAY.test(`${page.description ?? ""} ${opening}`)) return false;
+  return !countryBases.some((c) => c.name.toLowerCase() === name) && !publishers.some((p) => p.name.toLowerCase() === name);
+}
 
 export const topicArticle = (e: CurrentEvent) => [...e.topics].reverse().find((t) => t.article)?.article;
 
@@ -302,11 +316,11 @@ export async function contextFor(desk: Desk, c: StoryCluster): Promise<StoryCont
   const p = profilesFor(c.lead.title)[0];
   if (p) return { title: `Why ${p.name} matters`, text: p.why, href: `/profiles/${p.slug}`, label: `Profile: ${p.name}` };
   // Otherwise, what the first person, place or thing named in the headline is.
-  const names = namesIn(c.lead.title).slice(0, 4).sort();
+  const names = namesIn(c.lead.title).slice(0, 4);
   if (!names.length) return undefined;
-  const found = await getArticles(names.join("|"));
+  const found = await getArticles([...names].sort().join("|"));
   const report = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
-  const about = names.map((n) => ({ n, a: found.get(n) })).find(({ n, a }) => a && sameSubject(n, `${a.description ?? ""} ${a.intro}`, report))?.a;
+  const about = names.map((n) => ({ n, a: found.get(n) })).find(({ n, a }) => a && explains(a) && sameSubject(n, `${a.description ?? ""} ${a.intro}`, report))?.a;
   const text = about && sentences(cleanIntro(about.intro).split(/\n+/)[0]!, 340);
   return text && text.length <= 420 ? { title: `Background: ${about!.title}`, text, href: `/search?q=${encodeURIComponent(about!.title)}`, label: `More on Worldview about ${about!.title}`, source: { name: "Wikipedia", url: about!.url } } : undefined;
 }
