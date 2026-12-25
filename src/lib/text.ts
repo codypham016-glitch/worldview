@@ -88,3 +88,19 @@ export const creditName = (artist: string) => (/^unknown author/i.test(artist) ?
 const MONTH = /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/;
 /** Lower-cases the first letter for use inside a sentence, except in names of months. */
 export const inSentence = (s: string) => (MONTH.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
+/** The first sentences of a text, never more than `words` words. Initials and titles such as "U.S." or "St." do not end a sentence. */
+export function firstSentences(text: string, count = 2, words = 110): string {
+  const flat = text.replace(/\s+/g, " ").trim(), out: string[] = [];
+  let from = 0;
+  for (const m of flat.matchAll(/[.!?]["”’)]*(?=\s+["“(]?[\p{Lu}\d])/gu)) {
+    const end = m.index + m[0].length;
+    if (/(?:\b\p{Lu}|\b(?:St|Mt|Dr|Mr|Mrs|Ms|Jr|Sr|No|Gen|Lt|ca?|approx|etc|vs))\.$/u.test(flat.slice(from, m.index + 1))) continue;
+    out.push(flat.slice(from, end).trim());
+    from = end;
+    if (out.length === count) break;
+  }
+  if (out.length < count && from < flat.length) out.push(flat.slice(from).trim());
+  const kept = out.join(" ").split(" ");
+  return kept.length > words ? `${kept.slice(0, words).join(" ")}…` : kept.join(" ");
+}

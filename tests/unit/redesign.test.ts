@@ -1,3 +1,4 @@
+import { firstSentences } from "@/lib/text";
 import { publisherAlias } from "@/content/sources";
 import type { HubSlug } from "@/content/types";
 import { describe, expect, it } from "vitest";
@@ -101,4 +102,12 @@ describe("subject labels", () => {
   it("names each publisher once", () => {
     expect(["DW", "Deutsche Welle", "BBC", "BBC News", "Reuters"].map(publisherAlias)).toEqual(["Deutsche Welle", "Deutsche Welle", "BBC News", "BBC News", "Reuters"]);
   });
+});
+
+it("keeps the first sentences whole, past initials and short titles", () => {
+  const text = "The U.S. Congress meets in Washington, D.C. It has two chambers. Each state sends two senators.";
+  expect(firstSentences("France is a country. Its capital is Paris. It borders Spain.")).toBe("France is a country. Its capital is Paris.");
+  expect(firstSentences(text, 1)).toContain("The U.S. Congress meets in Washington, D.C.");
+  expect(firstSentences("Only one sentence here.")).toBe("Only one sentence here.");
+  expect(firstSentences(Array(200).fill("word").join(" ")).split(" ")).toHaveLength(110);
 });
