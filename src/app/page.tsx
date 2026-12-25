@@ -55,7 +55,7 @@ export default async function Home() {
         {lead ? (
           <>
             <LeadStory front card={lead} marker={!first || continues(desk, first.story) ? <Developing /> : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
-            {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} heading="h2" /></li>)}</ol>}
+            {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="row" heading="h2" /></li>)}</ol>}
           </>
         ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}
       </div>

@@ -24,21 +24,21 @@ export function Credit({ image }: { image: ImageInfo }) {
   );
 }
 
-export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; country?: string; ratio?: string; sizes?: string; priority?: boolean; caption?: boolean; contain?: boolean; pictured?: string;
+export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; country?: string; ratio?: string; sizes?: string; priority?: boolean; caption?: boolean; contain?: boolean;
   /** Leaves the credit out where it would not fit. The page must then link to the credits list. */
   quiet?: boolean }
 
 /**
- * Licensed photograph with its credit. Without one, a locator map of the country the
- * story is about, then the category illustration. Stock photos are never used as filler.
+ * A photograph of the subject itself, with its credit. Without one, a locator map of the country the
+ * story is about, then the category illustration. File photos are never used as filler.
  */
-export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, pictured, quiet }: PictureProps) {
+export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, quiet }: PictureProps) {
   const motif = <Motif hub={hub} />;
   const locator = country ? <SafeImage src={`/locator/${country.toLowerCase()}`} alt="" width={640} height={400} fallback={motif} priority={priority} /> : motif;
   return (
     <figure className={`media${contain ? " contain" : ""}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image
-        ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{pictured ? `File photo: ${pictured}. ` : caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
+        ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
         : <span className="frame">{locator}</span>}
     </figure>
   );

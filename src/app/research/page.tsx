@@ -2,28 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { Columns } from "@/components/front";
-import { Picture } from "@/components/media";
 import { LinkList, PageHead, Section, SectionTabs } from "@/components/ui";
 import { explainers, readingMinutes } from "@/content/explainers";
 import { countryIndicators, getIndicator } from "@/content/indicators";
 import { models, papers, reports } from "@/content/library";
-import { getTimeline, questionFor, timelines } from "@/content/timelines";
+import { questionFor, timelines } from "@/content/timelines";
 import { plural } from "@/lib/format";
 import { getMedicalResearch, getPreprints } from "@/lib/public-data";
-import { hasIndicator, imageFor } from "@/lib/snapshot";
+import { hasIndicator } from "@/lib/snapshot";
 import { inSentence } from "@/lib/text";
 
 export const metadata: Metadata = { title: "Research and data", description: "Explainers, landmark papers, regular reports, country statistics and new research, each linked to its original." };
 export const revalidate = 21600;
 
 const LANDMARKS = ["turing-1950", "double-helix-1953", "lemons-1970", "crispr-2012", "gravitational-waves-2016", "attention-2017"];
-/** Explainers with a photograph from the history they cover. */
-const guides = explainers.map((x) => { const t = x.timeline ? getTimeline(x.timeline) : undefined; return { x, image: t && imageFor(t.wiki) }; });
 
 export default async function Research() {
   const [medical, preprints] = await Promise.all([getMedicalResearch(), getPreprints("technology")]);
   const charted = countryIndicators.filter((i) => hasIndicator(i.code));
-  const lead = guides.find((g) => g.x.slug === "large-language-models") ?? guides[0]!;
+  const lead = explainers.find((x) => x.slug === "large-language-models") ?? explainers[0]!;
   const mortality = getIndicator("child-mortality")!;
   return (
     <div className="wrap">
@@ -32,11 +29,10 @@ export default async function Research() {
       <Section title="Start with a question">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <article className="story feature">
-            {lead.image && <Picture image={lead.image} alt={lead.image.caption ?? lead.x.title} hub={lead.x.hub} priority sizes="(max-width: 760px) 100vw, 580px" ratio="16 / 9" />}
-            <h3 className="headline"><Link href={`/research/explainers/${lead.x.slug}`}>{lead.x.question}</Link></h3>
-            <div className="meta"><strong>{lead.x.title}</strong><span>{readingMinutes(lead.x)} min read</span></div>
+            <h3 className="headline"><Link href={`/research/explainers/${lead.slug}`}>{lead.question}</Link></h3>
+            <div className="meta"><strong>{lead.title}</strong><span>{readingMinutes(lead)} min read</span></div>
           </article>
-          <ul className="list">{guides.filter((g) => g !== lead).map(({ x }) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3><div className="meta"><strong>{x.title}</strong><span>{readingMinutes(x)} min read</span></div></li>)}</ul>
+          <ul className="list">{explainers.filter((x) => x !== lead).map((x) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3><div className="meta"><strong>{x.title}</strong><span>{readingMinutes(x)} min read</span></div></li>)}</ul>
         </Columns>
         <div className="sub">
           <h3 className="column-title">Answered by a timeline</h3>

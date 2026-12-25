@@ -16,8 +16,6 @@ export interface Hub {
   /** Longer description of the subject, matched by search but not shown. */
   aka: string;
   intro: string;
-  /** Wikipedia article whose licensed photograph stands for the subject. */
-  photo: string;
   /** Durable questions that frame the subject. */
   issues: { title: string; body: string; href: string }[];
   /** Current Events portal headings that belong to this hub. */
@@ -31,7 +29,6 @@ const s = (slug: string, name: string, wiki: string, intro: string, keywords: st
 export const hubs: Hub[] = [
   {
     slug: "politics",
-    photo: "Legislature",
     name: "Politics",
     aka: "Politics and Government",
     intro: "Who holds power, how they got it and what they are doing with it. Start with an election, a court ruling or a bill, and follow it back to the rules and history behind it.",
@@ -65,7 +62,6 @@ export const hubs: Hub[] = [
   },
   {
     slug: "global-affairs",
-    photo: "International relations",
     name: "World",
     aka: "Global Affairs and International Relations",
     intro: "How countries cooperate, compete and fight. Use the map and country pages to place a headline, then the timelines to see how the situation formed.",
@@ -97,7 +93,6 @@ export const hubs: Hub[] = [
   },
   {
     slug: "business",
-    photo: "Economy of the United States",
     name: "Business",
     aka: "Business and Economics",
     intro: "Prices, jobs, trade and the companies behind them. Every indicator here comes with a definition, its history and an explanation of why it matters.",
@@ -132,7 +127,6 @@ export const hubs: Hub[] = [
   },
   {
     slug: "technology",
-    photo: "TSMC",
     name: "Technology",
     aka: "Artificial Intelligence and Technology",
     intro: "What is being built, who is building it and how it works. The model directory and timelines separate what a system does from what is claimed for it.",
@@ -166,7 +160,6 @@ export const hubs: Hub[] = [
   },
   {
     slug: "science",
-    photo: "Hubble Space Telescope",
     name: "Science",
     aka: "Science and Medicine",
     intro: "What researchers have found, how sure they are and what is still unknown. One study is rarely the last word, so research here is labeled by how far it has been checked.",

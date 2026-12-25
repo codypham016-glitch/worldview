@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Picture } from "@/components/media";
 import { Columns } from "@/components/front";
 import { LinkList, PageHead, ProfileGrid, Section, timelineLink } from "@/components/ui";
 import { hubs, plannedCategories } from "@/content/hubs";
 import { questionFor } from "@/content/timelines";
-import { imageFor } from "@/lib/snapshot";
 import { eventText, getDesk, profilesFor, timelinesFor } from "@/lib/stories";
 
 export const metadata: Metadata = { title: "Explore subjects", description: "Five subject hubs with news, history, people, data and research, and the subjects planned next." };
@@ -23,9 +21,8 @@ export default async function Explore() {
       <ul className="shelves">
         {hubs.map((h) => (
           <li key={h.slug}>
-            <Picture image={imageFor(h.photo)} alt={imageFor(h.photo)?.caption ?? h.photo} hub={h.slug} ratio="3 / 2" sizes="(max-width: 860px) 100vw, 560px" />
+            <h2 className="headline"><Link href={`/explore/${h.slug}`}>{h.name}</Link></h2>
             <div>
-              <h2 className="headline"><Link href={`/explore/${h.slug}`}>{h.name}</Link></h2>
               <p>{h.intro}</p>
               <p className="inline-links">{h.subtopics.map((t) => <Link key={t.slug} href={`/explore/${h.slug}/${t.slug}`}>{t.name}</Link>)}</p>
             </div>

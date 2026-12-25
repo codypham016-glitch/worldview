@@ -55,7 +55,6 @@ export const countries: Country[] = countryBases.map((c) => ({ ...c, ...countryD
 const byIso = new Map(countries.map((c) => [c.iso3, c]));
 export const getCountry = (iso3: string) => byIso.get(iso3.toUpperCase());
 export const countryName = (iso3: string) => byIso.get(iso3)?.name ?? iso3;
-export const countryImage = (a?: ArticleSnapshot) => (a?.image ? described(countryData.images[a.image]) : undefined);
 
 export const seriesFor = (code: string, iso3: string): Series => indicatorData.series[code]?.[iso3] ?? [];
 export const latestOf = (s: Series) => s.at(-1);

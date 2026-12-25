@@ -2,16 +2,15 @@ import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { Columns } from "@/components/front";
 import { ColumnNews, HubHead, HubHistory, Issues, Reading, References, Topics, type HubProps } from "@/components/hub-parts";
-import { Picture } from "@/components/media";
 import { ImageCreditsLink, OnPage, PeopleGroups, Section } from "@/components/ui";
 import { countryIndicators } from "@/content/indicators";
 import { profiles } from "@/content/profiles";
 import { getMedicalResearch, getPreprints } from "@/lib/public-data";
-import { hasIndicator, imageFor } from "@/lib/snapshot";
+import { hasIndicator } from "@/lib/snapshot";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
 
-/** Opens with a photograph from research itself and keeps reviewed and unreviewed findings apart. */
+/** Keeps reviewed and unreviewed findings apart. */
 export async function ScienceHub(props: HubProps) {
   const { hub, desk } = props;
   const [medical, preprints] = await Promise.all([getMedicalResearch(), getPreprints("science")]);
@@ -20,7 +19,6 @@ export async function ScienceHub(props: HubProps) {
     <>
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
-        <div className="story-photo"><Picture image={imageFor("Artemis II")} alt="Earth setting behind the curved edge of the Moon, seen from the Orion spacecraft" hub={hub.slug} priority pictured="Earth sets behind the Moon, photographed by the Artemis II crew on 6 April 2026" sizes="(max-width: 1260px) 100vw, 1200px" /></div>
         <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 

@@ -108,14 +108,15 @@ export function CardMeta({ card }: { card: CardData }) {
 }
 
 export type CardVariant = "feature" | "image" | "row" | "text" | "brief";
-const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "(max-width: 760px) 34vw, 200px" };
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "96px" };
 
 /**
  * One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only).
- * A story without a suitable picture is set in type alone, whatever the variant.
+ * A row shows a small locator map when there is no photograph. Any other story without one is set in type alone.
  */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
-  const art = Boolean(card.image) && variant !== "text" && variant !== "brief";
+  // In a list the picture may also be a small map of the place. Larger cards wait for a photograph.
+  const art = variant === "row" ? Boolean(card.image || card.countries[0]) : Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
@@ -124,10 +125,10 @@ export function StoryCard({ card, variant = "text", heading: H = "h3", priority,
       <CardMeta card={card} />
     </>
   );
-  const style = variant === "row" ? (art ? " row-card" : " brief") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
+  const style = variant === "row" ? (art ? " row-card" : "") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
   return (
     <article className={`story${style}`}>
-      {art && <CardImage card={card} priority={priority} ratio={ratio} sizes={SIZES[variant]} />}
+      {art && <CardImage card={card} priority={priority} ratio={ratio ?? (variant === "row" ? "1 / 1" : undefined)} sizes={SIZES[variant]} />}
       {art && variant === "row" ? <div>{text}</div> : text}
     </article>
   );

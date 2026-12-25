@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { CountryChart, ResearchList } from "@/components/data-parts";
 import { HubHead, HubHistory, Issues, LeadNews, Reading, References, Topics, type HubProps } from "@/components/hub-parts";
-import { Picture } from "@/components/media";
 import { ImageCreditsLink, OnPage, PeopleGroups, Section } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
 import { models } from "@/content/library";
 import { profiles } from "@/content/profiles";
 import { formatDate } from "@/lib/format";
 import { getPreprints } from "@/lib/public-data";
-import { hasIndicator, imageFor } from "@/lib/snapshot";
+import { hasIndicator } from "@/lib/snapshot";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
 
@@ -20,7 +19,7 @@ export async function TechnologyHub(props: HubProps) {
   return (
     <>
       <div className="wrap">
-        <HubHead hub={hub} desk={desk} art={<Picture image={imageFor(hub.photo)} alt="TSMC’s research center in Hsinchu, Taiwan, lit up at night" hub={hub.slug} ratio="16 / 9" priority pictured="TSMC’s research and development center, Hsinchu, Taiwan" sizes="(max-width: 860px) 100vw, 580px" />} />
+        <HubHead hub={hub} desk={desk} />
         <OnPage items={[["now", "Now"], ["models", "AI models"], ["companies", "Companies"], ["new-research", "New research"], ["history", "History"], ["topics", "Topics"], ["research", "Landmark papers"]]} />
         <LeadNews {...props} />
 

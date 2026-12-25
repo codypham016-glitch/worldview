@@ -8,8 +8,6 @@ import { ImageCreditsLink, Notice, OnPage, PeopleGroups, Section } from "@/compo
 import { getUsIndicator } from "@/content/indicators";
 import { profiles } from "@/content/profiles";
 import { getElectionCalendar } from "@/lib/wikipedia";
-import { imageFor } from "@/lib/snapshot";
-import { Picture } from "@/components/media";
 import { getExecutiveOrders, getRecentBills, getSignificantRules } from "@/lib/public-data";
 
 const by = (...slugs: string[]) => slugs.flatMap((s) => profiles.find((p) => p.slug === s) ?? []);
@@ -23,7 +21,7 @@ export async function PoliticsHub(props: HubProps) {
       <div className="wrap">
         <HubHead hub={hub} desk={desk} top={calendar.ok} art={calendar.ok
           ? <section><h2 className="aside-title">Next national elections</h2><ElectionCalendar limit={5} compact /></section>
-          : <Picture image={imageFor(hub.photo)} alt="The Houses of Parliament in London" hub={hub.slug} ratio="16 / 9" priority pictured="the Houses of Parliament, London" />} />
+          : undefined} />
         <OnPage items={[["now", "Now"], ["elections", "Elections"], ["tracker", "US government"], ["economy", "Economy"], ["history", "History"], ["people", "People"], ["topics", "Topics"], ["research", "Research"]]} />
         <LeadNews {...props} />
 
