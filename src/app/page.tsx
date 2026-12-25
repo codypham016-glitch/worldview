@@ -3,16 +3,17 @@ import Link from "next/link";
 import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { LeadStory } from "@/components/front";
-import { Globe } from "@/components/globe";
+import { SearchBox } from "@/components/search-box";
 import { Moment, Today } from "@/components/time";
 import { Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
 import { mastheadLine } from "@/content/masthead";
+import { MAIN_SEARCH, PROMISE, PROMISE_SUPPORT, SECTIONS } from "@/content/promise";
+import { articleSource } from "@/lib/cite";
 import { isSpecific } from "@/lib/cluster";
-import { oneEach } from "@/lib/compare";
+import { agencyOf, oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
-import { newsPlaces } from "@/lib/places";
 import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
 
 export const revalidate = 900;
@@ -41,12 +42,17 @@ export default async function Home() {
   const lead = first ? clusterCard(first.story, first.also) : ongoing[0] && developingCard(ongoing[0]);
   const developing = first ? ongoing : ongoing.slice(1);
 
-  const { list: inNews, rest } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
+  const cite = first ? oneEach(first.story).map((a) => ({ label: a.publisher, source: articleSource(a, !!agencyOf(a)) })) : [];
 
   return (
     <div className="wrap">
-      <h1 className="sr">Worldview, today&rsquo;s news</h1>
-      {mastheadLine() && <p className="masthead-line">{mastheadLine()}</p>}
+      {/* What the site is for, and the one main way in. The words are in src/content/promise.ts. */}
+      <header className="promise">
+        <h1>{mastheadLine() ?? PROMISE}</h1>
+        {PROMISE_SUPPORT && <p className="promise-support">{PROMISE_SUPPORT}</p>}
+        <SearchBox label={MAIN_SEARCH.label} placeholder={MAIN_SEARCH.placeholder} />
+        <p className="promise-try"><span>Try</span>{MAIN_SEARCH.examples.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p>
+      </header>
       <div className="masthead">
         <p><Today iso={desk.today} /></p>
         {desk.news.checkedAt && <p>Updated <Moment iso={desk.news.checkedAt} clock /></p>}
@@ -55,16 +61,19 @@ export default async function Home() {
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       <div className="section">
         {lead ? (
-          <div className="briefing">
-            <LeadStory card={lead} marker={!first || continues(desk, first.story) ? "Developing" : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
-            {ranked.length > 0 && <ol className="ranked" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={clusterCard(story, also)} variant="brief" heading="h2" /></li>)}</ol>}
-          </div>
+          <LeadStory card={lead} marker={!first || continues(desk, first.story) ? "Developing" : undefined} context={contexts[at]} cite={cite} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
         ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}
       </div>
 
+      {compared && (
+        <Section id="compare" title={SECTIONS.compare} more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
+          <Comparison story={compared.story} title link limit={2} />
+        </Section>
+      )}
+
       {developing.length > 0 && (
-        <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
-          {/* A dense numbered list, set in type alone: the story, its latest turn and the day of it. */}
+        <Section title={SECTIONS.developing} more={{ href: "/live#developing", label: "All ongoing stories" }}>
+          {/* A dense numbered list, set in type alone: the story, its latest turn and the day of it. Each opens its timeline. */}
           <ol className="ranked dense">{developing.map((s) => {
             const latest = developingCard(s);
             return <li key={s.slug}><div><h3 className="headline"><Link href={latest.href}>{s.label}</Link></h3><p>{latest.title}</p></div><time dateTime={s.latest}>{formatDate(s.latest)}</time></li>;
@@ -72,21 +81,16 @@ export default async function Home() {
         </Section>
       )}
 
-      {compared && (
-        <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} title link limit={2} />
-        </Section>
-      )}
-
-      {inNews.length > 0 && (
-        <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }}>
-          <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today)} />
-        </Section>
-      )}
-
-      <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
+      <Section title={SECTIONS.numbers} more={{ href: "/economy", label: "All US economic measures" }}>
         <div className="highlight"><UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} /></div>
       </Section>
+
+      {/* The plain list of other top stories comes last: the full feed is on /live, and the world map on /map. */}
+      {ranked.length > 0 && (
+        <Section title={SECTIONS.more} more={{ href: "/live", label: SECTIONS.moreLink }}>
+          <ol className="ranked">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={clusterCard(story, also)} variant="brief" heading="h3" /></li>)}</ol>
+        </Section>
+      )}
     </div>
   );
 }

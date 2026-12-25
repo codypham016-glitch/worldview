@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CITE } from "@/content/promise";
 import type { CardData } from "@/lib/card";
+import { CiteButton, type CiteItem } from "./cite";
 import type { StoryContext } from "@/lib/stories";
 import { Picture } from "./media";
 import { CardMeta, Marker } from "./ui";
@@ -19,7 +21,9 @@ export function Context({ context, plain }: { context: StoryContext;
 }
 
 /** The one story a page opens with. The headline runs across the top. Under it stand the publisher's own photograph of the event, or a large map of where it happened, and the deck beside it. */
-export function LeadStory({ card, heading: H = "h2", context, compare, marker }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; sources: number }; marker?: string }) {
+export function LeadStory({ card, heading: H = "h2", context, compare, marker, cite = [] }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; sources: number }; marker?: string;
+  /** The reports behind the story, for its Cite sources button. */
+  cite?: CiteItem[] }) {
   const art = card.image || card.countries[0];
   return (
     <article className={`lead-story${art ? " has-art" : ""}${card.title.length > 90 ? " long" : ""}`}>
@@ -31,7 +35,7 @@ export function LeadStory({ card, heading: H = "h2", context, compare, marker }:
         {card.note && <p className="figure-note">{card.note}.</p>}
         <CardMeta card={card} />
         {context && <Context context={context} />}
-        {compare && <p className="actions"><a className="btn" href={compare.href}>Compare {compare.sources} sources</a></p>}
+        {(compare || cite.length > 0) && <div className="actions row">{compare && <a className="btn" href={compare.href}>Compare {compare.sources} sources</a>}<CiteButton items={cite} label={CITE.story} what="for the reports in this story" /></div>}
       </div>
     </article>
   );

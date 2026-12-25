@@ -16,7 +16,7 @@ export const SITE_DESCRIPTION = "Free help for students to understand a news sto
 /** The main search on the homepage. The header search goes to the same results. */
 export const MAIN_SEARCH = {
   label: "Search a topic, country or study",
-  placeholder: "Try a topic, a country or a research question",
+  placeholder: "Search a topic, country or study",
   examples: ["Inflation", "Taiwan", "Climate change", "Artificial intelligence"],
 };
 

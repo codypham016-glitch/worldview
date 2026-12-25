@@ -6,7 +6,7 @@ import { Icon } from "./icons";
 export interface Suggestion { title: string; group: string; href: string }
 
 /** Works as an ordinary form without scripts. With them, it suggests pages while the reader types. */
-export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search news, history, countries and data" }: { initial?: string; autoFocus?: boolean; onNavigate?: () => void; label?: string }) {
+export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search news, history, countries and data", placeholder = "Country, person, event or question" }: { initial?: string; autoFocus?: boolean; onNavigate?: () => void; label?: string; placeholder?: string }) {
   const id = useId();
   const router = useRouter();
   const [value, setValue] = useState(initial);
@@ -47,7 +47,7 @@ export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search
         <label className="sr" htmlFor={`${id}-q`}>{label}</label>
         <input
           id={`${id}-q`} name="q" type="search" value={value} autoFocus={autoFocus} autoComplete="off" spellCheck={false} maxLength={160}
-          placeholder={"Country, person, event or question"}
+          placeholder={placeholder}
           role="combobox" aria-expanded={shown} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={shown && active >= 0 ? `${id}-${active}` : undefined}
           onChange={(e) => { typed.current = true; setValue(e.target.value); }} onKeyDown={key} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         />

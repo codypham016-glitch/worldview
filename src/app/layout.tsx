@@ -7,12 +7,13 @@ import "@fontsource/ibm-plex-serif/600.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { hubs } from "@/content/hubs";
+import { PROMISE, SITE_DESCRIPTION } from "@/content/promise";
 import { siteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Worldview: understand what's happening and why it matters", template: "%s | Worldview" },
-  description: "Current events, history, research and data in one place, with every claim linked to its source.",
+  title: { default: `Worldview: ${PROMISE}`, template: "%s | Worldview" },
+  description: SITE_DESCRIPTION,
   openGraph: { siteName: "Worldview", type: "website" },
 };
 export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#faf8f4" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
