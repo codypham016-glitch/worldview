@@ -35,6 +35,9 @@ export function PageHead({ title, intro, crumbs, actions, art, artTop, updated }
   return <header className="page-head">{art ? <div className={artTop ? "with-art top" : "with-art"}>{text}{art}</div> : text}</header>;
 }
 
+/** Marks a story that is still going on. */
+export const Developing = () => <span className="marker">Developing</span>;
+
 export function Section({ id, title, intro, more, children }: { id?: string; title: string; intro?: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
   return (
     <section id={id} className="section">

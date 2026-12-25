@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Activity } from "@/components/hub-parts";
 import { Connections, CoverageTable, EntryList, EntryText, EntrySources, LiveBackground, StoryHistory, StoryTop } from "@/components/story-parts";
-import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, SourceCount, StoryList, Unavailable } from "@/components/ui";
+import { Aside, Developing, Facts, LinkList, Notice, OnPage, PageHead, Section, SourceCount, StoryList, Unavailable } from "@/components/ui";
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: `${article}: updates and background`, description: `Dated reports on ${article}, compared by publisher, with background and sources.` };
 }
 
-export default async function Developing({ params }: Params) {
+export default async function DevelopingPage({ params }: Params) {
   const article = await read(params);
   const desk = await getDesk();
   if (desk.eventsError) return <div className="wrap"><PageHead title={article} crumbs={[["News", "/live"]]} /><Unavailable source="Wikipedia's Current Events portal" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError} /></div>;
@@ -52,6 +52,7 @@ export default async function Developing({ params }: Params) {
     <div className="wrap">
       <StoryTop
         crumbs={[["News", "/live"], [self?.broad ? "Wider situations" : "Ongoing stories", "/live#developing"]]}
+        marker={<Developing />}
         title={title}
         standfirst={about ? about[0]!.toUpperCase() + about.slice(1) : undefined}
         meta={<>

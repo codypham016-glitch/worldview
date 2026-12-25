@@ -20,12 +20,13 @@ export function Context({ context, plain }: { context: StoryContext;
 }
 
 /** The one story a page opens with. The headline comes first. Beside it stands the publisher's own photograph of the event, or a map of where it happened. */
-export function LeadStory({ card, heading: H = "h2", context, compare, front }: { card: CardData; heading?: "h2" | "h3";
+export function LeadStory({ card, heading: H = "h2", context, compare, front, marker }: { card: CardData; heading?: "h2" | "h3";
   /** The homepage lead, set larger than anything else on the site. */
-  front?: boolean; context?: StoryContext; compare?: { href: string; sources: number } }) {
+  front?: boolean; marker?: ReactNode; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const art = card.image || card.countries[0];
   return (
     <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}`}>
+      {marker && <p>{marker}</p>}
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
       <div>
         {card.summary && <p className="standfirst">{front ? firstSentences(card.summary, 2, 40) : card.summary}</p>}

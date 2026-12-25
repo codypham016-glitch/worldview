@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
 import { Moment, Time } from "@/components/time";
-import { Aside, LinkList, Notice, PageHead, Section, SourceCount, StoryCard, Unavailable } from "@/components/ui";
+import { Aside, Developing, LinkList, Notice, PageHead, Section, SourceCount, StoryCard, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
 import type { CardData } from "@/lib/card";
@@ -28,7 +28,7 @@ function Row({ card, story, part, isNew, heading: H }: { card: CardData; story?:
       <article>
         <H className="headline"><Link href={card.href}>{card.title}</Link></H>
         <div className="meta one-line"><span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>{!others.length && <SourceCount names={card.sources} />}</div>
-        {part ? <p className="flag">Update to <Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p> : isNew && <p className="new">New event</p>}
+        {part ? <p className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p> : isNew && <p className="new">New event</p>}
         {others.length > 0 && <details><summary>{others.length + 1} sources</summary><CoverageRows articles={others} heading="h4" /></details>}
       </article>
     </li>
@@ -127,7 +127,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
       <section className="section" id="feed">
         <div className="section-head">
           <h2>{validDate ? `Reports from ${formatDate(validDate)}` : "Latest reports"}</h2>
-          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}. “New event” marks something several publishers first reported in the last 24 hours. “Update to” marks a report that adds to an ongoing story.</p>
+          <p><span role="status">{plural(cards.length, "item")}</span>{f.country && getCountry(f.country) ? ` naming ${countryName(f.country)}` : ""}{cards.length > show ? `, showing the newest ${show}` : ""}. “New event” marks something several publishers first reported in the last 24 hours. “Developing” marks a report that adds to an ongoing story.</p>
         </div>
         <div className="split">
           <div>

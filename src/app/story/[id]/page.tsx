@@ -7,7 +7,7 @@ import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
 import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
 import { Time } from "@/components/time";
-import { LinkList, Section, SourceCount, WikiText } from "@/components/ui";
+import { Developing, LinkList, Section, SourceCount, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
 import { getUsIndicator } from "@/content/indicators";
 import { compareCoverage, oneEach } from "@/lib/compare";
@@ -73,7 +73,7 @@ export default async function Story({ params }: Params) {
           {note && <span>{note}.</span>}
           {lead.category !== "Original reporting" && <span>{lead.category}</span>}
           {changes.some((c) => c.kind === "correction") && <a href="#changes">Corrected by its publisher</a>}
-          {wider && <span>Update to <Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
+          {wider && <span className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
         picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
