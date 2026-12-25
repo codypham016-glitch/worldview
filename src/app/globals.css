@@ -292,18 +292,18 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .home .section { padding: 0; border: 0; }
 .home .section-head h2 { font-size: var(--fs-40); }
 .strip-top { padding-top: var(--sp-32); padding-bottom: var(--space); display: grid; gap: var(--sp-32); }
-.secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-32) var(--sp-24); }
-.secondary .headline { font-size: 1.1875rem; line-height: 1.25; }
+/* Headlines side by side, in type alone, so no card is heavier than its neighbor. */
+.secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-24); }
+.secondary > li { padding-top: var(--sp-16); border-top: 2px solid var(--text); }
+.secondary .headline { font-size: 1.25rem; line-height: 1.25; }
 .story.tile > .media { margin-bottom: var(--sp-12); }
 /* Cards in a row are equally tall, with the publisher and time on one line across the row. */
 .story.tile { display: flex; flex-direction: column; height: 100%; }
 .story.tile > div { flex: 1; display: flex; flex-direction: column; }
 .story.tile .meta { margin-top: auto; padding-top: var(--sp-8); }
-/* Too narrow for five across, the cards become a list. They never mix two sizes. */
 @media (max-width: 1000px) {
-  .secondary { grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
-  .secondary .story.tile { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
-  .secondary .story.tile > .media { margin: 0; --ratio: 1 / 1 !important; }
+  .secondary { grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
+  .secondary > li + li { border-top: 1px solid var(--border); }
 }
 @media (max-width: 760px) {
   .story.tile { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
@@ -345,7 +345,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .media.earth .frame { position: relative; background: #0b2238; }
 .media.earth .frame > img { object-position: center; }
 .place-name { position: absolute; left: var(--sp-12); bottom: var(--sp-12); padding: 2px var(--sp-8); border-radius: 3px; background: #071a2c; color: #fff; font: 600 var(--fs-13)/1.5 var(--sans); }
-.row-card .place-name, .page-head .place-name, .world .place-name, .home .secondary .place-name { display: none; }
+.row-card .place-name, .page-head .place-name, .world .place-name { display: none; }
 .media figcaption, .credit { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-muted); margin-top: var(--sp-8); }
 .media figcaption .credit { margin: 0; }
 /* One line. A long author name is cut before the license is. */
@@ -382,7 +382,6 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .source-count ul { min-width: 220px; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
 .masthead-line { font: 400 var(--fs-17)/1.4 var(--serif); color: var(--text); }
-.masthead { display: flex; flex-wrap: wrap; gap: 0 var(--sp-24); margin-top: var(--sp-4); font-size: var(--fs-15); color: var(--text-muted); }
 .lead-story { display: grid; gap: var(--sp-24) var(--sp-48); align-items: start; }
 .lead-story.has-art { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
 .lead-story .headline { font-size: var(--fs-40); line-height: 1.12; letter-spacing: var(--track); text-wrap: balance; }
@@ -391,6 +390,9 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .lead-story .actions { margin-top: var(--sp-24); }
 /* The biggest thing on the site. It is never cut short: the text under it gives way instead. */
 .lead-story.front .headline { font-size: var(--h-lead); letter-spacing: -0.025em; line-height: 1.06; margin-top: var(--sp-32); }
+/* The line about the site stands apart from the story under it. */
+.lead-story.front .masthead-line + p { margin-top: var(--sp-24); }
+.lead-story.front .masthead-line + p + .headline { margin-top: var(--sp-8); }
 .lead-story.front .standfirst { font-size: 1.1875rem; }
 .lead-story.front .lead-text { padding-block: var(--sp-32) var(--sp-48); }
 .lead-story.front .context { font-size: var(--fs-15); }

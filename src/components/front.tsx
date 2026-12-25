@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { placeOf, type CardData } from "@/lib/card";
 import type { StoryContext } from "@/lib/stories";
 import { firstSentences } from "@/lib/text";
-import { Picture, SubjectArt } from "./media";
+import { Picture } from "./media";
 import { CardMeta } from "./ui";
 
 /** Why a report matters or what it belongs to, always with the page and source the words come from. */
@@ -25,7 +25,7 @@ export function LeadStory({ card, heading: H = "h2", context, compare, top, mark
   top?: ReactNode; marker?: ReactNode; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const place = placeOf(card.title, card.countries), art = card.image || place, front = top !== undefined;
   return (
-    <article className={`lead-story${front ? " front" : ""}${art || front ? " has-art" : ""}`}>
+    <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}`}>
       <div className="lead-text">
         {top}
         {marker && <p>{marker}</p>}
@@ -37,7 +37,6 @@ export function LeadStory({ card, heading: H = "h2", context, compare, top, mark
         {context && <Context context={context} short={front} />}
       </div>
       {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 860px) 100vw, 800px" />}
-      {!art && front && <SubjectArt hub={card.hubs[0]} />}
     </article>
   );
 }

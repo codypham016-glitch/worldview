@@ -46,9 +46,6 @@ export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 
   );
 }
 
-/** The illustration of a subject, for the opening of a page that has no photograph or place to show. */
-export const SubjectArt = ({ hub }: { hub?: HubSlug }) => <div className="hub-art"><Motif hub={hub} /></div>;
-
 export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => (
   <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={placeOf(card.title, card.countries)} {...rest} />
 );

@@ -5,7 +5,7 @@ import { UsChart } from "@/components/data-parts";
 import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
 import { Picture } from "@/components/media";
-import { Moment, Today } from "@/components/time";
+import { Moment } from "@/components/time";
 import { Developing, Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
 import { mastheadLine } from "@/content/masthead";
@@ -44,12 +44,7 @@ export default async function Home() {
 
   const { list: inNews } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
 
-  const top = (
-    <>
-      <p className="masthead-line">{mastheadLine}</p>
-      <p className="masthead"><Today iso={desk.today} />{desk.news.checkedAt && <span>Updated <Moment iso={desk.news.checkedAt} clock /></span>}</p>
-    </>
-  );
+  const top = <p className="masthead-line">{mastheadLine}</p>;
   return (
     <div className="home">
       <h1 className="sr">Worldview, today&rsquo;s news</h1>
@@ -64,7 +59,7 @@ export default async function Home() {
       {(ranked.length > 0 || desk.news.state !== "fresh") && (
         <div className="wrap strip-top">
           {desk.news.state !== "fresh" && <Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice>}
-          {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="tile" heading="h2" /></li>)}</ol>}
+          {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} heading="h2" /></li>)}</ol>}
         </div>
       )}
 
