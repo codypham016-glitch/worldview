@@ -312,6 +312,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .source-count summary:hover { color: var(--text); }
 .source-count ul { min-width: 220px; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
+.masthead-line { padding-top: var(--sp-12); margin-bottom: calc(-1 * var(--sp-8)); font: italic 400 var(--fs-15)/var(--lh-body) var(--serif); color: var(--text-muted); }
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-16); margin-bottom: var(--sp-24); border-bottom: 1px solid var(--border); font-size: var(--fs-15); color: var(--text); }
 .lead-story { display: grid; gap: var(--sp-24) var(--sp-48); align-items: start; }
 .lead-story > .headline, .lead-story > p { grid-column: 1 / -1; }

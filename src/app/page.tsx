@@ -7,6 +7,7 @@ import { Globe } from "@/components/globe";
 import { Moment, Today } from "@/components/time";
 import { Developing, Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
+import { mastheadLine } from "@/content/masthead";
 import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
@@ -16,6 +17,8 @@ import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, 
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const showLine = mastheadLine !== "MASTHEAD_LINE" || process.env.VERCEL_ENV !== "production";
 
 export default async function Home() {
   const desk = await getDesk();
@@ -45,6 +48,7 @@ export default async function Home() {
   return (
     <div className="wrap">
       <h1 className="sr">Worldview, today&rsquo;s news</h1>
+      {showLine && <p className="masthead-line">{mastheadLine}</p>}
       <div className="masthead">
         <p><Today iso={desk.today} /></p>
         {desk.news.checkedAt && <p>Updated <Moment iso={desk.news.checkedAt} clock /></p>}
