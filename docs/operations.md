@@ -4,10 +4,9 @@
 
 1. **Read.** `readFeeds` in `src/lib/public-data.ts` reads every feed in `src/content/sources.ts`. Requests time out after 8 seconds. Builds and jobs try a busy source up to twice more, with growing waits. A failed address is left alone for at least a minute.
 2. **Normalize.** `parseFeed` in `src/lib/feeds.ts` keeps the headline, link, author, times and a short summary. Items without a title, link or date are dropped.
-3. **Bridge outages.** When a feed fails, `src/lib/last-good.ts` supplies what it said the last time it answered, for up to 24 hours, with the time it was really read. The next good reading replaces the copy at once.
-4. **Fill gaps.** `withRecord` adds headlines from the news record that a feed no longer lists, with their original times.
-5. **Group and compare.** `src/lib/cluster.ts` groups reports by event. `src/lib/compare.ts` finds shared agency text and figures that differ.
-6. **Show.** Pages are rebuilt at most every 10 to 15 minutes, when visited. No news text is generated.
+3. **Fill gaps.** `withRecord` adds headlines from the news record that a feed no longer lists, with their original times.
+4. **Group and compare.** `src/lib/cluster.ts` groups reports by event. `src/lib/compare.ts` finds shared agency text and figures that differ.
+5. **Show.** Pages are rebuilt at most every 10 to 15 minutes, when visited. No news text is generated.
 
 ## The news record
 
@@ -18,14 +17,6 @@
 - GitHub turns off scheduled jobs in public repositories after 60 days without repository activity. If "Feeds last compared" on `/corrections` is old, open **Actions** and enable the workflow again.
 - The record holds headlines, links, times and casualty counts for 7 days, and changes for 90 days. It is public, like the repository. Publishers' summaries are never stored.
 - Deleting the branch erases the history of changes. The next run starts a new record.
-
-## The last good copies
-
-Copies hold what the feed itself offers for display: headline, link, author, times and a short summary. They are kept in the server's memory and in Vercel's Runtime Cache, which visitors cannot read. All feeds are saved together at most once an hour. If the Runtime Cache is full, paused or unavailable, pages work as they would without copies.
-
-- `/sources` and `/live` say when a last copy is shown. In `/api/status` those feeds have `lastCopy: true` and a `reason`.
-- The scheduled job never uses copies, so an outage cannot be recorded as a reading.
-- To drop all copies after a publisher asks for removal, open the project's **Runtime Cache** in Vercel and purge it, then redeploy.
 
 ## How often sources are read
 
