@@ -22,8 +22,8 @@ export function Context({ context, plain }: { context: StoryContext;
 export function LeadStory({ card, heading: H = "h2", context, compare }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const art = card.image || card.countries[0];
   return (
-    <article className={`lead-story${art ? " has-art" : ""}`}>
-      <H className={`headline${card.title.length > 100 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
+    <article className={`lead-story${art ? " has-art" : ""}${card.title.length > 90 ? " long" : ""}`}>
+      <H className="headline"><Link href={card.href}>{card.title}</Link></H>
       <div>
         {card.summary && <p className="standfirst">{card.summary}</p>}
         {card.note && <p className="figure-note">{card.note}.</p>}
