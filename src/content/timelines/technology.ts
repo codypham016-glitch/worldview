@@ -70,6 +70,7 @@ export const semiconductors: Timeline = {
   consequences: "Falling costs put computers in homes, cars and pockets. Production became so specialized that a single company, TSMC, makes most of the world's most advanced chips.",
   today: "Demand for AI processors has made Nvidia one of the most valuable companies in the world. The United States restricts exports of advanced chips and tools to China, and many governments subsidize local factories.",
   next: "Watch new factories in the United States, Europe and Japan, China's domestic industry, and whether new designs can offset the rising cost of shrinking transistors.",
+  sources: [{ title: "Moore's Law, Computer History Museum", url: "https://www.computerhistory.org/siliconengine/moores-law-predicts-the-future-of-integrated-circuits/", category: "Institutional report" }, { title: "A Strategy to Regain US Position in Semiconductor Manufacturing, CSIS", url: "https://www.csis.org/analysis/strategy-united-states-regain-its-position-semiconductor-manufacturing", category: "Analysis" }],
   profiles: ["nvidia", "tsmc", "intel", "asml", "apple"],
   subtopics: ["semiconductors", "technology-companies"],
   related: ["artificial-intelligence", "internet", "global-trade"],
