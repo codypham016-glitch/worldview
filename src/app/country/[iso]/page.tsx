@@ -7,14 +7,14 @@ import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Picture } from "@/components/media";
 import { Columns } from "@/components/front";
 import { Spark } from "@/components/indicator-table";
-import { Aside, Facts, ImageCreditsLink, Notice, OnPage, PageHead, ProfileGrid, Section, StoryList } from "@/components/ui";
+import { Facts, ImageCreditsLink, Notice, OnPage, PageHead, ProfileGrid, Section, StoryList } from "@/components/ui";
 import { countryIndicators, getIndicator } from "@/content/indicators";
 import { groupsOf, MEMBERSHIPS_CHECKED } from "@/content/memberships";
 import { profiles } from "@/content/profiles";
 import { allEvents } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
 import { formatDate, formatValue, listOf } from "@/lib/format";
-import { countries, countriesRetrieved, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
+import { countries, countriesRetrieved, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor, type ArticleSnapshot } from "@/lib/snapshot";
 import { currentCards, developingCard, eventCountries, getDesk } from "@/lib/stories";
 import { cleanIntro, firstSentences } from "@/lib/text";
 import { Updated } from "@/components/time";
@@ -27,6 +27,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = getCountry((await params).iso);
   return c ? { title: c.name, description: `${c.name}: government, economy, history, international ties, statistics and current news.` } : {};
 }
+
+const Passages = ({ items }: { items: { title: string; a: ArticleSnapshot; text: string }[] }) => (
+  <ul className="background">{items.map(({ title, a, text }) => <li key={title}><h3>{title}</h3><div><p>{text}</p><p className="small"><a href={revisionUrl(a)}>Read more on Wikipedia<span className="sr">: {a.title}</span></a></p></div></li>)}</ul>
+);
 
 export default async function CountryPage({ params }: Params) {
   const c = getCountry((await params).iso);
@@ -48,6 +52,10 @@ export default async function CountryPage({ params }: Params) {
   const background = [
     { title: "Overview", a: c.overview }, { title: "Government and politics", a: c.politics }, { title: "Economy", a: c.economy }, { title: "Foreign relations", a: c.foreign }, { title: "History", a: c.history },
   ].flatMap(({ title, a }) => (a ? [{ title, a }] : []));
+  // About 120 words stand open. The first passage always does.
+  const passages = background.map(({ title, a }) => ({ title, a, text: firstSentences(cleanIntro(a.intro)) }));
+  let words = 0;
+  const open = Math.max(1, passages.filter((p) => (words += p.text.split(" ").length) <= 120).length);
   const href = `/country/${c.iso3.toLowerCase()}`;
 
   return (
@@ -56,29 +64,21 @@ export default async function CountryPage({ params }: Params) {
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
         art={<Picture alt="" country={c.iso3} ratio="8 / 5" priority />}
         updated={desk.eventsAt && <Updated iso={desk.eventsAt} />} />
-      <OnPage items={[["news", "News"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
+      <OnPage items={[["facts", "Key facts"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["news", "News"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
 
-      <div className="split">
-        <div>
-          <Section id="news" title="Current news" more={{ href: `/live?country=${c.iso3}`, label: `All news naming ${c.name}` }}>
-            {cards.length ? <StoryList cards={cards.slice(0, 6)} variant="brief" />
-              : <Notice title={`No report naming ${c.name} was found.`}>{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>}
-          </Section>
-          <Section id="issues" title="Ongoing issues">
-            {issues.length ? <ul className="links dated">{issues.map(({ s }) => <li key={s.slug}><Link className="go" href={developingCard(s).href}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>
-              : <p className="muted">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : `No developing story has named ${c.name} in the past four weeks.`}</p>}
-          </Section>
-        </div>
-        <aside className="stack-lg">
-          <Aside title="Key facts">
-            <Facts rows={[
-              ["Official name", c.official === c.name ? "" : c.official], ["Capital", listOf(c.capital)], ["Largest city", /^capital$/i.test(c.largestCity) ? "" : c.largestCity],
-              ["Region", `${c.subregion || c.region}`], ["Area", `${Math.round(c.area).toLocaleString("en-US")} square km`], ["Coast", c.landlocked ? "Landlocked" : ""],
-              ["Languages", listOf(c.languages)], ["Currency", listOf(c.currencies)], ["Government", c.government], ["Legislature", c.legislature],
-              ...stats.slice(0, 2).map(({ i, p }) => [i.short, p ? `${formatValue(p[1], i.format)} (${p[0]})` : "No data"] as [string, ReactNode]),
-            ]} />
-          </Aside>
-        </aside>
+      <div className="halves tops">
+        <Section id="facts" title="Key facts">
+          <Facts rows={[
+            ["Official name", c.official === c.name ? "" : c.official], ["Capital", listOf(c.capital)], ["Largest city", /^capital$/i.test(c.largestCity) ? "" : c.largestCity],
+            ["Region", `${c.subregion || c.region}`], ["Area", `${Math.round(c.area).toLocaleString("en-US")} square km`], ["Coast", c.landlocked ? "Landlocked" : ""],
+            ["Languages", listOf(c.languages)], ["Currency", listOf(c.currencies)], ["Government", c.government], ["Legislature", c.legislature],
+            ...stats.slice(0, 2).map(({ i, p }) => [i.short, p ? `${formatValue(p[1], i.format)} (${p[0]})` : "No data"] as [string, ReactNode]),
+          ]} />
+        </Section>
+        <Section id="issues" title="Ongoing issues">
+          {issues.length ? <ul className="links dated">{issues.map(({ s }) => <li key={s.slug}><Link className="go" href={developingCard(s).href}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>
+            : <p className="muted">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : `No developing story has named ${c.name} in the past four weeks.`}</p>}
+        </Section>
       </div>
 
       <Section id="statistics" title="Statistics" more={{ href: `/research/data?country=${c.iso3}`, label: "Compare with other countries" }}>
@@ -108,6 +108,11 @@ export default async function CountryPage({ params }: Params) {
         <p className="source"><a href={`https://wits.worldbank.org/CountryProfile/en/${c.iso3}`}>Trade by product, at World Integrated Trade Solution</a></p>
       </Section>
 
+      <Section id="news" title="Current news" more={{ href: `/live?country=${c.iso3}`, label: `All news naming ${c.name}` }}>
+        {cards.length ? <StoryList cards={cards.slice(0, 6)} variant="brief" />
+          : <Notice title={`No report naming ${c.name} was found.`}>{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>}
+      </Section>
+
       <Section id="government" title="Government">
         <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
           <div>
@@ -125,7 +130,8 @@ export default async function CountryPage({ params }: Params) {
       <Section id="background" title="Background">
         {background.length ? (
           <>
-            <ul className="background">{background.map(({ title, a }) => <li key={title}><h3>{title}</h3><div><p>{firstSentences(cleanIntro(a.intro))}</p><p className="small"><a href={revisionUrl(a)}>Read more on Wikipedia<span className="sr">: {a.title}</span></a></p></div></li>)}</ul>
+            <Passages items={passages.slice(0, open)} />
+            {passages.length > open && <details className="more-text"><summary>Show more</summary><Passages items={passages.slice(open)} /></details>}
             <p className="source">From Wikipedia, {formatDate(countriesRetrieved)}. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
           </>
         ) : <p>No background text is stored for {c.name} yet.</p>}

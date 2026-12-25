@@ -252,6 +252,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .background > li { display: grid; grid-template-columns: 220px minmax(0, 68ch); gap: var(--sp-4) var(--sp-32); padding-block: var(--sp-16); border-top: 1px solid var(--border); }
 .background > li:first-child { border-top: 0; padding-top: 0; }
 .background h3 { font: 600 var(--fs-17)/var(--lh-body) var(--sans); }
+.more-text[open] > .background { margin-top: var(--sp-16); }
 .background .small { margin-top: var(--sp-8); }
 @media (max-width: 760px) { .background > li { grid-template-columns: minmax(0, 1fr); } }
 
