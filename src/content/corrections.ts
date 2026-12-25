@@ -5,6 +5,7 @@ export const LOG_OPENED = "2026-12-24";
 
 /** Factual corrections to Worldview's own text, newest first. Add one whenever a published fact is fixed. Style edits do not belong here. */
 export const corrections: SiteCorrection[] = [
+  { date: "2026-12-25", page: { title: "Warren Buffett", href: "/profiles/warren-buffett" }, was: "Listed among economists and investors of the past.", now: "Listed among people today. Buffett stepped down as chairman of Berkshire Hathaway in September 2026 and is still a director." },
   { date: "2026-12-25", page: { title: "A disputed count ends Reconstruction", href: "/history/us-electoral-system/disputed-election-of-1876" }, was: "Federal troops withdrew from the South.", now: "Hayes ordered them away from the statehouses of South Carolina and Louisiana. Troops did not leave the South altogether." },
   { date: "2026-12-25", page: { title: "NAFTA takes effect", href: "/history/global-trade/nafta" }, was: "The three countries removed most tariffs in 1994.", now: "They began removing them in 1994. The last were phased out in 2008." },
   { date: "2026-12-25", page: { title: "GPT-3 shows what scale can do", href: "/history/artificial-intelligence/gpt-3" }, was: "Dated 11 June 2020.", now: "Dated 28 May 2020, the day the paper was published." },

@@ -124,7 +124,7 @@ export const profiles: Profile[] = [
   p("tim-berners-lee", "Tim Berners-Lee", "Tim Berners-Lee", "person", [T], ["software", "tech-research"], "Invented the World Wide Web at CERN in 1989."),
   p("alan-turing", "Alan Turing", "Alan Turing", "person", [T], ["artificial-intelligence", "software", "tech-research"], "Laid the foundations of computer science and helped break the Enigma cipher.", { historical: true }),
   p("ada-lovelace", "Ada Lovelace", "Ada Lovelace", "person", [T], ["software", "tech-research"], "Published what is often called the first computer program in 1843.", { historical: true }),
-  p("warren-buffett", "Warren Buffett", "Warren Buffett", "person", [B], ["financial-markets", "companies"], "Built Berkshire Hathaway into one of the largest US companies through long-term investing.", { historical: true }),
+  p("warren-buffett", "Warren Buffett", "Warren Buffett", "person", [B], ["financial-markets", "companies"], "Built Berkshire Hathaway into one of the largest US companies through long-term investing."),
 
   // Science
   p("national-institutes-of-health", "National Institutes of Health", "National Institutes of Health", "institution", [S], ["medical-research", "neuroscience", "genetics", "public-health", "neurology", "psychology"], "The largest public funder of biomedical research in the world.", { official: "https://www.nih.gov/" }),
