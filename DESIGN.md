@@ -50,7 +50,8 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 
 - The coverage bar counts newsrooms by country. It never rates politics.
 - Copies of one agency's text never count as separate confirmation.
-- "Where reports differ" appears only for a real conflict, with each figure credited and timed.
+- Figures that differ are shown only for a real conflict, each credited and timed, and are never hidden behind a click. On story pages they sit under "Unresolved questions".
+- A briefing uses only whole sentences from publishers, or entries with sources. A part with nothing behind it is left out.
 - Every chart has a title, units, a source under it and a table view.
 - Labels are short. Methods are explained on `/how-it-works` and `/sources`, not beside each item.
 - Leave out an empty section instead of showing an empty box.
