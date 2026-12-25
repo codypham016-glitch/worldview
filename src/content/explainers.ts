@@ -26,7 +26,7 @@ export interface Explainer {
 export const explainers: Explainer[] = [
   {
     slug: "federal-reserve", title: "Understanding the US Federal Reserve", question: "What does the Fed do, and why do its decisions affect the whole world?",
-    hub: "business", timeline: "federal-reserve", profiles: ["federal-reserve", "kevin-warsh", "jerome-powell", "european-central-bank"], indicators: ["us-interest-rate", "us-inflation", "us-unemployment"], check: { on: "2026-12-25", covers: "the structure of the Fed and the interest rates since 2023" },
+    hub: "business", timeline: "federal-reserve", profiles: ["federal-reserve", "kevin-warsh", "jerome-powell", "european-central-bank"], indicators: ["us-interest-rate", "us-inflation", "us-unemployment"], check: { on: "2026-12-25", covers: "the structure of the Fed, the main dates in its history and the interest rates since 2023" },
     parts: {
       overview: "The Federal Reserve is the central bank of the United States. Congress has told it to pursue two goals: stable prices and as many people in work as the economy can sustain. Its main tool is a short-term interest rate, the federal funds rate, which influences what everyone else pays to borrow.",
       origins: "For most of the 19th century the country had no central bank, and panics were common. After the panic of 1907, when a private banker had to organize the rescue, Congress spent several years designing an institution that could lend in an emergency. The Federal Reserve Act became law in December 1913.",
@@ -54,7 +54,7 @@ export const explainers: Explainer[] = [
   },
   {
     slug: "us-electoral-system", title: "How the US presidential election works", question: "Why can a candidate win the presidency with fewer votes?",
-    hub: "politics", timeline: "us-electoral-system", profiles: ["united-states-congress", "supreme-court-of-the-united-states", "federal-election-commission", "democratic-party", "republican-party"], check: { on: "2026-12-25", covers: "the number of electors, how states award them and the count in Congress" },
+    hub: "politics", timeline: "us-electoral-system", profiles: ["united-states-congress", "supreme-court-of-the-united-states", "federal-election-commission", "democratic-party", "republican-party"], check: { on: "2026-12-25", covers: "the number of electors, how states award them, the count in Congress, the 2024 result in the seven competitive states and the five elections in which the popular vote and the result differed" },
     parts: {
       overview: "Americans vote for president state by state. Each state has a number of electors equal to its seats in Congress, and in all but Maine and Nebraska the candidate with the most votes receives all of them. There are 538 electors, so 270 are needed to win.",
       origins: "The framers of the Constitution could not agree on who should choose the president. Electors were a compromise between election by Congress and a direct national vote. Counting three fifths of enslaved people toward a state's seats also gave southern states more electors.",
@@ -76,12 +76,14 @@ export const explainers: Explainer[] = [
       { title: "About the Electoral College, National Archives", url: "https://www.archives.gov/electoral-college/about", category: "Official statement" },
       { title: "Electoral College, National Archives", url: "https://www.archives.gov/electoral-college", category: "Official statement" },
       { title: "Election results and voting information, FEC", url: "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/", category: "Official statement" },
+      { title: "2024 Electoral College results, National Archives", url: "https://www.archives.gov/electoral-college/2024", category: "Official statement" },
+      { title: "Electoral College questions and answers, National Archives", url: "https://www.archives.gov/electoral-college/faq", category: "Official statement" },
       { title: "United States Electoral College, Wikipedia", url: "https://en.wikipedia.org/wiki/United_States_Electoral_College", category: "Reference work" },
     ],
   },
   {
     slug: "how-the-eu-works", title: "How the European Union works", question: "Who decides what in Brussels, and what can the EU make its members do?",
-    hub: "global-affairs", timeline: "european-union", profiles: ["european-union", "ursula-von-der-leyen", "european-central-bank"], check: { on: "2026-12-25", covers: "what each institution does and the qualified majority rule" },
+    hub: "global-affairs", timeline: "european-union", profiles: ["european-union", "ursula-von-der-leyen", "european-central-bank"], check: { on: "2026-12-25", covers: "what each institution does, the qualified majority rule, the date of the Lisbon Treaty and the size of the budget" },
     parts: {
       overview: "The European Union is a group of 27 countries that make some decisions together. In areas such as trade and competition, the EU decides for everyone. In others, such as health and taxation, members keep most of the power. It is more than an alliance and less than a federal state.",
       origins: "Six countries pooled coal and steel in 1951 so that no member could secretly prepare for war. The idea was practical: shared interests in ordinary matters would make conflict unthinkable.",
@@ -102,12 +104,14 @@ export const explainers: Explainer[] = [
     sources: [
       { title: "Qualified majority, Council of the EU", url: "https://www.consilium.europa.eu/en/council-eu/voting-system/qualified-majority/", category: "Official statement" },
       { title: "Types of institutions and bodies, European Union", url: "https://european-union.europa.eu/institutions-law-budget/institutions-and-bodies/types-institutions-and-bodies_en", category: "Official statement" },
+      { title: "How the EU budget works, European Parliament", url: "https://eubudget.europarl.europa.eu/en/how-it-works/", category: "Official statement" },
+      { title: "Treaty of Lisbon, European Parliament", url: "https://www.europarl.europa.eu/about-parliament/en/in-the-past/the-parliament-and-the-treaties/treaty-of-lisbon", category: "Official statement" },
       { title: "European Union, Wikipedia", url: "https://en.wikipedia.org/wiki/European_Union", category: "Reference work" },
     ],
   },
   {
     slug: "large-language-models", title: "How large language models work", question: "What is happening when a chatbot answers a question?",
-    hub: "technology", timeline: "artificial-intelligence", profiles: ["openai", "anthropic", "google-deepmind", "nvidia"], check: { on: "2026-12-25", covers: "the 2017 transformer paper and the 2020 GPT-3 paper" },
+    hub: "technology", timeline: "artificial-intelligence", profiles: ["openai", "anthropic", "google-deepmind", "nvidia"], check: { on: "2026-12-25", covers: "the 2017 transformer paper, the 2020 GPT-3 paper and the releases of ChatGPT and o1" },
     parts: {
       overview: "A large language model is a neural network trained to predict the next piece of text. Given a prompt, it produces a likely continuation one token at a time. Further training turns that ability into something that follows instructions and holds a conversation.",
       origins: "Researchers have modeled language statistically since the 1950s. Neural versions became practical in the 2000s, but they read text in order and struggled with long passages.",
@@ -128,12 +132,14 @@ export const explainers: Explainer[] = [
     sources: [
       { title: "Attention Is All You Need, arXiv", url: "https://arxiv.org/abs/1706.03762", category: "Academic research" },
       { title: "Language Models are Few-Shot Learners, arXiv", url: "https://arxiv.org/abs/2005.14165", category: "Academic research" },
+      { title: "Introducing ChatGPT, OpenAI", url: "https://openai.com/index/chatgpt/", category: "Official statement" },
+      { title: "Learning to reason with LLMs, OpenAI", url: "https://openai.com/index/learning-to-reason-with-llms/", category: "Official statement" },
       { title: "Large language model, Wikipedia", url: "https://en.wikipedia.org/wiki/Large_language_model", category: "Reference work" },
     ],
   },
   {
     slug: "reading-medical-research", title: "How to read a medical study", question: "How much should one new finding change your mind?",
-    hub: "science", timeline: "genetics", profiles: ["national-institutes-of-health", "fda", "world-health-organization"], check: { on: "2026-12-25", covers: "the 1948 streptomycin trial and the 2005 Ioannidis paper" },
+    hub: "science", timeline: "genetics", profiles: ["national-institutes-of-health", "fda", "world-health-organization"], check: { on: "2026-12-25", covers: "the 1948 streptomycin trial, the 1962 US drug law, the 2005 rule on registering trials and the 2005 Ioannidis paper" },
     parts: {
       overview: "A headline usually reports one study. Knowledge in medicine comes from many studies that agree. The useful questions are how the study was done, who was in it, how large the effect was, and whether anyone has repeated it.",
       origins: "Controlled comparison is older than modern medicine. In 1747 the naval surgeon James Lind gave different remedies to sailors with scurvy and found that citrus fruit worked. The first widely recognized randomized drug trial tested streptomycin for tuberculosis and was published in 1948.",
@@ -154,6 +160,8 @@ export const explainers: Explainer[] = [
     sources: [
       { title: "Streptomycin Treatment of Pulmonary Tuberculosis, BMJ", url: "https://doi.org/10.1136/bmj.2.4582.769", category: "Academic research" },
       { title: "Why Most Published Research Findings Are False, PLOS Medicine", url: "https://doi.org/10.1371/journal.pmed.0020124", category: "Academic research" },
+      { title: "Milestones in US Food and Drug Law, US Food and Drug Administration", url: "https://www.fda.gov/about-fda/fda-history/milestones-us-food-and-drug-law", category: "Official statement" },
+      { title: "Trial registration, International Committee of Medical Journal Editors", url: "https://www.icmje.org/news-and-editorials/update_2005.html", category: "Institutional report" },
       { title: "ClinicalTrials.gov", url: "https://clinicaltrials.gov/", category: "Official statement" },
       { title: "Evidence-based medicine, Wikipedia", url: "https://en.wikipedia.org/wiki/Evidence-based_medicine", category: "Reference work" },
     ],

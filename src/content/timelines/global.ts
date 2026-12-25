@@ -151,6 +151,7 @@ export const coldWar: Timeline = {
     "Russia's full-scale invasion of Ukraine in 2022 ended most cooperation with the West, and the main arms control agreements of the period have lapsed or been abandoned.",
   next:
     "New START, the last treaty limiting US and Russian strategic nuclear weapons, expired on 5 February 2026. Whether anything replaces it, and whether China joins future talks, is unresolved.",
+  sources: [{ title: "New START Expires, Arms Control Today", url: "https://www.armscontrol.org/act/2026-03/news/new-start-expires-us-urges-modernized-treaty", category: "Analysis" }],
   profiles: ["nato", "united-nations", "vladimir-putin"],
   subtopics: ["geopolitics", "conflicts-security", "international-relations"],
   related: ["united-nations", "european-union", "space-exploration"],
