@@ -37,8 +37,11 @@ export const pictureSubjects: PictureSubject[] = [
   s("Mars", "on Mars", "to Mars", "Mars rover", "Mars mission"), s("Moon", "on the moon", "to the moon", "lunar surface", "lunar mission"), s("Great Barrier Reef", "Great Barrier Reef"), s("Amazon rainforest", "Amazon rainforest"), s("Large Hadron Collider", "CERN", "Hadron Collider"),
 ];
 
-/** Leaders' photographs that are not used, because nothing with the picture confirms who it shows. */
-export const doubtfulPictures = ["Horta Inta-A Na Man"];
+/**
+ * Leaders' photographs that are not used. Every other saved photograph was looked at on 2026-12-25. Nothing with the
+ * first one confirms who it shows, and the rest could not be downloaded to look at.
+ */
+export const doubtfulPictures = ["Horta Inta-A Na Man", "Christian Stocker", "José Maria Neves", "Mahamat Déby", "Anatole Collinet Makosso", "Mishal Al-Ahmad Al-Jaber Al-Sabah", "Daniel Chapo", "Ali Lamine Zeine"];
 
 /**
  * Leaders whose surname alone may bring up their photograph, and then only in a report on their own country. Everyone
