@@ -117,7 +117,7 @@ export default async function CountryPage({ params }: Params) {
       </Section>
 
       <Section id="news" title="Current news" more={{ href: `/live?country=${c.iso3}`, label: `All news naming ${c.name}` }}>
-        {cards.length ? <StoryList cards={cards.slice(0, 6)} variant="brief" />
+        {cards.length ? <div className="news-first"><StoryList cards={cards.slice(0, 6)} variant="brief" /></div>
           : <Notice title={`No report naming ${c.name} was found.`}>{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "None in the past four weeks."}</Notice>}
       </Section>
 

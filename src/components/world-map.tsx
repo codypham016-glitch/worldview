@@ -130,7 +130,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
           <form className="field go-country" onSubmit={(e) => { e.preventDefault(); const p = findPlace(goTo); if (p) { setGoTo(p.name); if (atlas) pick(p.iso3); else router.push(`/country/${p.iso3.toLowerCase()}`); } }}>
             <label htmlFor="map-country">Find a country</label>
             <span style={{ display: "flex", gap: "var(--sp-8)" }}>
-              <input className="input" id="map-country" type="search" list="map-countries" autoComplete="off" placeholder="Country name" value={goTo} onChange={(e) => { setGoTo(e.target.value); const p = places.find((x) => x.name === e.target.value); if (p && atlas) pick(p.iso3); }} />
+              <input className="input" id="map-country" type="search" list="map-countries" autoComplete="off" placeholder="Country" value={goTo} onChange={(e) => { setGoTo(e.target.value); const p = places.find((x) => x.name === e.target.value); if (p && atlas) pick(p.iso3); }} />
               <datalist id="map-countries">{places.map((p) => <option key={p.iso3} value={p.name} />)}</datalist>
               <button className="btn quiet" type="submit">Show</button>
             </span>

@@ -6,7 +6,7 @@ import { plural } from "@/lib/format";
 const yearOf = (date: string) => Number(date.slice(0, 4)) + (date.length >= 7 ? (Number(date.slice(5, 7)) - 1) / 12 : 0);
 
 /**
- * Every timeline on one scale of years, oldest first. Each light is a real event, and the line runs from the first one to today.
+ * Every timeline on one scale of years, oldest first. Each dot is a real event, and the line runs from the first one to today.
  * The dots repeat what each timeline page lists, so they are hidden from screen readers and the link says the years and the count.
  */
 export function Ages({ timelines, today }: { timelines: Timeline[]; today: string }) {
@@ -15,7 +15,7 @@ export function Ages({ timelines, today }: { timelines: Timeline[]; today: strin
   const at = (year: number) => `${(((year - start) / (end - start)) * 100).toFixed(2)}%`;
   const marks = Array.from({ length: Math.floor((end - start) / 25) + 1 }, (_, i) => start + i * 25).filter((y) => end - y > 6);
   return (
-    <section className="ages ocean" aria-label="All timelines on one scale">
+    <section className="ages" aria-label="All timelines on one scale">
       <div className="scale-years" aria-hidden="true">{marks.map((y) => <span key={y} style={{ left: at(y) }}>{y}</span>)}</div>
       <ol>
         {list.map((t) => (

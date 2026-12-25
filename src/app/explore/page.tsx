@@ -22,7 +22,7 @@ export default async function Explore() {
       <ul className="shelves">
         {hubs.map((h) => (
           <li key={h.slug}>
-            <div className="ocean shelf-art"><Motif hub={h.slug} /></div>
+            <div className="shelf-art"><Motif hub={h.slug} /></div>
             <div>
               <h2 className="headline"><Link href={`/explore/${h.slug}`}>{h.name}</Link></h2>
               <p>{h.intro}</p>

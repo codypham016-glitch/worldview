@@ -30,7 +30,7 @@ export default function History() {
     const i = getIndicator(slug)!, s = seriesFor(i.code, "WLD"), a = s.find(([y]) => y === 1990), b = latestOf(s);
     return a && b ? [{ i, a: a[1], b: b[1], year: b[0] }] : [];
   });
-  // Photographs only: flags, seals and drawings do not sit well beside them. Every timeline is on the scale above.
+  // Photographs only: flags, seals and drawings do not sit well beside them. Every timeline is on the scale below.
   const order = ["space-exploration", "cold-war", "artificial-intelligence", "european-union", "us-electoral-system"];
   const pictured = order.flatMap((slug) => timelines.find((t) => t.slug === slug) ?? []).flatMap((t) => {
     const image = [imageFor(t.wiki), ...t.events.filter((e) => e.turning).map(eventImage)].find((i) => i && !isDrawing(i) && i.width >= 600 && i !== eventImage(lead));
@@ -39,19 +39,6 @@ export default function History() {
   return (
     <div className="wrap">
       <PageHead title="Timelines" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
-      <Ages timelines={timelines} today={today} />
-      <Section title="Around this date in history">
-        <article className={`lead-story${image ? " has-art" : ""}`}>
-          <div>
-            <p className="muted small">{formatDate(lead.date)}</p>
-            <h3 className="headline" style={{ fontSize: "var(--fs-28)", marginTop: "var(--sp-8)" }}><Link href={href(lead)}>{lead.title}</Link></h3>
-            <p className="standfirst">{lead.summary}</p>
-            <ul className="agenda" style={{ marginTop: "var(--sp-24)" }}>{near.map((e) => <li key={href(e)}><span className="d">{formatDate(e.date)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
-          </div>
-          {image && <Picture image={image} alt={image.caption ?? lead.title} hub={lead.timeline.hub} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 500px" />}
-        </article>
-      </Section>
-
       <Section id="topics" title="Start with a question">
         <div className="gallery">
           {pictured.map(({ t, image }, n) => (
@@ -63,6 +50,19 @@ export default function History() {
           ))}
         </div>
         <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for these images</Link></p>
+      </Section>
+
+      <Ages timelines={timelines} today={today} />
+      <Section title="Around this date in history">
+        <article className={`lead-story${image ? " has-art" : ""}`}>
+          <div>
+            <p className="muted small">{formatDate(lead.date)}</p>
+            <h3 className="headline" style={{ fontSize: "var(--fs-28)", marginTop: "var(--sp-8)" }}><Link href={href(lead)}>{lead.title}</Link></h3>
+            <p className="standfirst">{lead.summary}</p>
+            <ul className="agenda" style={{ marginTop: "var(--sp-24)" }}>{near.map((e) => <li key={href(e)}><span className="d">{formatDate(e.date)}</span><Link href={href(e)}>{e.title}</Link></li>)}</ul>
+          </div>
+          {image && <Picture image={image} alt={image.caption ?? lead.title} hub={lead.timeline.hub} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 500px" />}
+        </article>
       </Section>
 
       <Section id="then" title="The world then and now" more={{ href: "/history/then-and-now", label: "Choose a country and two years" }}>

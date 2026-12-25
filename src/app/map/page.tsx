@@ -29,7 +29,7 @@ export default async function MapPage() {
         </div>
       </Section>
       <Section id="groups" title="Groups and alliances" intro={`Checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
-        <dl className="terms">
+        <dl className="terms pairs">
           {groups.map((g) => (
             <div key={g.slug} id={`group-${g.slug}`}>
               <dt>{g.name}</dt>
