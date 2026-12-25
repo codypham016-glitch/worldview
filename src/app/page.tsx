@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
-import { Columns, LeadStory } from "@/components/front";
+import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
 import { Moment, Today } from "@/components/time";
 import { Notice, Section, StoryCard, Unavailable } from "@/components/ui";
@@ -62,27 +62,28 @@ export default async function Home() {
 
       {developing.length > 0 && (
         <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
-          <Columns at="minmax(0, 1fr) minmax(0, 1fr)">
-            <StoryCard card={{ ...developingCard(developing[0]!), title: developing[0]!.label, summary: developingCard(developing[0]!).title }} variant="feature" />
-            {developing.length > 1 && <ul className="links dated">{developing.slice(1).map((s) => <li key={s.slug}><Link className="go" href={`/developing/${encodeURIComponent(s.slug)}`}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>}
-          </Columns>
+          {/* A dense numbered list, set in type alone: the story, its latest turn and the day of it. */}
+          <ol className="ranked dense">{developing.map((s) => {
+            const latest = developingCard(s);
+            return <li key={s.slug}><div><h3 className="headline"><Link href={latest.href}>{s.label}</Link></h3><p>{latest.title}</p></div><time dateTime={s.latest}>{formatDate(s.latest)}</time></li>;
+          })}</ol>
         </Section>
       )}
 
       {compared && (
         <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} title link />
+          <Comparison story={compared.story} title link limit={2} />
         </Section>
       )}
 
       {inNews.length > 0 && (
-        <Section title="Around the world this week" more={{ href: "/map", label: "Open the world map" }}>
+        <Section title="The world at a glance" more={{ href: "/map", label: "Open the world map" }}>
           <Globe places={inNews} others={rest} days={7} latest={formatDate(desk.today)} />
         </Section>
       )}
 
       <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
-        <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} />
+        <div className="highlight"><UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} /></div>
       </Section>
     </div>
   );

@@ -76,7 +76,8 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 /* Every section opens under a 3px rule in the accent, the width of the column. */
 .section-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-8) var(--sp-32); margin-bottom: var(--sp-24); border-top: 3px solid var(--accent); padding-top: var(--sp-12); }
 .section-head p { grid-column: 1 / -1; color: var(--text-muted); max-width: 68ch; }
-.section-head .more { font-size: var(--fs-15); font-weight: 500; }
+/* The way onward sits at the end of a section, as one plain link. */
+.section-more { margin-top: var(--sp-24); font-size: var(--fs-15); font-weight: 500; }
 .band { background: var(--surface); padding-block: var(--space); margin-bottom: var(--space); }
 .band .section { padding-bottom: 0; }
 /* The one raised surface, for things that are tools rather than text. */
@@ -109,7 +110,7 @@ main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
 .measure { max-width: 68ch; }
 .nowrap { white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { .filters .go-country { grid-column: 1 / -1; } .section-head { grid-template-columns: minmax(0, 1fr); } .section-head .more { order: 3; } }
+@media (max-width: 560px) { .filters .go-country { grid-column: 1 / -1; } .section-head { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) {
   .split, .split.narrow-lead { grid-template-columns: minmax(0, 1fr); }
   .split > .prose, .split > aside { padding-bottom: 0; }
@@ -253,7 +254,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 @media (max-width: 760px) { .background > li { grid-template-columns: minmax(0, 1fr); } }
 
 /* Briefing ---------------------------------------------------------------- */
-.briefing { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-32) var(--sp-48); align-items: start; }
+.briefing { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-32) var(--sp-48); align-items: start; }
 .briefing > .ranked { border-left: 1px solid var(--border); padding-left: var(--sp-32); }
 @media (max-width: 1000px) { .briefing { grid-template-columns: minmax(0, 1fr); } .briefing > .ranked { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: var(--sp-24); } }
 /* Longer stories still running, one line each. */
@@ -309,16 +310,30 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .ranked > li { counter-increment: rank; display: grid; grid-template-columns: var(--sp-24) minmax(0, 1fr); gap: 0 var(--sp-8); padding-block: var(--sp-16); border-top: 1px solid var(--border); }
 .ranked > li:first-child { border-top: 0; padding-top: 0; }
 .ranked > li::before { content: counter(rank); font: 600 var(--fs-17)/var(--lh-head) var(--serif); color: var(--text-muted); }
+/* Developing on the homepage: number, story and its latest turn, then the date at the right. */
+.ranked.dense > li { grid-template-columns: var(--sp-24) minmax(0, 1fr) auto; gap: 0 var(--sp-16); padding-block: var(--sp-12); align-items: baseline; }
+.ranked.dense .headline { font-size: var(--fs-17); font-weight: 500; }
+.ranked.dense p { font-size: var(--fs-15); color: var(--text-muted); margin-top: var(--sp-4); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ranked.dense time { font-size: var(--fs-13); color: var(--text-muted); white-space: nowrap; }
+@media (min-width: 1001px) { .ranked.dense { columns: 2; column-gap: var(--sp-48); } .ranked.dense > li { break-inside: avoid; } .ranked.dense > li:nth-child(4) { border-top: 0; } }
+/* The data highlight leads with one big number. */
+.highlight .figure-now { font: 600 var(--fs-56)/1 var(--serif); letter-spacing: var(--track-lead); margin-top: var(--sp-16); }
+.highlight .chart-head > h3 + p { display: none; }
 .lead-story { display: grid; gap: var(--sp-24) var(--sp-48); align-items: start; }
 .lead-story > .headline { grid-column: 1 / -1; }
-.lead-story.has-art { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+/* Headline across, then the deck beside a picture or locator map at least 480px wide. On phones the headline still comes first. */
+.lead-story.has-art { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+.lead-story.has-art > .media { grid-column: 2; grid-row: 2; }
+.lead-story.has-art > .lead-text { grid-column: 1; grid-row: 2; }
+.lead-story:has(> .marker).has-art > .media, .lead-story:has(> .marker).has-art > .lead-text { grid-row: 3; }
 .lead-story .headline { font-size: var(--h-lead); letter-spacing: var(--track-lead); line-height: var(--lh-lead); text-wrap: balance; }
 /* The headline is never cut. A long one keeps a shorter deck instead. */
 .lead-story .standfirst { font-size: var(--fs-17); line-height: var(--lh-body); margin-top: 0; color: var(--text); max-width: 60ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .lead-story.long .standfirst { -webkit-line-clamp: 2; }
 .lead-story .meta { margin-top: var(--sp-16); }
 .lead-story .actions { margin-top: var(--sp-24); }
-@media (max-width: 760px) { .lead-story.has-art { grid-template-columns: minmax(0, 1fr); } .lead-story .media { --ratio: 16 / 9 !important; } }
+@media (max-width: 1000px) { .lead-story.has-art { grid-template-columns: minmax(0, 1fr); } .lead-story.has-art > .media, .lead-story.has-art > .lead-text { grid-column: 1; grid-row: auto !important; } }
+@media (max-width: 760px) { .lead-story .media { --ratio: 16 / 9 !important; } }
 /* What a story means, in a few lines already written and sourced elsewhere on the site. */
 .context { margin-top: var(--sp-24); padding-left: var(--sp-16); border-left: 3px solid var(--text-muted); max-width: 62ch; }
 .context h3 { font-size: var(--fs-15); }

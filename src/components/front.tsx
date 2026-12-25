@@ -18,21 +18,21 @@ export function Context({ context, plain }: { context: StoryContext;
   );
 }
 
-/** The one story a page opens with. The headline comes first. Beside it stands the publisher's own photograph of the event, or a map of where it happened. */
+/** The one story a page opens with. The headline runs across the top. Under it stand the publisher's own photograph of the event, or a large map of where it happened, and the deck beside it. */
 export function LeadStory({ card, heading: H = "h2", context, compare, marker }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; sources: number }; marker?: string }) {
   const art = card.image || card.countries[0];
   return (
     <article className={`lead-story${art ? " has-art" : ""}${card.title.length > 90 ? " long" : ""}`}>
       {marker && <Marker>{marker}</Marker>}
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
-      <div>
+      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={card.countries[0]} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 760px) 100vw, 600px" />}
+      <div className="lead-text">
         {card.summary && <p className="standfirst">{card.summary}</p>}
         {card.note && <p className="figure-note">{card.note}.</p>}
         <CardMeta card={card} />
         {context && <Context context={context} />}
         {compare && <p className="actions"><a className="btn" href={compare.href}>Compare {compare.sources} sources</a></p>}
       </div>
-      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={card.countries[0]} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 760px) 100vw, 480px" />}
     </article>
   );
 }
