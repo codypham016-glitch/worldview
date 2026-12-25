@@ -14,7 +14,7 @@ Each page has one lead, and size falls with importance. Never set two neighbors 
 
 | Rank | Size | Used for |
 | --- | --- | --- |
-| Homepage lead | `--h-lead`, 44px | The rotating top stories, and nothing else on the site |
+| Homepage lead | `--h-lead`, 44px | The top stories, and nothing else on the site |
 | Page title | `--h-page`, 40px | The `h1` in `PageHead` and on story pages |
 | Section | `--fs-28`, 2px rule | Parts that tell the story: news, comparison, history, statistics. The bands of the homepage use the same size without the rule |
 | Reference section | `--fs-21`, 1px rule | `<Section reference>`: lists to look things up in, such as directories, topics and sources |
@@ -71,7 +71,7 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 - Use the `--sp-*` steps: 4, 8, 12, 16, 24, 32, 48, 64, 96. Sections are `--space` apart.
 - Content is at most 1200px wide. Corners use `--radius`. No shadows, gradients or glass.
 - Group with space first, a thin rule second, and a filled box only for tools and figures.
-- Transitions use `--ease`. The rotating top stories are the only thing that moves by itself. They wait on hover and focus, can be paused, and stay still for readers who ask for less motion.
+- Transitions use `--ease`. Nothing moves by itself. The top stories change only when the reader presses an arrow, picks one or swipes, because Cody asked for that on 2026-12-25.
 
 ## Works for everyone
 
