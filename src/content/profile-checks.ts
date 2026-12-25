@@ -82,4 +82,10 @@ export const profileChecks: Record<string, Check> = {
   "warren-buffett": at("Buffett steps down as Berkshire Hathaway chairman, OPB", "https://www.opb.org/article/2026/09/18/warren-buffett-berkshire-hathaway/", N),
   "cern": at("The Higgs boson, CERN", "https://home.cern/science/physics/higgs-boson/", O),
   "fda": at("What does FDA regulate?, US Food and Drug Administration", "https://www.fda.gov/about-fda/what-we-do/what-does-fda-regulate", O, "the approval step"),
+  "katalin-kariko": at("The Nobel Prize in Medicine 2023, NobelPrize.org", "https://www.nobelprize.org/prizes/medicine/2023/press-release/", O),
+  "anthropic": at("What is Anthropic?, Built In", "https://builtin.com/articles/anthropic", N),
+  "dario-amodei": at("What is Anthropic?, Built In", "https://builtin.com/articles/anthropic", N),
+  "adam-smith": at("What is the Wealth of Nations?, University of Glasgow", "https://www.gla.ac.uk/explore/adamsmith300/wealthofnations250/wealthofnations250whatisthewealthofnations/", I),
+  "spacex": at("11 Key Takeaways From the SpaceX S-1 Filing, Inc.", "https://www.inc.com/chris-morris/spacex-ipo-11-key-takeaways-from-its-s-1-filing/91347569", N, "its reusable rockets"),
+  "noaa": at("Weather, NOAA", "https://www.noaa.gov/weather", O, "its climate records"),
 };
