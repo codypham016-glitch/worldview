@@ -18,13 +18,13 @@ export async function GET(request: NextRequest) {
       case "hub": return currentCards(desk, (x) => x.hubs.some((h) => h === id), 4);
       case "subtopic": return currentCards(desk, (x) => x.subtopics.includes(id), 4);
       case "country": { const c = getCountry(id); return c ? currentCards(desk, (x) => x.countries.includes(c.iso3), 4) : []; }
-      case "story": { const a = slugToArticle(id); const filed = desk.events.filter((e) => e.topics.some((t) => t.article === a)); return newest([...reportsOn(desk.clusters, filed).map(clusterCard), ...filed.filter((e) => !desk.reported.has(e.id)).map(eventCard)]); }
+      case "story": { const a = slugToArticle(id); const filed = desk.events.filter((e) => e.topics.some((t) => t.article === a)); return newest([...reportsOn(desk.clusters, filed).map((c) => clusterCard(c)), ...filed.filter((e) => !desk.reported.has(e.id)).map(eventCard)]); }
       case "profile": {
         const p = getProfile(id);
         if (!p) return [];
         const title = articleFor(p.wiki)?.title ?? p.wiki;
         const entries = desk.events.filter((e) => !desk.reported.has(e.id) && (e.articles.includes(title) || e.articles.includes(p.wiki) || matchText(eventText(e), p.name) > 0));
-        return newest([...clustersNaming(desk.clusters, p).map(clusterCard), ...entries.map(eventCard)]);
+        return newest([...clustersNaming(desk.clusters, p).map((c) => clusterCard(c)), ...entries.map(eventCard)]);
       }
       default: return [];
     }

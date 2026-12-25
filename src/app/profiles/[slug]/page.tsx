@@ -42,7 +42,7 @@ export default async function ProfilePage({ params }: Params) {
   const image = imageFor(p.wiki);
   const facts = factsFor(p.slug);
   const entries = desk.events.filter((e) => e.articles.includes(article?.title ?? p.wiki) || e.articles.includes(p.wiki) || matchText(eventText(e), p.name) > 0);
-  const news = [...clustersNaming(desk.clusters, p).slice(0, 6).map(clusterCard), ...entries.slice(0, 6).map(eventCard)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const news = [...clustersNaming(desk.clusters, p).slice(0, 6).map((c) => clusterCard(c)), ...entries.slice(0, 6).map(eventCard)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   const milestones = allEvents.filter((e) => e.people?.includes(p.slug)).sort((a, b) => a.date.localeCompare(b.date));
   const history = timelines.filter((t) => t.profiles.includes(p.slug));
   const guides = explainers.filter((x) => x.profiles.includes(p.slug));

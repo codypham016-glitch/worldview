@@ -6,9 +6,10 @@ import { profiles, type Profile } from "@/content/profiles";
 import { timelines } from "@/content/timelines";
 import type { HubSlug, Timeline } from "@/content/types";
 import type { CardData } from "./card";
+import { headlineOf } from "./front";
 import { classify, confidentHubs, countriesIn, hubScores, hubsForCategory } from "./classify";
 import { clusterArticles, prominence, rankClusters, type StoryCluster } from "./cluster";
-import { developingStories, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
+import { developingStories, groupPublishers, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
 import { getNews } from "./public-data";
 import { shared } from "./shared";
 import { imageFor, type ImageInfo } from "./snapshot";
@@ -64,7 +65,7 @@ export function eventCard(e: CurrentEvent): CardData {
   const topic = topicArticle(e);
   return {
     key: `event:${e.date}:${e.id}`, href: eventHref(e), ...entryHeadline(e.text, topic && plainTitle(topic)),
-    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, viaWikipedia: true, reports: e.sources.length, date: e.date,
+    hubs: eventClass(e).hubs, category: e.category, countries: eventCountries(e), publisher: e.sources[0]!.publisher, viaWikipedia: true, sources: groupPublishers([e]).map((p) => p.name), date: e.date,
   };
 }
 
@@ -77,12 +78,12 @@ export const clusterHubs = (c: StoryCluster): HubSlug[] => {
   return found;
 };
 
-export function clusterCard(c: StoryCluster): CardData {
-  const countries = [...new Set(c.articles.flatMap((a) => a.countries))];
+export function clusterCard(c: StoryCluster, also: StoryCluster[] = []): CardData {
+  const { article: a, note } = headlineOf(c, also);
   return {
-    key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c), countries,
-    publisher: c.lead.publisher, reports: c.articles.length, date: c.lead.published, updated: c.latest > c.lead.published ? c.latest : c.lead.updated,
-    kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo && !LETTERED.test(a.photo.caption ?? ""))?.photo,
+    key: `story:${c.id}`, href: `/story/${c.id}`, title: a.title, summary: a.summary, hubs: clusterHubs(c), countries: [...new Set(c.articles.flatMap((x) => x.countries))],
+    publisher: a.publisher, sources: c.publishers, note, date: a.published, updated: c.latest > a.published ? c.latest : a.updated,
+    kind: a.category === "Original reporting" ? undefined : a.category, image: c.articles.find((x) => x.photo && !LETTERED.test(x.photo.caption ?? ""))?.photo,
   };
 }
 
@@ -90,8 +91,7 @@ export function developingCard(s: DevelopingStory): CardData {
   const latest = s.events[0]!;
   return {
     key: `developing:${s.slug}`, href: `/developing/${s.slug}`, ...entryHeadline(latest.text, s.label), hubs: eventClass(latest).hubs, category: s.category,
-    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, viaWikipedia: true, reports: s.reports, date: latest.date,
-    entries: s.events.length, first: s.first,
+    countries: storyCountries(s.events).slice(0, 4), publisher: latest.sources[0]!.publisher, viaWikipedia: true, sources: s.publishers.map((p) => p.name), date: latest.date,
   };
 }
 

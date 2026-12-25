@@ -17,8 +17,10 @@ export interface CardData {
   publisher: string;
   /** Set when the wording is Wikipedia's and the publisher is only cited by it. */
   viaWikipedia?: boolean;
-  /** How many source reports the page behind the card links to. */
-  reports: number;
+  /** Every publisher whose reports the page behind the card links to. */
+  sources: string[];
+  /** Says so when earlier reports gave another figure. */
+  note?: string;
   /** ISO date, or an ISO timestamp when the publisher gives a time. */
   date: string;
   updated?: string;
@@ -26,7 +28,4 @@ export interface CardData {
   kind?: SourceCategory;
   /** The publisher's own photograph of the event, where its policy allows reuse. */
   image?: ImageInfo;
-  /** Developing stories only. */
-  entries?: number;
-  first?: string;
 }

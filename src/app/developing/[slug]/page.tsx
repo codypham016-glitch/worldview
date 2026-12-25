@@ -71,7 +71,7 @@ export default async function Developing({ params }: Params) {
             <p className="report-text reading"><EntryText event={latest!} /></p>
             <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={latest!} /></div>
           </Section>
-          {direct.length > 0 && <Section id="reports" title="From publishers directly" intro="Reports in connected publishers’ own words, matched to this story by wording, place and date."><StoryList cards={direct.map(clusterCard)} /></Section>}
+          {direct.length > 0 && <Section id="reports" title="From publishers directly" intro="Reports in connected publishers’ own words, matched to this story by wording, place and date."><StoryList cards={direct.map((c) => clusterCard(c))} /></Section>}
           {threads.length > 0 && (
             <Section id="threads" title="Separate stories inside it" intro="This topic covers several events at once. Each of these has its own page.">
               <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} />

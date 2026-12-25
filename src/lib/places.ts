@@ -43,19 +43,21 @@ export function newsLayer(counts: { iso3: string; count: number }[], latestDay: 
   };
 }
 
-/** Countries named most in the last seven days, each with the latest entry that is mainly about it. */
-export function newsPlaces(desk: Desk): { list: NewsPlace[]; rest: typeof places } {
+/** Countries named most in the last seven days, each with the latest entry that is mainly about it. A headline in `shown` or used for another country is not repeated. */
+export function newsPlaces(desk: Desk, shown: Set<string> = new Set()): { list: NewsPlace[]; rest: typeof places } {
   const news = countriesInNews(desk);
   const named = new Set(news.map((n) => n.iso3));
   const list = news.map((n) => {
+    const keep = (id: string) => { shown.add(id); return id; };
     // A publisher's own headline first. Wikipedia's entry stands in where no connected publisher covers the place.
-    const report = desk.clusters.filter((c) => c.lead.category === "Original reporting" && c.lead.countries[0] === n.iso3 && isSpecific(c.lead.title) && c.lead.hubs.length > 0).sort((a, b) => prominence(b) - prominence(a))[0];
+    const report = desk.clusters.filter((c) => !shown.has(c.id) && c.lead.category === "Original reporting" && c.lead.countries[0] === n.iso3 && isSpecific(c.lead.title) && c.lead.hubs.length > 0).sort((a, b) => prominence(b) - prominence(a))[0];
     const place = places.find((p) => p.iso3 === n.iso3)!;
-    if (report) return { ...place, count: n.count, headline: { title: shortened(report.lead.title, 120), href: `/story/${report.id}`, source: report.lead.publisher } };
-    const about = desk.events.filter((x) => eventCountries(x).includes(n.iso3));
+    if (report) return { ...place, count: n.count, headline: { title: shortened(report.lead.title, 120), href: `/story/${keep(report.id)}`, source: report.lead.publisher } };
+    const about = desk.events.filter((x) => !shown.has(x.id) && !desk.reported.has(x.id) && eventCountries(x).includes(n.iso3));
     const mainly = about.filter((x) => eventCountries(x)[0] === n.iso3);
     const e = mainly.find((x) => !/^sport/i.test(x.category)) ?? mainly[0] ?? about[0];
     const title = e && splitHeadline(e.text).title;
+    if (e && title) keep(e.id);
     return { ...place, count: n.count, headline: e && title ? { title: shortened(title, 120), href: eventHref(e), source: `Wikipedia, citing ${e.sources[0]!.publisher}` } : undefined };
   });
   return { list, rest: places.filter((p) => !named.has(p.iso3)) };
