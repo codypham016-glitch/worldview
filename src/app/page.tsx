@@ -13,7 +13,7 @@ import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate, plural } from "@/lib/format";
 import { newsPlaces, places } from "@/lib/places";
-import { clusterCard, clusterCards, contextFor, currentCards, developingCard, getDesk, reportOn, reportsOn, timelinesFor, withImages } from "@/lib/stories";
+import { clusterCard, contextFor, currentCards, developingCard, getDesk, reportOn, reportsOn, timelinesFor } from "@/lib/stories";
 import { Moment } from "@/components/time";
 
 export const revalidate = 900;
@@ -27,7 +27,8 @@ export default async function Home() {
   const top = desk.clusters.filter((c) => c.lead.category === "Original reporting").slice(0, 14);
   const wide = top.filter((c) => oneEach(c).length > 1 && isSpecific(c.lead.title));
   const candidates = (wide.length ? wide : top).slice(0, 4);
-  const [candidateCards, contexts] = await Promise.all([clusterCards(candidates, desk.developing), Promise.all(candidates.map((c) => contextFor(desk, c)))]);
+  const candidateCards = candidates.map(clusterCard);
+  const contexts = await Promise.all(candidates.map((c) => contextFor(desk, c)));
   const worth = candidates.map((_, i) => (contexts[i] ? 2 : 0) + (candidateCards[i]!.image ? 1 : 0));
   const at = Math.max(0, worth.indexOf(Math.max(...worth)));
   const leadStory = candidates[at];
@@ -35,7 +36,7 @@ export default async function Home() {
   const running = desk.leading.filter((s) => !leadStory || !reportOn([leadStory], s));
   const direct = new Set(running.filter((s) => reportsOn(desk.clusters, s.events).length));
   const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))];
-  const lead = candidateCards[at] ?? (await withImages(ongoing.slice(0, 1).map((s) => ({ card: developingCard(s), article: s.article }))))[0];
+  const lead = candidateCards[at] ?? ongoing.slice(0, 1).map(developingCard)[0];
   const context = contexts[at];
 
   // One story per subject and country beside the lead, so a single large event does not fill the briefing.

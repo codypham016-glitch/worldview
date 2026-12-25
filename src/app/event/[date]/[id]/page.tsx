@@ -6,7 +6,7 @@ import { Connections, EntrySources, EntryText, LiveBackground, StoryHistory, Sto
 import { Aside, Facts, PageHead, Section, Unavailable } from "@/components/ui";
 import { storySlug } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
-import { ATTRIBUTED, CONTESTED, eventCard, eventClass, eventCountries, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, timelinesFor, topicArticle } from "@/lib/stories";
+import { ATTRIBUTED, CONTESTED, eventCard, eventClass, eventCountries, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, timelinesFor, topicArticle } from "@/lib/stories";
 import { getHub } from "@/content/hubs";
 import { countryName } from "@/lib/snapshot";
 import { excerpt } from "@/lib/text";
@@ -40,7 +40,6 @@ export default async function EventPage({ params }: Params) {
   const main = topic ?? event.articles[0];
   const background = main ? (await getArticles(main)).get(main) : undefined;
   const card = eventCard(event);
-  const image = newsImage(background?.image);
   const countries = eventCountries(event);
   const { hubs, subtopics } = eventClass(event);
   const text = eventText(event);
@@ -59,7 +58,7 @@ export default async function EventPage({ params }: Params) {
           {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
         </>}
         actions={<>{topic && siblings > 0 && <Link className="btn" href={`/developing/${storySlug(topic)}`}>All {siblings + 1} updates on this story</Link>}<SaveButton item={{ key: card.key, href: card.href, title: card.title, type: "News entry" }} /></>}
-        picture={{ image, alt: image?.caption ?? background?.title ?? "", hub: hubs[0], country: countries[0] }}
+        picture={{ alt: "", hub: hubs[0], country: countries[0] }}
       />
       <div className="split">
         <div>

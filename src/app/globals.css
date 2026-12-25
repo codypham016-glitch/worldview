@@ -266,6 +266,9 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .media.contain .frame > img { object-fit: contain; padding: 5%; }
 .media figcaption, .credit { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-muted); margin-top: var(--sp-8); }
 .media figcaption .credit { margin: 0; }
+/* One line. A long author name is cut before the license is. */
+.media figcaption .credit { display: flex; white-space: pre; }
+.credit .by { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .media figcaption a, .credit a { color: inherit; }
 .motif { background: var(--surface-2); }
 
@@ -288,11 +291,11 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .meta a { color: inherit; }
 .meta strong { color: var(--text); font-weight: 500; }
 .lead-story { display: grid; gap: var(--sp-24) var(--sp-48); align-items: start; }
+.lead-story > .headline { grid-column: 1 / -1; }
 .lead-story.has-art { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .lead-story .headline { font-size: var(--h-lead); letter-spacing: var(--track); line-height: var(--lh-head); text-wrap: balance; }
 .lead-story .headline { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.lead-story:not(.has-art) > div { max-width: 760px; }
-.lead-story .standfirst { font-size: var(--fs-17); line-height: var(--lh-body); margin-top: var(--sp-16); color: var(--text); max-width: 60ch; }
+.lead-story .standfirst { font-size: var(--fs-17); line-height: var(--lh-body); margin-top: 0; color: var(--text); max-width: 60ch; }
 .lead-story .meta { margin-top: var(--sp-16); }
 .lead-story .actions { margin-top: var(--sp-24); }
 @media (max-width: 760px) { .lead-story.has-art { grid-template-columns: minmax(0, 1fr); } .lead-story .media { --ratio: 16 / 9 !important; } }
@@ -694,3 +697,6 @@ summary:hover { text-decoration: underline; }
 
 @media print { .site-header, .site-footer, .onpage, .filters { display: none; } }
 @media (forced-colors: active) { .strip-dots button::before, .bars .b i, .scale i, .legend i, .hline > li::after { forced-color-adjust: none; } }
+
+/* Locator maps are drawn on paper colors, so the dark theme turns them over. */
+:root[data-theme="dark"] img[src^="/locator/"] { filter: invert(.9) hue-rotate(180deg); }

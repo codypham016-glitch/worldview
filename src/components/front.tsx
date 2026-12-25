@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { CardData } from "@/lib/card";
 import { plural } from "@/lib/format";
 import type { StoryContext } from "@/lib/stories";
-import { CardImage } from "./media";
+import { Picture } from "./media";
 import { CardMeta } from "./ui";
 
 /** Why a report matters or what it belongs to, always with the page and source the words come from. */
@@ -17,18 +17,19 @@ export function Context({ context, heading: H = "h3" }: { context: StoryContext;
   );
 }
 
-/** The one story a page opens with. The headline comes first, and a photograph sits beside it only when one fits the story. */
+/** The one story a page opens with. The headline comes first. Beside it stands the publisher's own photograph of the event, or a map of where it happened. */
 export function LeadStory({ card, heading: H = "h2", context, compare }: { card: CardData; heading?: "h2" | "h3"; context?: StoryContext; compare?: { href: string; publishers: number } }) {
+  const art = card.image || card.countries[0];
   return (
-    <article className={`lead-story${card.image ? " has-art" : ""}`}>
+    <article className={`lead-story${art ? " has-art" : ""}`}>
+      <H className={`headline${card.title.length > 100 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
       <div>
-        <H className={`headline${card.title.length > 100 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
         {card.summary && <p className="standfirst">{card.summary}</p>}
         <CardMeta card={card} />
         {context && <Context context={context} />}
         {compare && <p className="actions"><a className="btn" href={compare.href}>Compare {plural(compare.publishers, "publisher")}</a></p>}
       </div>
-      {card.image && <CardImage card={card} priority ratio="4 / 3" sizes="(max-width: 760px) 100vw, 480px" />}
+      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={card.countries[0]} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 760px) 100vw, 480px" />}
     </article>
   );
 }

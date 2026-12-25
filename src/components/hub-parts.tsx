@@ -12,7 +12,7 @@ import { timelines } from "@/content/timelines";
 import type { CardData } from "@/lib/card";
 import { type CurrentEvent } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
-import { currentCards, currentFor, eventClass, pictured, type Desk } from "@/lib/stories";
+import { currentCards, currentFor, eventClass, type Desk } from "@/lib/stories";
 import { inSentence } from "@/lib/text";
 import { Moment } from "./time";
 
@@ -21,7 +21,7 @@ export interface HubProps { hub: Hub; desk: Desk; cards: CardData[] }
 /** News for one subject with licensed pictures. The first card is the strongest one that has a photograph. */
 export async function hubCards(desk: Desk, hub: Hub, limit = 13): Promise<CardData[]> {
   const cards = currentCards(desk, (x) => x.hubs.includes(hub.slug), limit, new Set(), hub.slug);
-  const shown = [...(await pictured(desk, cards.slice(0, 7))), ...cards.slice(7)];
+  const shown = cards;
   const lead = shown.slice(0, 4).find((c) => c.image) ?? shown[0];
   return lead ? [lead, ...shown.filter((c) => c !== lead)] : [];
 }

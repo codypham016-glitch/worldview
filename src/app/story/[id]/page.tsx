@@ -14,7 +14,7 @@ import { oneEach } from "@/lib/compare";
 import { plural } from "@/lib/format";
 import { matchText } from "@/lib/search";
 import { articleFor, site } from "@/lib/snapshot";
-import { clusterCards, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
+import { clusterCard, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
 
 export const revalidate = 600;
 type Params = { params: Promise<{ id: string }> };
@@ -36,7 +36,7 @@ export default async function Story({ params }: Params) {
     );
   }
   const { lead } = story;
-  const [card] = await clusterCards([story], desk.developing);
+  const card = clusterCard(story);
   const text = story.articles.map((a) => `${a.title}. ${a.summary}`).join(" ");
   const people = profilesFor(text);
   const countries = [...new Set(story.articles.flatMap((a) => a.countries))];
@@ -74,7 +74,7 @@ export default async function Story({ params }: Params) {
           {wider && <span className="flag">Update to <Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
-        picture={{ image: card!.image, pictured: card!.pictured, alt: card!.pictured ?? card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
+        picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
       />
       {(lead.summary || accounts.length > 0 || context) && (
         <div className={`section${context ? " split wide-side" : ""}`}>

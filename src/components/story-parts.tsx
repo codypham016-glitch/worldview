@@ -30,7 +30,7 @@ export function StoryTop({ crumbs, title, standfirst, meta, actions, picture }: 
         <div className="meta">{meta}</div>
         <div className="row actions">{actions}</div>
       </header>
-      {(image || country) && <Picture {...picture} story caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
+      {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
     </div>
   );
 }

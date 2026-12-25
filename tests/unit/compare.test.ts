@@ -3,7 +3,7 @@ import type { Article } from "@/lib/feeds";
 import { compareCoverage, countIn, emphasisOf, independentGroups } from "@/lib/compare";
 import { isSpecific } from "@/lib/cluster";
 import { developingStories, leadingStories, type CurrentEvent } from "@/lib/current-events";
-import { fitsNews, shortened } from "@/lib/text";
+import { shortened } from "@/lib/text";
 import { questionFor, timelines } from "@/content/timelines";
 
 const report = (publisher: string, title: string, summary = "", author?: string) => ({ id: publisher + title, publisherId: publisher, publisher, title, summary, author, category: "Original reporting", published: "2026-12-24T10:00:00.000Z" }) as Article;
@@ -55,16 +55,6 @@ it("keeps umbrella topics from standing in for the events inside them", () => {
   const stories = developingStories([entry(1, "2026-12-23", "Regional crisis", "Strait dispute"), entry(2, "2026-12-22", "Regional crisis", "Strait dispute"), entry(3, "2026-12-23", "Regional crisis", "Border war"), entry(4, "2026-12-21", "Regional crisis", "Border war")]);
   expect(stories.find((s) => s.article === "Regional crisis")).toMatchObject({ broad: true, children: ["Strait dispute", "Border war"] });
   expect(leadingStories(stories, "2026-12-24", 5).map((s) => s.article).sort()).toEqual(["Border war", "Strait dispute"]);
-});
-
-it("keeps old and unreadable archive pictures away from current news", () => {
-  const at = (date?: string, caption = "", src = "https://upload.wikimedia.org/a.jpg") => fitsNews({ page: "https://commons.wikimedia.org/wiki/File:A.jpg", src, date, caption }, "2026-12-24");
-  expect(at("2026-12-20")).toBe(true);
-  expect(at("2025-03-01")).toBe(true);
-  expect(at("2009-05-14")).toBe(false);
-  expect(at("2026-12-20", "Contains modified Copernicus Sentinel data")).toBe(false);
-  expect(at("2019", "", "https://upload.wikimedia.org/Map.svg.png")).toBe(true);
-  expect(fitsNews({ page: "https://www.nasa.gov/x", src: "a.jpg", date: "2009" }, "2026-12-24")).toBe(true);
 });
 
 it("gives every timeline a question", () => {

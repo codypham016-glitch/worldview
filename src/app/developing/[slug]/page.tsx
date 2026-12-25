@@ -7,7 +7,7 @@ import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, StoryList, U
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
-import { clusterCard, eventClass, eventText, explainersFor, getDesk, historyOf, newsImage, profilesFor, relatedDeveloping, reportsOn, storyCountries, timelinesFor } from "@/lib/stories";
+import { clusterCard, eventClass, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, reportsOn, storyCountries, timelinesFor } from "@/lib/stories";
 import { getArticles, WINDOW_DAYS } from "@/lib/wikipedia";
 import { Moment } from "@/components/time";
 
@@ -44,7 +44,6 @@ export default async function Developing({ params }: Params) {
 
   const timeline = historyOf(title, hubs, [...new Set(events.flatMap((e) => eventClass(e).subtopics))]);
   const about = background?.description;
-  const image = newsImage(background?.image);
   const self = desk.developing.find((s) => s.article === article);
   // An umbrella topic gathers separate events, so the narrower stories inside it are offered first.
   const threads = self?.broad ? desk.developing.filter((s) => self.children.includes(s.article)).slice(0, 8) : [];
@@ -63,7 +62,7 @@ export default async function Developing({ params }: Params) {
         </>}
         actions={<><FollowButton item={{ kind: "story", id: article.replace(/ /g, "_"), title, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}` }} />
           <SaveButton item={{ key: `developing:${article}`, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}`, title, type: "Developing story" }} /></>}
-        picture={{ image, alt: image?.caption ?? title, hub: hubs[0], country: countries[0] }}
+        picture={{ alt: "", hub: hubs[0], country: countries[0] }}
       />
       <OnPage items={[["happened", "What happened"], ...(threads.length ? [["threads", "Stories inside it"] as [string, string]] : []), ...(background ? [["background", "Background"] as [string, string]] : []), ["known", "Known"], ["unclear", "Uncertain"], ["latest", "Updates"], ...(timeline ? [["history", "Timeline"] as [string, string]] : []), ["coverage", "Sources"]]} />
       <div className="split">

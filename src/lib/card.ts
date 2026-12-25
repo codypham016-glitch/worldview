@@ -24,9 +24,8 @@ export interface CardData {
   updated?: string;
   /** Set when the piece is not straight reporting. */
   kind?: SourceCategory;
+  /** The publisher's own photograph of the event, where its policy allows reuse. */
   image?: ImageInfo;
-  /** What a file photograph shows, when it was not taken at the event itself. */
-  pictured?: string;
   /** Developing stories only. */
   entries?: number;
   first?: string;

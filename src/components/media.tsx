@@ -1,7 +1,7 @@
 import type { CardData } from "@/lib/card";
 import type { ImageInfo } from "@/lib/snapshot";
 import type { HubSlug } from "@/content/types";
-import { creditName, photoNote } from "@/lib/text";
+import { creditName } from "@/lib/text";
 import { Motif } from "./motif";
 import { FramedImage, SafeImage } from "./safe-image";
 
@@ -18,15 +18,13 @@ export const isDrawing = (image?: ImageInfo) => /\.(svg|png|gif)\b/i.test(image?
 export function Credit({ image }: { image: ImageInfo }) {
   return (
     <span className="credit">
-      Image: <a href={image.page}>{creditName(image.artist)}</a>,{" "}
-      {image.licenseUrl ? <a href={image.licenseUrl}>{image.license}</a> : image.license}
+      <span className="by">Image: <a href={image.page}>{creditName(image.artist)}</a></span>
+      <span>, {image.licenseUrl ? <a href={image.licenseUrl}>{image.license}</a> : image.license}</span>
     </span>
   );
 }
 
 export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; country?: string; ratio?: string; sizes?: string; priority?: boolean; caption?: boolean; contain?: boolean; pictured?: string;
-  /** The picture stands beside a news story, so it says when it was taken. */
-  story?: boolean;
   /** Leaves the credit out where it would not fit. The page must then link to the credits list. */
   quiet?: boolean }
 
@@ -34,19 +32,18 @@ export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; c
  * Licensed photograph with its credit. Without one, a locator map of the country the
  * story is about, then the category illustration. Stock photos are never used as filler.
  */
-export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, pictured, story, quiet }: PictureProps) {
-  const note = story && image && !pictured && !isDrawing(image) ? photoNote(image) : "";
+export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, pictured, quiet }: PictureProps) {
   const motif = <Motif hub={hub} />;
   const locator = country ? <SafeImage src={`/locator/${country.toLowerCase()}`} alt="" width={640} height={400} fallback={motif} priority={priority} /> : motif;
   return (
     <figure className={`media${contain ? " contain" : ""}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image
-        ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{note && `${note} `}{pictured ? `File photo: ${pictured}. ` : caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
+        ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{pictured ? `File photo: ${pictured}. ` : caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
         : <span className="frame">{locator}</span>}
     </figure>
   );
 }
 
 export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => (
-  <Picture story image={card.image} alt={card.pictured ?? card.image?.caption ?? ""} pictured={card.pictured} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={card.countries[0]} {...rest} />
+  <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={card.countries[0]} {...rest} />
 );

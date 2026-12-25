@@ -46,7 +46,7 @@ export default async function SourcesPage() {
         <p>If the times of the reports show each higher number coming later, the page says the count may have risen. If they do not, it says the timing does not explain the difference.</p>
         <p>Reports that credit the same news agency, or whose text is nearly identical, count as one report and not as separate confirmation. An agency story that a publisher does not credit in its feed can still be missed.</p>
         <h2 id="pictures">How pictures are chosen</h2>
-        <p>News stories use licensed pictures of the event, or a labeled file photo of someone or something the headline names. Archive pictures of an event taken more than about a year before it are left out, as are satellite plates and collages. When nothing suitable exists, the story appears without a picture, or with a map of the country on its own page.</p>
+        <p>A news story shows a photograph only when the publisher released it with that report and lets others reuse it. Today only NASA does. Every other story shows a map of the place or no picture at all, because an archive photo beside current news can mislead. Subject, history and profile pages use licensed pictures from Wikimedia Commons, each with its credit.</p>
       </div>
       <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? <>Each feed is read again after 10 minutes, when the site is visited, and by a scheduled job. Most were last read by <Moment iso={news.checkedAt} />.</> : "No feed has responded yet."}>
         <div className="table-wrap folds" tabIndex={0} role="region" aria-label="Publisher feeds">

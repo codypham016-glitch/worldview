@@ -11,7 +11,7 @@ import { developingStories, leadingStories, type CurrentEvent, type DevelopingSt
 import { getNews } from "./public-data";
 import { shared } from "./shared";
 import { imageFor, type ImageInfo } from "./snapshot";
-import { cleanIntro, excerpt, fitsNews, phraseRegex, tokens } from "./text";
+import { cleanIntro, excerpt, phraseRegex, tokens } from "./text";
 import { getArticles, getRecentEvents, type LiveArticle } from "./wikipedia";
 
 /* ---------- Places and subjects ---------- */
@@ -79,7 +79,7 @@ export function clusterCard(c: StoryCluster): CardData {
   return {
     key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c).slice(0, 2), countries,
     publisher: c.lead.publisher, reports: c.articles.length, date: c.lead.published, updated: c.latest > c.lead.published ? c.latest : c.lead.updated,
-    kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo)?.photo,
+    kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo && !LETTERED.test(a.photo.caption ?? ""))?.photo,
   };
 }
 
@@ -130,11 +130,8 @@ function reportedEntries(events: CurrentEvent[], clusters: StoryCluster[]): Set<
   return new Set(events.filter((e) => e.date >= oldest).filter((e) => { const entry = entryOf(e); return clusters.some((c) => matches(c, entry) > 0); }).map((e) => e.id));
 }
 
-/* ---------- File photographs for grouped reports ---------- */
-
-/** An article's lead picture, unless it is too old to stand beside news. */
-export const newsImage = (i?: ImageInfo) => (i && fitsNews(i) ? i : undefined);
-const usable = (i?: ImageInfo) => Boolean(i && !/\.(svg|gif)|logo|seal|flag|emblem|coat_of_arms|signature|map/i.test(i.src) && i.width / i.height > 0.55);
+/** Pictures described this way usually have words printed on them, which are unreadable on a card. */
+const LETTERED = /poster|infographic|graphic|diagram|chart|screenshot|collage|logo/i;
 
 /** Proper names in a headline written in sentence case. Headlines In Title Case give no clue and return nothing. */
 export function namesIn(headline: string): string[] {
@@ -151,33 +148,6 @@ const sameSubject = (name: string, about: string, report: string) => {
   return new Set(tokens(report).filter((w) => w.length > 3 && !own.has(w) && words.has(w))).size >= 2;
 };
 
-/** Cards for grouped reports, each with a licensed file photograph of someone or something its headline names, when one exists. */
-export async function clusterCards(clusters: StoryCluster[], developing: DevelopingStory[] = []): Promise<CardData[]> {
-  const rows = clusters.map((c) => {
-    const text = c.articles.map((a) => `${a.title} ${a.summary}`).join(" ");
-    const profile = profilesFor(c.lead.title).find((p) => usable(imageFor(p.wiki)));
-    const story = developing.find((s) => reportOn([c], s));
-    return { c, text, profile, story, names: profile ? [] : namesIn(c.lead.title) };
-  });
-  const titles = [...new Set(rows.flatMap((r) => [...(r.story ? [r.story.article] : []), ...r.names]))].slice(0, 20).sort();
-  const live = titles.length ? await getArticles(titles.join("|")) : new Map<string, LiveArticle>();
-  return rows.map(({ c, text, profile, story, names }) => {
-    const card = clusterCard(c);
-    if (card.image) return card;
-    const event = story && live.get(story.article);
-    if (event?.image && usable(event.image) && fitsNews(event.image)) return { ...card, image: event.image };
-    if (profile) return { ...card, image: imageFor(profile.wiki), pictured: profile.name };
-    const found = names.map((n) => ({ n, a: live.get(n) })).find(({ n, a }) => a && usable(a.image) && sameSubject(n, `${a.description ?? ""} ${a.intro}`, text))?.a;
-    return found ? { ...card, image: found.image, pictured: found.title.replace(/ \([^)]*\)$/, "") } : card;
-  });
-}
-
-/** Adds the licensed lead image of each story's own Wikipedia article, unless it is too old to stand beside news. */
-export async function withImages(cards: { card: CardData; article?: string }[]): Promise<CardData[]> {
-  const titles = [...new Set(cards.flatMap((c) => (c.article ? [c.article] : [])))].sort();
-  const articles = titles.length ? await getArticles(titles.slice(0, 20).join("|")) : new Map();
-  return cards.map(({ card, article }) => { const image: ImageInfo | undefined = article ? articles.get(article)?.image : undefined; return { ...card, image: newsImage(image) }; });
-}
 export const topicArticle = (e: CurrentEvent) => [...e.topics].reverse().find((t) => t.article)?.article;
 
 /* ---------- The news desk: everything current, assembled at most once a minute ---------- */
@@ -248,14 +218,6 @@ export function currentCards(desk: Desk, match: (x: { hubs: HubSlug[]; countries
   }
   addReports(ordered.filter((c) => !onTopic(c)));
   return out;
-}
-
-/** Adds pictures to mixed cards: a file photograph for grouped reports, the story's own image for cited entries. */
-export async function pictured(desk: Desk, cards: CardData[]): Promise<CardData[]> {
-  const clusters = cards.flatMap((c) => desk.clusters.find((x) => c.key === `story:${x.id}`) ?? []);
-  const entries = cards.flatMap((card) => { const e = desk.events.find((x) => card.key === `event:${x.date}:${x.id}`); return e ? [{ card, article: topicArticle(e) ?? e.articles[0] }] : []; });
-  const done = new Map([...(await clusterCards(clusters, desk.developing)), ...(await withImages(entries))].map((c) => [c.key, c]));
-  return cards.map((c) => done.get(c.key) ?? c);
 }
 
 /* ---------- Connections ---------- */
