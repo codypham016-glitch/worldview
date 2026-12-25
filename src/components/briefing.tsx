@@ -43,13 +43,13 @@ export function StoryBriefing({ briefing: b, context, entries, subject, differ, 
   );
   const parts = [
     (b.happened.length > 0 || others.length > 0) && (
-      <Part key="happened" title="What happened">
+      <Part key="happened" title="What happened" open>
         <Passages items={b.happened} />
         {others.map((e) => <div key={e.id}><p><EntryText event={e} /></p><EntrySources event={e} /></div>)}
       </Part>
     ),
     (wider || b.matters.length > 0 || scale) && (
-      <Part key="matters" title="Why it matters">
+      <Part key="matters" title="Why it matters" open>
         <Passages items={b.matters} />
         {scale && <p>{scale.name}: {scale.text}</p>}
         {wider && <Context context={wider} plain />}
@@ -69,7 +69,7 @@ export function StoryBriefing({ briefing: b, context, entries, subject, differ, 
   const agency = overview && agencyOf(overview.article);
   return (
     <Section id="briefing" title="Briefing">
-      {overview && <div className="overview"><p>{overview.text}</p><p className="small muted"><a href={overview.article.url}>{overview.article.publisher}</a>{agency ? `, text credited to ${agency}` : overview.article.author ? `, by ${overview.article.author}` : ""}</p></div>}
+      {overview && <div className="overview"><p>{overview.text}</p><p className="small muted"><a href={overview.article.url}>{overview.article.publisher}</a>{agency ? `, text credited to ${agency}` : overview.article.author && overview.article.author.toLowerCase() !== overview.article.publisher.toLowerCase() ? `, by ${overview.article.author}` : ""}</p></div>}
       {opening && <div className="overview"><p><EntryText event={opening} /></p><EntrySources event={opening} /></div>}
       {parts.length > 0 && <div className="folds-list">{parts}</div>}
     </Section>

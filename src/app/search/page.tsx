@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CountryChart } from "@/components/data-parts";
+import { RecentSearches } from "@/components/recent-searches";
 import { SearchBox } from "@/components/search-box";
 import { Aside, Facts, LinkList, Notice, PageHead, Section, StoryList } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
@@ -24,9 +25,9 @@ export default async function Search({ searchParams }: Props) {
   if (!q) {
     return (
       <div className="wrap">
-        <PageHead title="Search" intro="Ask a question, or name a person, place or event." />
+        <PageHead title="Search Worldview" intro="Ask a question, or name a person, place or event." />
         <div style={{ maxWidth: 760 }}><SearchBox /></div>
-        <div className="section" style={{ paddingTop: "var(--sp-48)" }}><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
+        <div className="section" style={{ paddingTop: "var(--sp-48)" }}><RecentSearches /><h2 className="column-title">Try one of these</h2><p className="inline-links stacked">{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></div>
       </div>
     );
   }
@@ -40,7 +41,7 @@ export default async function Search({ searchParams }: Props) {
   const country = best?.group === "Countries" ? getCountry(best.href.split("/").at(-1)!) : undefined;
   const timeline = best?.group === "Timelines" ? getTimeline(best.href.split("/").at(-1)!) : undefined;
   const newsSection = (
-    <Section key="news" id="news" title="Latest news" more={country ? { href: `/live?country=${country.iso3}`, label: "All news" } : undefined}>
+    <Section key="news" id="news" title="Stories" more={country ? { href: `/live?country=${country.iso3}`, label: "All news" } : undefined}>
       {news.length ? <StoryList cards={news} /> : <Notice title="No recent report matches.">Reports from the past four weeks were searched{desk.eventsError ? ", but the news source did not respond" : ""}.</Notice>}
     </Section>
   );
@@ -53,7 +54,7 @@ export default async function Search({ searchParams }: Props) {
         <Section title="Nothing matched"><p className="measure">Check the spelling or try a broader word.</p><p className="inline-links stacked" style={{ marginTop: "var(--sp-16)" }}>{EXAMPLES.map((e) => <Link key={e} href={`/search?q=${encodeURIComponent(e)}`}>{e}</Link>)}</p></Section>
       ) : (
         <>
-        {(kinds.length > 1 || news.length > 0) && <nav className="jump" aria-label="Types of result">{news.length > 0 && <a className="chip" href="#news">Latest news <span className="n">{news.length}</span></a>}{kinds.map((k) => <a key={k.group} className="chip" href={`#${idOf(k.group)}`}>{k.group} <span className="n">{k.n}</span></a>)}</nav>}
+        {(kinds.length > 1 || news.length > 0) && <nav className="jump" aria-label="Types of result">{news.length > 0 && <a className="chip" href="#news">Stories <span className="n">{news.length}</span></a>}{kinds.map((k) => <a key={k.group} className="chip" href={`#${idOf(k.group)}`}>{k.group} <span className="n">{k.n}</span></a>)}</nav>}
         <div className="split">
           <div>
             {best && (

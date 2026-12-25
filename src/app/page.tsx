@@ -41,7 +41,8 @@ export default async function Home() {
   const first = candidates[at];
 
   // The comparison keeps one widely reported story for itself, so the same event is not told twice on the page.
-  const compared = wide.filter((x) => x !== first).sort((a, b) => oneEach(b.story).length - oneEach(a.story).length)[0];
+  // When the lead is the only one with several reports, its own headlines are compared.
+  const compared = wide.filter((x) => x !== first).sort((a, b) => oneEach(b.story).length - oneEach(a.story).length)[0] ?? wide[0];
   const rest = [...wide, ...events.filter((x) => !wide.includes(x))].filter((x) => x !== first && x !== compared);
   // The lead takes turns with the next stories that have a place to show, each from a different country so no picture repeats.
   const shown = first ? [first] : [], taken = new Set(shown.map((x) => placeFor(x)));
@@ -59,6 +60,8 @@ export default async function Home() {
   // Each story shown beside the lead has a picture the lead has not used.
   const [side, below] = [ranked.slice(0, 3), ranked.slice(3)];
   const beside = illustrate(side.map(({ story, also }) => ({ ...clusterCard(story, also), summary: "" })), [...taken].flatMap((p) => p ?? []));
+  // Pictures for every story in the column or for none of them.
+  const even = beside.every((c) => c.art && c.art.kind !== "none");
   const named = countriesInNews(desk).slice(0, 8);
 
   // Background for today's news: the timeline and explainer the most reports lead to, or a standing one when none do.
@@ -86,7 +89,7 @@ export default async function Home() {
             {beside.length > 0 && (
               <section className="also" aria-labelledby="also-title">
                 <h2 id="also-title">Also important</h2>
-                <ol>{beside.map((c) => <li key={c.key}><StoryCard card={c} variant="row" /></li>)}{below.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="brief" /></li>)}</ol>
+                <ol>{beside.map((c) => <li key={c.key}><StoryCard card={even ? c : { ...c, art: { kind: "none" } }} variant="row" /></li>)}{below.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="brief" /></li>)}</ol>
                 <p><Link href="/live">All live news</Link></p>
               </section>
             )}

@@ -41,6 +41,16 @@ export const useList = <K extends keyof Lists>(list: K): Lists[K][] => useSyncEx
 /** False on the server and until the browser takes over, so pages do not flash an empty state. */
 export const useReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
 
+const SEARCHES = "worldview.searches";
+/** The last six searches, newest first. Kept in this browser only. */
+export function recentSearches(): string[] {
+  try { const list: unknown = JSON.parse(localStorage.getItem(SEARCHES) ?? "[]"); return Array.isArray(list) ? list.filter((x) => typeof x === "string").slice(0, 6) : []; } catch { return []; }
+}
+export function rememberSearch(q: string) {
+  try { localStorage.setItem(SEARCHES, JSON.stringify([q, ...recentSearches().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6))); } catch { /* a private window keeps none */ }
+}
+export function forgetSearches() { try { localStorage.removeItem(SEARCHES); } catch { /* nothing was kept */ } }
+
 const VISIT = "worldview.briefing";
 /** When the briefing was last opened, and marks this visit. The earlier time is kept for reloads within half an hour. */
 export function lastVisit(now = Date.now()): string | undefined {

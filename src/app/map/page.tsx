@@ -4,11 +4,11 @@ import { LinkList, PageHead, Section } from "@/components/ui";
 import { WorldMap } from "@/components/world-map";
 import { groups, MEMBERSHIPS_CHECKED } from "@/content/memberships";
 import { formatDate, plural } from "@/lib/format";
-import { indicatorLayers, newsLayer, places } from "@/lib/places";
+import { developments, indicatorLayers, newsLayer, places } from "@/lib/places";
 import { countries } from "@/lib/snapshot";
 import { countriesInNews, getDesk } from "@/lib/stories";
 
-export const metadata: Metadata = { title: "World map", description: "Explore countries by news, population and economy, and open a full profile of each." };
+export const metadata: Metadata = { title: "World atlas", description: "Explore countries by news, population and economy, and open a full profile of each." };
 export const revalidate = 900;
 
 export default async function MapPage() {
@@ -17,9 +17,8 @@ export default async function MapPage() {
   const regions = [...Map.groupBy(countries, (c) => c.region).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <div className="wrap">
-      <PageHead title="Countries" intro="See how countries compare, or open any one of them for a full profile." />
-      <WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} />
-      <div style={{ height: "var(--space)" }} />
+      <PageHead title="World atlas" intro="Pick a country to see its news and figures, or change the layer to compare them all." />
+      <div className="ocean atlas-stage"><WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} atlas={developments(desk)} /></div>
       <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}. Inclusion is not a position on any dispute.`}>
         <div className="atlas">
           {regions.map(([region, list]) => (
