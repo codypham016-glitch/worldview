@@ -17,6 +17,7 @@ export const electoralSystem: Timeline = {
     "There are 538 electors and 270 are needed to win. Forty-eight states and Washington, D.C. use winner-take-all; Maine and Nebraska award some electors by congressional district.",
   next:
     "The next presidential election is on 7 November 2028. Debate continues over the National Popular Vote Interstate Compact, how districts may be drawn after Louisiana v. Callais, and mail and early voting rules. The 2030 census will change the map used in 2032.",
+  sources: [{ title: "2024 Electoral College results, National Archives", url: "https://www.archives.gov/electoral-college/2024", category: "Official statement" }, { title: "Electoral College questions and answers, National Archives", url: "https://www.archives.gov/electoral-college/faq", category: "Official statement" }],
   profiles: ["united-states-congress", "supreme-court-of-the-united-states", "democratic-party", "republican-party", "federal-election-commission"],
   subtopics: ["elections", "political-history", "presidents"],
   related: ["federal-reserve", "cold-war"],
@@ -84,7 +85,7 @@ export const electoralSystem: Timeline = {
       summary:
         "Contested returns from several states leave the winner unclear. A special commission awards the presidency to Rutherford B. Hayes over Samuel Tilden.",
       significance:
-        "The settlement was followed by the withdrawal of federal troops from the South. Congress later passed the Electoral Count Act of 1887 to govern disputes.",
+        "Within two months Hayes ordered federal troops away from the statehouses of South Carolina and Louisiana, which ended federal protection of their Reconstruction governments. Congress later passed the Electoral Count Act of 1887 to govern disputes.",
       wiki: "1876 United States presidential election",
     },
     {

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./icons";
+import { recentSearches, rememberSearch } from "./library-store";
 
 export interface Suggestion { title: string; group: string; href: string }
 
@@ -28,7 +29,8 @@ export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search
   }, [value]);
 
   const go = (href: string) => { setOpen(false); onNavigate?.(); router.push(href); };
-  const shown = open && options.length > 0 && value.trim().length >= 2;
+  const shown = open && options.length > 0 && (value.trim().length >= 2 || !value);
+  const recall = () => { if (!value) { setOptions(recentSearches().map((q) => ({ title: q, group: "Recent search", href: `/search?q=${encodeURIComponent(q)}` }))); setActive(-1); } setOpen(true); };
   const key = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { if (shown) { e.stopPropagation(); setOpen(false); } return; }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -42,14 +44,14 @@ export function SearchBox({ initial = "", autoFocus, onNavigate, label = "Search
 
   return (
     <div className="search">
-      <form action="/search" role="search" aria-label={label} onSubmit={(e) => { e.preventDefault(); const q = value.trim(); if (q) go(`/search?q=${encodeURIComponent(q)}`); }}>
+      <form action="/search" role="search" aria-label={label} onSubmit={(e) => { e.preventDefault(); const q = value.trim(); if (!q) return; rememberSearch(q); go(`/search?q=${encodeURIComponent(q)}`); }}>
         <Icon name="search" size={18} />
         <label className="sr" htmlFor={`${id}-q`}>{label}</label>
         <input
           id={`${id}-q`} name="q" type="search" value={value} autoFocus={autoFocus} autoComplete="off" spellCheck={false} maxLength={160}
-          placeholder={"Country, person, event or question"}
+          placeholder="Search countries, events, people, topics"
           role="combobox" aria-expanded={shown} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={shown && active >= 0 ? `${id}-${active}` : undefined}
-          onChange={(e) => { typed.current = true; setValue(e.target.value); }} onKeyDown={key} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onChange={(e) => { typed.current = true; setValue(e.target.value); if (!e.target.value) { setOptions([]); } }} onKeyDown={key} onFocus={recall} onBlur={() => setTimeout(() => setOpen(false), 150)}
         />
         <button type="submit">Search</button>
       </form>

@@ -3,17 +3,16 @@ import { cache } from "react";
 import { getJson, type Fetched } from "./http";
 import { parseCurrentEvents, type CurrentEvent } from "./current-events";
 import type { ImageInfo } from "./snapshot";
+import { toImage, type Page as FilePage } from "./wiki-image";
 import { countriesIn } from "./classify";
-import { readableCaption } from "./text";
 import { segmentsText, toSegments } from "./wikitext";
 
 const API = "https://en.wikipedia.org/w/api.php?";
 const query = (params: Record<string, string>) => API + new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", ...params });
 
-interface Page {
-  title: string; missing?: boolean; extract?: string; pageimage?: string; lastrevid?: number; description?: string;
+interface Page extends FilePage {
+  missing?: boolean; extract?: string; pageimage?: string; lastrevid?: number; description?: string;
   revisions?: { slots: { main: { content: string } } }[];
-  imageinfo?: { thumburl?: string; url: string; thumbwidth?: number; thumbheight?: number; width: number; height: number; descriptionurl: string; extmetadata?: Record<string, { value: string }> }[];
 }
 interface QueryResponse { query?: { pages: Page[] } }
 
@@ -61,20 +60,6 @@ export const getEventsOn = cache((date: string) => fetchDays([date], date >= iso
 export interface LiveArticle { title: string; description?: string; intro: string; revision?: number; image?: ImageInfo; url: string }
 
 export const articleUrl = (title: string) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
-
-const plain = (html?: string) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, " ").trim();
-
-function toImage(page: Page | undefined): ImageInfo | undefined {
-  const info = page?.imageinfo?.[0];
-  const license = plain(info?.extmetadata?.LicenseShortName?.value);
-  // Without a stated free license the image is not used at all.
-  if (!info || !license || info.extmetadata?.NonFree?.value === "true") return undefined;
-  return {
-    src: (info.thumburl ?? info.url).split("?")[0]!, width: info.thumbwidth ?? info.width, height: info.thumbheight ?? info.height,
-    artist: plain(info.extmetadata?.Artist?.value).slice(0, 120) || "Unknown author", license, licenseUrl: info.extmetadata?.LicenseUrl?.value,
-    page: info.descriptionurl, caption: readableCaption(plain(info.extmetadata?.ImageDescription?.value)), date: plain(info.extmetadata?.DateTimeOriginal?.value).slice(0, 40) || undefined,
-  };
-}
 
 /** Introductions and licensed lead images for up to 20 articles, in two requests. */
 export const getArticles = cache(async (key: string): Promise<Map<string, LiveArticle>> => {

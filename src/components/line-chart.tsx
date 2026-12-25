@@ -115,7 +115,7 @@ export function LineChart({ title, unit, series, format, x, zero, headline, big,
   };
   const hover = at !== null && at < xs.length ? xs[at]! : null;
   const rows = hover === null ? [] : shown.flatMap((s) => { const p = s.points.find((q) => q[0] === hover); return p ? [{ s, v: p[1] }] : []; });
-  const newest = series[0]!.points.at(-1)!;
+  const newest = series[0]!.points.at(-1)!, before = series[0]!.points.at(-2);
   const path = (points: [number, number][]) => points.map((p, i) => `${i ? "L" : "M"}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("");
 
   return (
@@ -123,11 +123,11 @@ export function LineChart({ title, unit, series, format, x, zero, headline, big,
       <div className="chart-head">
         <H id={`${id}-t`}>{title}</H>
         <p>{unit}</p>
-        {headline && <><p className="figure-now">{formatValue(newest[1], format)}</p><p>{label(newest[0])}, the latest observation</p></>}
+        {headline && <><p className="figure-now">{formatValue(newest[1], format)}</p><p>{label(newest[0])}{before && `, ${formatValue(newest[1], format) === formatValue(before[1], format) ? "little changed" : newest[1] > before[1] ? "up" : "down"} from ${formatValue(before[1], format)} in ${label(before[0])}`}</p></>}
       </div>
       {usable.length > 0 && (
         <div className="ranges" role="group" aria-label="Time range">
-          {usable.map((r) => <button key={r} type="button" aria-pressed={active === r} onClick={() => { setRange(r); setAt(null); }}>{r} yr{r > 1 ? "s" : ""}</button>)}
+          {usable.map((r) => <button key={r} type="button" aria-label={`${r}Y, ${r === 1 ? "one year" : `${r} years`}`} aria-pressed={active === r} onClick={() => { setRange(r); setAt(null); }}>{r}Y</button>)}
           <button type="button" aria-pressed={active === null} onClick={() => { setRange(null); setAt(null); }}>All</button>
         </div>
       )}
@@ -161,7 +161,7 @@ export function LineChart({ title, unit, series, format, x, zero, headline, big,
       </div>
       {why && <p className="why">{why}</p>}
       <details>
-        <summary>View as a table</summary>
+        <summary>View data table</summary>
         <div className="table-wrap tall" tabIndex={0} role="region" aria-label={`${title}, table`}>
           <table>
             <thead><tr><th scope="col">{x === "year" ? "Year" : "Month"}</th>{shown.map((s) => <th scope="col" className="num" key={s.name}>{s.name}</th>)}</tr></thead>

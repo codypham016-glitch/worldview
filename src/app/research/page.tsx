@@ -10,9 +10,9 @@ import { questionFor, timelines } from "@/content/timelines";
 import { plural } from "@/lib/format";
 import { getMedicalResearch, getPreprints } from "@/lib/public-data";
 import { hasIndicator } from "@/lib/snapshot";
-import { inSentence } from "@/lib/text";
+import { firstSentences, inSentence } from "@/lib/text";
 
-export const metadata: Metadata = { title: "Research and data", description: "Explainers, landmark papers, regular reports, country statistics and new research, each linked to its original." };
+export const metadata: Metadata = { title: "Research library", description: "Explainers, landmark papers, regular reports, country statistics and new research, each linked to its original." };
 export const revalidate = 21600;
 
 const LANDMARKS = ["turing-1950", "double-helix-1953", "lemons-1970", "crispr-2012", "gravitational-waves-2016", "attention-2017"];
@@ -25,12 +25,15 @@ export default async function Research() {
   return (
     <div className="wrap">
       <SectionTabs of="Data" current="/research" />
-      <PageHead title="Data and research" intro="Go past the headline to the evidence." />
-      <Section title="Start with a question">
+      <PageHead title="Research library" intro="Explore the ideas and evidence behind the news." />
+      <nav className="jump" aria-label="Browse the library">{[["Explainers", "#explainers"], ["Timelines", "/history"], ["Data", "/research/data"], ["Papers", "/research/papers"]].map(([name, href]) => <Link key={href} className="chip" href={href!}>{name}</Link>)}</nav>
+      <Section id="explainers" title="Start with a question">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
-          <article className="story feature">
+          <article className="story feature lead-explainer">
             <h3 className="headline"><Link href={`/research/explainers/${lead.slug}`}>{lead.question}</Link></h3>
+            <p className="report-text">{firstSentences(lead.parts.overview, 3)}</p>
             <div className="meta"><strong>{lead.title}</strong><span>{readingMinutes(lead)} min read</span></div>
+            <p><Link className="btn" href={`/research/explainers/${lead.slug}`}>Read the explainer</Link></p>
           </article>
           <ul className="list">{explainers.filter((x) => x !== lead).map((x) => <li key={x.slug} className="story"><h3 className="headline"><Link href={`/research/explainers/${x.slug}`}>{x.question}</Link></h3><div className="meta"><strong>{x.title}</strong><span>{readingMinutes(x)} min read</span></div></li>)}</ul>
         </Columns>

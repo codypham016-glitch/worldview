@@ -22,7 +22,7 @@
 
 | Source | Interval |
 | --- | --- |
-| Publisher feeds | After 10 minutes, when visited, and about every 15 minutes by the scheduled job |
+| Publisher feeds | After 10 minutes, when visited, and by the scheduled job, which is set for every 15 minutes but which GitHub ran only once in its first 12 hours (2026-12-25) |
 | Wikipedia Current Events | 15 minutes for recent days, 6 to 24 hours for older ones |
 | Federal Register | 1 hour |
 | FRED, Congress.gov, arXiv, PubMed | 6 hours |
@@ -41,6 +41,14 @@ FRED often refuses Vercel between builds. The site then shows the copy saved at 
 ## Adding a publisher
 
 Read its terms first. Add it to `src/content/sources.ts` with `terms` set to what they allow, run `npm run check:sources`, and check `/sources`. Do not add a publisher whose terms forbid showing headlines on another site.
+
+It must also meet `sourceStandard` in the same file, which is printed on `/sources`. Set `corrections` once you have read how the publisher handles mistakes, and leave it out until then.
+
+## Checking timelines and explainers
+
+`src/content/checks.ts` lists the timeline events that were compared with an original source. To add one, open the source, find the date and main facts there, and record the source, the day and anything it does not settle in `open`. Wikipedia does not count as an original source. Never add an entry without opening the source, because the page tells readers it was compared.
+
+Facts that go out of date, such as interest rates under "today", need reading again. Update the text and the source together.
 
 ## Correcting Worldview's own text
 

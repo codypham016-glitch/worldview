@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 
 /** Saved pages and followed topics live only in this browser. Nothing is sent to a server until a feed is requested. */
 export interface SavedItem { key: string; href: string; title: string; type: string; savedAt: string }
-export type FollowKind = "hub" | "subtopic" | "country" | "profile" | "story";
+/** "story" is a longer story with its own page. "report" is one event that several newsrooms may still be adding to. */
+export type FollowKind = "hub" | "subtopic" | "country" | "profile" | "story" | "report";
 export interface FollowItem { key: string; kind: FollowKind; id: string; href: string; title: string }
 
 const KEYS = { saved: "worldview.saved", follows: "worldview.follows" } as const;
@@ -39,3 +40,25 @@ export function toggle<K extends keyof Lists>(list: K, item: Lists[K]): boolean 
 export const useList = <K extends keyof Lists>(list: K): Lists[K][] => useSyncExternalStore(subscribe, () => read(list), () => EMPTY);
 /** False on the server and until the browser takes over, so pages do not flash an empty state. */
 export const useReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
+
+const SEARCHES = "worldview.searches";
+/** The last six searches, newest first. Kept in this browser only. */
+export function recentSearches(): string[] {
+  try { const list: unknown = JSON.parse(localStorage.getItem(SEARCHES) ?? "[]"); return Array.isArray(list) ? list.filter((x) => typeof x === "string").slice(0, 6) : []; } catch { return []; }
+}
+export function rememberSearch(q: string) {
+  try { localStorage.setItem(SEARCHES, JSON.stringify([q, ...recentSearches().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6))); } catch { /* a private window keeps none */ }
+}
+export function forgetSearches() { try { localStorage.removeItem(SEARCHES); } catch { /* nothing was kept */ } }
+
+const VISIT = "worldview.briefing";
+/** When the briefing was last opened, and marks this visit. The earlier time is kept for reloads within half an hour. */
+export function lastVisit(now = Date.now()): string | undefined {
+  try {
+    const { at, before } = JSON.parse(localStorage.getItem(VISIT) ?? "{}") as { at?: string; before?: string };
+    const again = at && now - Date.parse(at) < 30 * 60_000;
+    const earlier = again ? before : at;
+    localStorage.setItem(VISIT, JSON.stringify({ at: again ? at : new Date(now).toISOString(), before: earlier }));
+    return earlier;
+  } catch { return undefined; }
+}

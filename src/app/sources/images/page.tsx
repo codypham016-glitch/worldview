@@ -3,11 +3,12 @@ import Link from "next/link";
 import { creditName } from "@/lib/text";
 import { PageHead } from "@/components/ui";
 import { formatDate, plural } from "@/lib/format";
+import { pictures } from "@/lib/pictures";
 import { site } from "@/lib/snapshot";
 
 export const metadata: Metadata = { title: "Image credits", description: "Creator, license and original page for every stored image." };
 export default function Credits() {
-  const all = new Map(Object.values(site.images).map((i) => [i.page, i]));
+  const all = new Map([...Object.values(site.images), ...Object.values(pictures)].map((i) => [i.page, i]));
   const rows = [...all.values()].map((i) => ({ i, name: decodeURIComponent(i.page.split("File:").at(-1) ?? "").replace(/_/g, " ").replace(/\.\w+$/, "") })).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <div className="wrap">

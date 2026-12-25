@@ -17,6 +17,7 @@ export const europeanUnion: Timeline = {
     "The EU has 27 members after the United Kingdom left in 2020. It negotiates trade as one bloc, sets much of Europe's competition, privacy and technology regulation, and has imposed successive sanctions packages on Russia since 2022.",
   next:
     "Open questions include enlargement to Ukraine, Moldova and the Western Balkans, common defense spending, and whether more decisions should be taken without unanimity.",
+  sources: [{ title: "EU adopts 22nd package of sanctions against Russia, European Commission", url: "https://finance.ec.europa.eu/news/eu-adopts-22nd-package-sanctions-against-russia-2026-12-17_en", category: "Official statement" }],
   profiles: ["european-union", "european-central-bank", "ursula-von-der-leyen", "nato"],
   subtopics: ["international-organizations", "regional-affairs", "diplomacy"],
   related: ["cold-war", "global-trade", "united-nations"],
@@ -151,6 +152,7 @@ export const coldWar: Timeline = {
     "Russia's full-scale invasion of Ukraine in 2022 ended most cooperation with the West, and the main arms control agreements of the period have lapsed or been abandoned.",
   next:
     "New START, the last treaty limiting US and Russian strategic nuclear weapons, expired on 5 February 2026. Whether anything replaces it, and whether China joins future talks, is unresolved.",
+  sources: [{ title: "New START Expires, Arms Control Today", url: "https://www.armscontrol.org/act/2026-03/news/new-start-expires-us-urges-modernized-treaty", category: "Analysis" }],
   profiles: ["nato", "united-nations", "vladimir-putin"],
   subtopics: ["geopolitics", "conflicts-security", "international-relations"],
   related: ["united-nations", "european-union", "space-exploration"],
@@ -180,6 +182,7 @@ export const unitedNations: Timeline = {
   consequences: "UN agencies coordinate vaccination, refugee protection, food aid, aviation, postal and telecommunications rules. The Security Council can authorize sanctions and force, but a single veto stops it.",
   today: "The UN has 193 member states. It faces budget shortfalls, and vetoes have blocked Security Council action on major wars including Ukraine and Gaza.",
   next: "António Guterres's second term as secretary-general ends on 31 December 2026. With the Security Council deadlocked over a successor, the General Assembly on 23 December appointed Catherine Pollard as caretaker for the first two months of 2027. Proposals to enlarge the Council remain without agreement.",
+  sources: [{ title: "UN Struggling to Survive amid Record Arrears, Fifth Committee, United Nations", url: "https://press.un.org/en/2026/gaab4512.doc.htm", category: "Official statement" }],
   profiles: ["united-nations", "world-health-organization", "antonio-guterres", "international-monetary-fund", "world-bank"],
   subtopics: ["international-organizations", "international-law", "humanitarian"],
   related: ["cold-war", "european-union", "global-trade"],

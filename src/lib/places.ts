@@ -1,5 +1,5 @@
 import type { Place } from "@/components/geo";
-import type { MapLayer } from "@/components/world-map";
+import type { Development, MapLayer } from "@/components/world-map";
 import { countryIndicators } from "@/content/indicators";
 import { isSpecific, prominence } from "./cluster";
 import { formatDate } from "./format";
@@ -41,6 +41,19 @@ export function newsLayer(counts: { iso3: string; count: number }[], latestDay: 
     cuts: [2, 4, 8, 15].filter((c) => c <= max), format: "number", noun: ["story", "stories"],
     source: { name: "Worldview’s connected sources", url: "/sources" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
   };
+}
+
+/** What the last seven days brought for each country: up to three stories that are mainly about it. */
+export function developments(desk: Desk): Record<string, Development[]> {
+  const out: Record<string, Development[]> = {};
+  for (const { iso3 } of countriesInNews(desk)) {
+    const own = desk.clusters.filter((c) => c.lead.category === "Original reporting" && c.lead.countries[0] === iso3 && isSpecific(c.lead.title)).sort((a, b) => prominence(b) - prominence(a)).slice(0, 3)
+      .map((c) => ({ title: shortened(c.lead.title, 120), href: `/story/${c.id}`, source: c.lead.publisher, date: c.latest }));
+    const cited = own.length < 3 ? desk.events.filter((e) => !desk.reported.has(e.id) && eventCountries(e)[0] === iso3).slice(0, 3 - own.length)
+      .flatMap((e) => { const title = splitHeadline(e.text).title; return title ? [{ title: shortened(title, 120), href: eventHref(e), source: `Wikipedia, citing ${e.sources[0]!.publisher}`, date: e.date }] : []; }) : [];
+    if (own.length + cited.length) out[iso3] = [...own, ...cited];
+  }
+  return out;
 }
 
 export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string; source: string } }

@@ -197,15 +197,13 @@ export const getPreprints = cache(async (hub: HubSlug, limit = 8): Promise<Fetch
 
 interface PubMedSummary { result?: { uids: string[] } & Record<string, { uid: string; title: string; fulljournalname: string; sortpubdate: string; epubdate?: string; authors?: { name: string }[]; pubtype?: string[] }> }
 
-/** Recent reviews and trials in leading general journals, so the list leans toward stronger evidence. */
-export const getMedicalResearch = cache(async (limit = 8): Promise<Fetched<ResearchItem[]>> => {
-  const E = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-  const term = '("N Engl J Med"[jour] OR "Lancet"[jour] OR "JAMA"[jour] OR "BMJ"[jour] OR "Nat Med"[jour] OR "Cochrane Database Syst Rev"[jour]) AND (randomized controlled trial[pt] OR systematic review[pt] OR meta-analysis[pt])';
-  const found = await getJson<{ esearchresult?: { idlist?: string[] } }>(`${E}esearch.fcgi?${new URLSearchParams({ db: "pubmed", term, retmax: String(limit), sort: "pub_date", retmode: "json" })}`, { revalidate: 21_600, retries: 1 });
+const PUBMED = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+async function searchPubMed(term: string, sort: "pub_date" | "relevance", limit: number, revalidate: number): Promise<Fetched<ResearchItem[]>> {
+  const found = await getJson<{ esearchresult?: { idlist?: string[] } }>(`${PUBMED}esearch.fcgi?${new URLSearchParams({ db: "pubmed", term, retmax: String(limit), sort, retmode: "json" })}`, { revalidate, retries: 1 });
   if (!found.ok) return found;
   const ids = found.data.esearchresult?.idlist ?? [];
   if (!ids.length) return { ok: false, reason: "The search returned nothing" };
-  const res = await getJson<PubMedSummary>(`${E}esummary.fcgi?${new URLSearchParams({ db: "pubmed", id: ids.join(","), retmode: "json" })}`, { revalidate: 21_600, retries: 1 });
+  const res = await getJson<PubMedSummary>(`${PUBMED}esummary.fcgi?${new URLSearchParams({ db: "pubmed", id: ids.join(","), retmode: "json" })}`, { revalidate, retries: 1 });
   if (!res.ok) return res;
   return { ok: true, fetchedAt: res.fetchedAt, data: ids.flatMap((id) => {
     const p = res.data.result?.[id];
@@ -216,4 +214,12 @@ export const getMedicalResearch = cache(async (limit = 8): Promise<Fetched<Resea
     const kind = (p.pubtype ?? []).find((t) => /Review|Meta|Trial/.test(t));
     return [{ id, title: stripHtml(p.title).replace(/\.$/, ""), authors: nameList((p.authors ?? []).map((a) => a.name)), date, url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`, abstract: kind ? `Study type: ${kind.toLowerCase()}.` : "", venue: p.fulljournalname, status: "Journal article" as const }];
   }) };
-});
+}
+
+/** Recent reviews and trials in leading general journals, so the list leans toward stronger evidence. */
+export const getMedicalResearch = cache((limit = 8): Promise<Fetched<ResearchItem[]>> =>
+  searchPubMed('("N Engl J Med"[jour] OR "Lancet"[jour] OR "JAMA"[jour] OR "BMJ"[jour] OR "Nat Med"[jour] OR "Cochrane Database Syst Rev"[jour]) AND (randomized controlled trial[pt] OR systematic review[pt] OR meta-analysis[pt])', "pub_date", limit, 21_600));
+
+export const reviewSearch = (condition: string) => `"${condition}"[ti] AND (systematic review[pt] OR meta-analysis[pt]) AND "last 5 years"[dp]`;
+/** Systematic reviews with a condition in their title, the best match first. They weigh many studies, so one says more than a single new result. */
+export const getReviewsOn = cache((condition: string, limit = 3): Promise<Fetched<ResearchItem[]>> => searchPubMed(reviewSearch(condition), "relevance", limit, 86_400));

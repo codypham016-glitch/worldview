@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { SaveButton } from "@/components/keep-buttons";
 import { Picture } from "@/components/media";
 import { HistoryLine } from "@/components/history-line";
+import { EntryCheck } from "@/components/support";
 import { Aside, Crumbs, Facts, LinkList, ProfileCard, Section, WikiText } from "@/components/ui";
+import { checkOf } from "@/content/checks";
 import { getProfile } from "@/content/profiles";
 import { allEvents, getTimeline } from "@/content/timelines";
 import { formatDate, formatSpan } from "@/lib/format";
@@ -23,6 +25,9 @@ export default async function EventPage({ params }: Params) {
   if (!t || !e) notFound();
   const article = articleFor(e.wiki);
   const image = imageFor(e.wiki);
+  const check = checkOf(t.slug, e.slug);
+  // The source an entry was compared with comes first, and is named once.
+  const sources = [...new Map([...(check ? [check.source, ...(check.also ?? [])] : []), ...(e.sources ?? [])].map((s) => [s.url, s])).values()];
   const people = (e.people ?? []).flatMap((s) => getProfile(s) ?? []);
   // This event with its neighbors, so the reader sees what led to it and what followed.
   const around = t.events.slice(Math.max(0, i - 2), i + 3);
@@ -34,6 +39,7 @@ export default async function EventPage({ params }: Params) {
         <h1>{e.title}</h1>
         <p className="standfirst">{e.summary}</p>
         <div className="meta"><strong>{formatSpan(e.date, e.end)}</strong>{e.place && <span>{e.place}</span>}{e.turning && <span>Turning point</span>}</div>
+        <EntryCheck check={check} linked={Boolean(e.sources?.length)} />
         <div className="row actions"><SaveButton item={{ key: `event:${t.slug}/${e.slug}`, href: `/history/${t.slug}/${e.slug}`, title: e.title, type: "Historical event" }} /></div>
       </header>
       <div className="split">
@@ -45,7 +51,7 @@ export default async function EventPage({ params }: Params) {
             <HistoryLine points={around.map((x) => ({ year: x.date.slice(0, 4), title: x.title, href: `/history/${t.slug}/${x.slug}` }))} current={`/history/${t.slug}/${e.slug}`} />
           </Section>
           <Section reference title="Sources">
-            <LinkList items={[...(e.sources ?? []).map((s) => ({ href: s.url, title: s.title, note: s.category })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}. It lists its own primary and secondary sources` }] : [])]} />
+            <LinkList items={[...sources.map((s) => ({ href: s.url, title: s.title, note: s.category })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}. It lists its own primary and secondary sources` }] : [])]} />
           </Section>
         </div>
         <aside className="stack-lg">

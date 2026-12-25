@@ -109,7 +109,7 @@ export function CardMeta({ card }: { card: CardData }) {
 }
 
 export type CardVariant = "feature" | "image" | "tile" | "row" | "text" | "brief";
-const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "112px", tile: "(max-width: 760px) 112px, 300px" };
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "128px", tile: "(max-width: 760px) 112px, 300px" };
 
 /**
  * One story. The variant sets its weight on the page: feature, image, tile, row, text, then brief (headline and source only).
@@ -118,7 +118,7 @@ const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760p
  */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
   const placed = variant === "row" || variant === "tile";
-  const art = placed || Boolean(card.image) && variant !== "text" && variant !== "brief";
+  const art = card.art?.kind === "none" ? false : placed || Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
@@ -127,10 +127,11 @@ export function StoryCard({ card, variant = "text", heading: H = "h3", priority,
       <CardMeta card={card} />
     </>
   );
+  const bare = placed && !art ? " bare" : "";
   const style = variant === "tile" ? " tile" : variant === "row" ? " row-card" : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
   return (
-    <article className={`story${style}`}>
-      {art && <CardImage card={card} priority={priority} ratio={ratio ?? (variant === "row" ? "1 / 1" : undefined)} sizes={SIZES[variant]} />}
+    <article className={`story${style}${bare}`}>
+      {art && <CardImage card={card} priority={priority} ratio={ratio ?? (variant === "row" ? "4 / 3" : undefined)} sizes={SIZES[variant]} />}
       {placed ? <div>{text}</div> : text}
     </article>
   );

@@ -124,14 +124,24 @@ async function flows() {
     });
     await check("saving keeps a page and removing clears it", async (page) => {
       await page.goto(`${BASE}/country/jpn`); await page.getByRole("button", { name: "Save", exact: true }).click(); await page.getByRole("button", { name: "Saved", exact: true }).waitFor();
-      await page.goto(`${BASE}/saved`); await page.getByRole("link", { name: "Japan" }).waitFor(); await page.getByRole("button", { name: /Remove/ }).click(); await page.getByText("Nothing saved yet").waitFor();
+      await page.goto(`${BASE}/saved`); await page.getByRole("link", { name: "Japan" }).waitFor(); await page.getByRole("button", { name: /Remove/ }).click(); await page.getByText("No saved research yet").waitFor();
     });
     await check("following shows reports", async (page) => {
       await page.goto(`${BASE}/following`); await page.getByRole("button", { name: "World", exact: true }).click();
       await page.getByRole("button", { name: /Unfollow/ }).waitFor(); await page.getByText("Checking for reports").waitFor({ state: "detached" });
+      await page.getByText("You follow World").first().waitFor();
     });
-    await check("topics menu opens a subject and closes with Escape", async (page) => {
-      await page.goto(BASE); const btn = page.getByRole("button", { name: "Topics" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");
+    await check("a story opens its briefing and can be followed", async (page) => {
+      const live = await (await fetch(`${BASE}/live`)).text(), href = live.match(/href="(\/story\/[^"#]+)"/)?.[1]; expect(href, "no story on the live page");
+      await page.goto(BASE + href); const part = page.locator(".folds-list details").first();
+      if (await part.count()) { await part.locator("summary").click(); expect(await part.evaluate((d) => d.open), "the briefing did not open"); }
+      // The page's opening line and its coverage section must name the same first report.
+      const top = await page.locator("span", { hasText: /^First report/ }).locator("time").first().getAttribute("datetime"), said = await page.locator(".support time").first().getAttribute("datetime");
+      expect(top === said, `the first report is ${top} at the top and ${said} under coverage`);
+      await page.getByRole("button", { name: /^Follow / }).click(); await page.goto(`${BASE}/following`); await page.getByRole("heading", { name: "Stories" }).first().waitFor();
+    });
+    await check("explore menu opens a subject and closes with Escape", async (page) => {
+      await page.goto(BASE); const btn = page.getByRole("button", { name: "Explore" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");
       await btn.click(); await page.locator("#site-topics").getByRole("link", { name: "Science" }).click(); await page.waitForURL("**/explore/science");
     });
     await check("top stories take turns, and wait when asked", async (page) => {
@@ -148,8 +158,12 @@ async function flows() {
       if ((await page.locator(".slide:not([inert])").count()) !== 1) throw new Error("A hidden story can still be reached");
       await page.getByRole("button", { name: "Rotate the stories" }).waitFor();
     });
-    await check("bookmark menu leads to following and saved", async (page) => {
-      await page.goto(BASE); await page.getByRole("button", { name: "Following and saved" }).click(); await page.locator("#site-kept").getByRole("link", { name: "Saved" }).click(); await page.waitForURL("**/saved");
+    await check("saved and following are one step away", async (page) => {
+      await page.goto(BASE); await page.locator(".site-header nav").getByRole("link", { name: "Saved" }).first().click(); await page.waitForURL("**/saved"); await page.locator(".tabs").getByRole("link", { name: "Following" }).click(); await page.waitForURL("**/following");
+    });
+    await check("the current tab stays readable on a phone", async (page) => {
+      await page.setViewportSize({ width: 375, height: 800 }); await page.goto(`${BASE}/following`);
+      const mark = await page.locator(".tabs a[aria-current]").first().evaluate((a) => parseFloat(getComputedStyle(a, "::after").height)); expect(mark <= 4, `the underline is ${mark}px tall and covers the tab`);
     });
     await check("theme choice lasts", async (page) => {
       await page.goto(BASE); const before = await page.evaluate(() => document.documentElement.dataset.theme); await page.getByRole("button", { name: /Use (dark|light) theme/ }).click(); await page.reload();
@@ -157,14 +171,22 @@ async function flows() {
     });
     await check("chart range and table work", async (page) => {
       await page.goto(`${BASE}/research/data/gdp`); const path = page.locator(".chart svg path[stroke]").first(); await path.waitFor(); const before = await path.getAttribute("d");
-      await page.getByRole("button", { name: "10 yrs", exact: true }).first().click(); await page.waitForTimeout(200); expect((await path.getAttribute("d")) !== before, "line did not change");
+      await page.getByRole("button", { name: "10Y, 10 years", exact: true }).first().click(); await page.waitForTimeout(200); expect((await path.getAttribute("d")) !== before, "line did not change");
     });
     await check("map ranking follows the region", async (page) => {
       await page.goto(`${BASE}/map`); await page.getByLabel("Show").selectOption({ label: "Child mortality" }); await page.getByLabel("Region").selectOption({ label: "Europe" });
       await page.getByText("has the highest figure in Europe").waitFor();
     });
-    await check("map opens a country from the list", async (page) => {
-      await page.goto(`${BASE}/map`); const pick = page.getByLabel("Go to a country"); await pick.selectOption({ label: "Kenya" }); await page.getByRole("button", { name: "Open", exact: true }).click(); await page.waitForURL("**/country/ken");
+    await check("atlas finds a country, turns and opens its profile", async (page) => {
+      await page.goto(`${BASE}/map`); await page.locator(".map-stage path.land").first().waitFor();
+      await page.getByLabel("Find a country").fill("Kenya"); await page.locator(".picked h3", { hasText: "Kenya" }).waitFor();
+      const shape = () => page.locator(".map-stage .graticule").getAttribute("d"); const before = await shape(); await page.getByRole("button", { name: "Turn the globe east" }).click(); expect((await shape()) !== before, "the globe did not turn");
+      await page.getByRole("button", { name: "Flat map" }).click(); await page.locator(".map-stage .graticule").waitFor({ state: "detached" });
+      await page.getByRole("link", { name: "View country profile" }).click(); await page.waitForURL("**/country/ken");
+    });
+    await check("search remembers what was asked", async (page) => {
+      await page.goto(`${BASE}/search`); await page.getByRole("combobox").last().fill("Kenya economy"); await page.getByRole("combobox").last().press("Enter"); await page.waitForURL(/q=Kenya/);
+      await page.goto(`${BASE}/search`); await page.locator(".recent").getByRole("link", { name: "Kenya economy" }).waitFor();
     });
     await check("then and now recalculates", async (page) => {
       await page.goto(`${BASE}/history/then-and-now`); const first = page.locator("table.compare").first(); const before = await first.innerText(); await page.getByLabel("Place").selectOption("JPN"); for (let i = 0; i < 100 && (await first.innerText()) === before; i++) await page.waitForTimeout(100); expect((await first.innerText()) !== before, "figures did not change");

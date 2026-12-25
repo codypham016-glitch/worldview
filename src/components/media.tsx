@@ -53,6 +53,15 @@ export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 
   );
 }
 
-export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => (
+/** A photograph of the person or place a headline names. It says that it is a file photo, and pages that use it link to the credits. */
+export function FilePhoto({ of, image, ratio, sizes = "160px", priority }: { of: string; image: ImageInfo } & Pick<PictureProps, "ratio" | "sizes" | "priority">) {
+  return (
+    <figure className="media file" style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
+      <span className="frame"><SafeImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={of} width={image.width} height={image.height} priority={priority} fallback={<Motif />} /><span className="place-name">File photo</span></span>
+    </figure>
+  );
+}
+
+export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => card.art?.kind === "none" ? null : card.art?.kind === "file" ? <FilePhoto {...card.art} {...rest} /> : card.art?.kind === "place" ? <Picture alt="" country={card.art.iso} {...rest} /> : (
   <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={placeOf(card.title, card.countries)} {...rest} />
 );

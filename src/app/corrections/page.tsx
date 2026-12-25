@@ -19,7 +19,7 @@ export default async function CorrectionsPage() {
         updated={recordedAt ? <>Feeds last compared <Moment iso={recordedAt} />. Record began <Moment iso={recordingSince!} />.</> : undefined} />
       <Section title="Corrections to Worldview" intro={`Since ${formatDate(LOG_OPENED)}.`}>
         {corrections.length ? (
-          <ol className="list changes">{corrections.map((c) => <li key={`${c.date}${c.page.href}`}><h3><Link href={c.page.href}>{c.page.title}</Link></h3><dl><div><dt>Before</dt><dd>{c.was}</dd></div><div><dt>After</dt><dd>{c.now}</dd></div></dl><p className="small muted">Corrected {formatDate(c.date)}</p></li>)}</ol>
+          <ol className="list changes">{corrections.map((c) => <li key={`${c.page.href}${c.was}`}><h3><Link href={c.page.href}>{c.page.title}</Link></h3><dl><div><dt>Before</dt><dd>{c.was}</dd></div><div><dt>After</dt><dd>{c.now}</dd></div></dl><p className="small muted">Corrected {formatDate(c.date)}</p></li>)}</ol>
         ) : <p>None recorded yet.</p>}
       </Section>
       {!recordedAt ? (
