@@ -16,7 +16,8 @@ export interface Explainer {
   timeline?: string;
   profiles: string[];
   indicators?: string[];
-  reviewed: string;
+  /** What was compared with an original source, and when. Reads on from "Compared by AI with original sources:". */
+  check?: { on: string; covers: string };
   parts: Record<ExplainerPart, string>;
   terms: { term: string; meaning: string }[];
   sources: SourceRef[];
@@ -25,14 +26,14 @@ export interface Explainer {
 export const explainers: Explainer[] = [
   {
     slug: "federal-reserve", title: "Understanding the US Federal Reserve", question: "What does the Fed do, and why do its decisions affect the whole world?",
-    hub: "business", timeline: "federal-reserve", profiles: ["federal-reserve", "kevin-warsh", "jerome-powell", "european-central-bank"], indicators: ["us-interest-rate", "us-inflation", "us-unemployment"], reviewed: "2026-12-24",
+    hub: "business", timeline: "federal-reserve", profiles: ["federal-reserve", "kevin-warsh", "jerome-powell", "european-central-bank"], indicators: ["us-interest-rate", "us-inflation", "us-unemployment"], check: { on: "2026-12-25", covers: "the structure of the Fed and the interest rates since 2023" },
     parts: {
       overview: "The Federal Reserve is the central bank of the United States. Congress has told it to pursue two goals: stable prices and as many people in work as the economy can sustain. Its main tool is a short-term interest rate, the federal funds rate, which influences what everyone else pays to borrow.",
       origins: "For most of the 19th century the country had no central bank, and panics were common. After the panic of 1907, when a private banker had to organize the rescue, Congress spent several years designing an institution that could lend in an emergency. The Federal Reserve Act became law in December 1913.",
       development: "The early Fed was a loose federation of regional banks. It failed its first great test: during the Depression it let thousands of banks close. Reforms in 1935 centralized decisions, and an agreement with the Treasury in 1951 let it set rates without having to keep government borrowing cheap. Since 2008 it has also bought bonds on a very large scale.",
       people: "A seven-member Board of Governors sits in Washington. Twelve regional Reserve Banks supervise banks and gather local information. Rates are set by the Federal Open Market Committee: the governors plus five Reserve Bank presidents, four of whom rotate. The president nominates governors and the Senate confirms them.",
       turning: "Three moments define the modern institution. In 1979 Paul Volcker accepted a severe recession to end double-digit inflation. In 2008 rates reached zero and bond buying began. In 2022 the Fed raised rates at the fastest pace in four decades after inflation passed 9 percent.",
-      today: "The Fed raised its target range to 5.25 to 5.5 percent in July 2023, held it for over a year, and cut it to 3.5 to 3.75 percent by December 2025. In September 2026 it raised the range by a quarter point as inflation picked up again. The indicator pages on this site show the latest published figures.",
+      today: "The Fed raised its target range to 5.25 to 5.5 percent in July 2023, held it for over a year, and cut it to 3.5 to 3.75 percent by December 2025. It then raised the range by a quarter point in September 2026 and again in December, to 4 to 4.25 percent. The indicator pages on this site show the latest published figures.",
       perspectives: "Supporters of independence argue that politicians facing elections will always prefer lower rates. Critics on the right say the Fed waited too long to fight inflation and has taken on too much. Critics on the left say rate rises fall hardest on workers. Some in both parties want more control by elected officials.",
       evidence: "Comparative research finds that countries with more independent central banks have tended to have lower inflation, though independence often comes with other strong institutions, so cause is hard to separate. Rate changes affect the economy with a delay that is commonly put at a year or more.",
       unresolved: "Economists disagree about the neutral rate, the level that neither speeds up nor slows down the economy. They also disagree about how far bond buying lowers long-term rates, and how much legal protection Fed officials have from dismissal.",
@@ -44,6 +45,8 @@ export const explainers: Explainer[] = [
       { term: "Basis point", meaning: "One hundredth of a percentage point. A 25 basis point cut is 0.25 points." },
     ],
     sources: [
+      { title: "FOMC statement, 9 December 2026", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", category: "Official statement" },
+      { title: "Who we are, Federal Reserve Board", url: "https://www.federalreserve.gov/aboutthefed/fedexplained/who-we-are.htm", category: "Official statement" },
       { title: "The Fed Explained, Board of Governors", url: "https://www.federalreserve.gov/aboutthefed/the-fed-explained.htm", category: "Official statement" },
       { title: "Federal Reserve History", url: "https://www.federalreservehistory.org/", category: "Institutional report" },
       { title: "Federal Reserve, Wikipedia", url: "https://en.wikipedia.org/wiki/Federal_Reserve", category: "Reference work" },
@@ -51,9 +54,9 @@ export const explainers: Explainer[] = [
   },
   {
     slug: "us-electoral-system", title: "How the US presidential election works", question: "Why can a candidate win the presidency with fewer votes?",
-    hub: "politics", timeline: "us-electoral-system", profiles: ["united-states-congress", "supreme-court-of-the-united-states", "federal-election-commission", "democratic-party", "republican-party"], reviewed: "2026-12-24",
+    hub: "politics", timeline: "us-electoral-system", profiles: ["united-states-congress", "supreme-court-of-the-united-states", "federal-election-commission", "democratic-party", "republican-party"], check: { on: "2026-12-25", covers: "the number of electors, how states award them and the count in Congress" },
     parts: {
-      overview: "Americans vote for president state by state. Each state has a number of electors equal to its seats in Congress, and in 48 states the candidate with the most votes receives all of them. There are 538 electors, so 270 are needed to win.",
+      overview: "Americans vote for president state by state. Each state has a number of electors equal to its seats in Congress, and in all but Maine and Nebraska the candidate with the most votes receives all of them. There are 538 electors, so 270 are needed to win.",
       origins: "The framers of the Constitution could not agree on who should choose the president. Electors were a compromise between election by Congress and a direct national vote. Counting three fifths of enslaved people toward a state's seats also gave southern states more electors.",
       development: "States originally let their legislatures pick electors, and most moved to popular voting by the 1830s. Amendments separated the votes for president and vice president, and extended the vote regardless of race, then sex, then to 18-year-olds. The Voting Rights Act of 1965 enforced rights that had existed on paper since 1870.",
       people: "States run elections, usually under a secretary of state, and counties do most of the work. The Federal Election Commission regulates campaign money but does not run voting. Parties choose nominees through primaries and caucuses. Congress counts the electoral votes on 6 January.",
@@ -70,6 +73,7 @@ export const explainers: Explainer[] = [
       { term: "Primary", meaning: "An election in which a party's voters choose its nominee." },
     ],
     sources: [
+      { title: "About the Electoral College, National Archives", url: "https://www.archives.gov/electoral-college/about", category: "Official statement" },
       { title: "Electoral College, National Archives", url: "https://www.archives.gov/electoral-college", category: "Official statement" },
       { title: "Election results and voting information, FEC", url: "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/", category: "Official statement" },
       { title: "United States Electoral College, Wikipedia", url: "https://en.wikipedia.org/wiki/United_States_Electoral_College", category: "Reference work" },
@@ -77,7 +81,7 @@ export const explainers: Explainer[] = [
   },
   {
     slug: "how-the-eu-works", title: "How the European Union works", question: "Who decides what in Brussels, and what can the EU make its members do?",
-    hub: "global-affairs", timeline: "european-union", profiles: ["european-union", "ursula-von-der-leyen", "european-central-bank"], reviewed: "2026-12-24",
+    hub: "global-affairs", timeline: "european-union", profiles: ["european-union", "ursula-von-der-leyen", "european-central-bank"], check: { on: "2026-12-25", covers: "what each institution does and the qualified majority rule" },
     parts: {
       overview: "The European Union is a group of 27 countries that make some decisions together. In areas such as trade and competition, the EU decides for everyone. In others, such as health and taxation, members keep most of the power. It is more than an alliance and less than a federal state.",
       origins: "Six countries pooled coal and steel in 1951 so that no member could secretly prepare for war. The idea was practical: shared interests in ordinary matters would make conflict unthinkable.",
@@ -96,13 +100,14 @@ export const explainers: Explainer[] = [
       { term: "Qualified majority", meaning: "At least 55 percent of member states representing 65 percent of the EU's population." },
     ],
     sources: [
+      { title: "Qualified majority, Council of the EU", url: "https://www.consilium.europa.eu/en/council-eu/voting-system/qualified-majority/", category: "Official statement" },
       { title: "Types of institutions and bodies, European Union", url: "https://european-union.europa.eu/institutions-law-budget/institutions-and-bodies/types-institutions-and-bodies_en", category: "Official statement" },
       { title: "European Union, Wikipedia", url: "https://en.wikipedia.org/wiki/European_Union", category: "Reference work" },
     ],
   },
   {
     slug: "large-language-models", title: "How large language models work", question: "What is happening when a chatbot answers a question?",
-    hub: "technology", timeline: "artificial-intelligence", profiles: ["openai", "anthropic", "google-deepmind", "nvidia"], reviewed: "2026-12-24",
+    hub: "technology", timeline: "artificial-intelligence", profiles: ["openai", "anthropic", "google-deepmind", "nvidia"], check: { on: "2026-12-25", covers: "the 2017 transformer paper and the 2020 GPT-3 paper" },
     parts: {
       overview: "A large language model is a neural network trained to predict the next piece of text. Given a prompt, it produces a likely continuation one token at a time. Further training turns that ability into something that follows instructions and holds a conversation.",
       origins: "Researchers have modeled language statistically since the 1950s. Neural versions became practical in the 2000s, but they read text in order and struggled with long passages.",
@@ -128,7 +133,7 @@ export const explainers: Explainer[] = [
   },
   {
     slug: "reading-medical-research", title: "How to read a medical study", question: "How much should one new finding change your mind?",
-    hub: "science", timeline: "genetics", profiles: ["national-institutes-of-health", "fda", "world-health-organization"], reviewed: "2026-12-24",
+    hub: "science", timeline: "genetics", profiles: ["national-institutes-of-health", "fda", "world-health-organization"], check: { on: "2026-12-25", covers: "the 1948 streptomycin trial and the 2005 Ioannidis paper" },
     parts: {
       overview: "A headline usually reports one study. Knowledge in medicine comes from many studies that agree. The useful questions are how the study was done, who was in it, how large the effect was, and whether anyone has repeated it.",
       origins: "Controlled comparison is older than modern medicine. In 1747 the naval surgeon James Lind gave different remedies to sailors with scurvy and found that citrus fruit worked. The first widely recognized randomized drug trial tested streptomycin for tuberculosis and was published in 1948.",
@@ -147,6 +152,7 @@ export const explainers: Explainer[] = [
       { term: "Preprint", meaning: "A paper shared before other scientists have formally reviewed it." },
     ],
     sources: [
+      { title: "Streptomycin Treatment of Pulmonary Tuberculosis, BMJ", url: "https://doi.org/10.1136/bmj.2.4582.769", category: "Academic research" },
       { title: "Why Most Published Research Findings Are False, PLOS Medicine", url: "https://doi.org/10.1371/journal.pmed.0020124", category: "Academic research" },
       { title: "ClinicalTrials.gov", url: "https://clinicaltrials.gov/", category: "Official statement" },
       { title: "Evidence-based medicine, Wikipedia", url: "https://en.wikipedia.org/wiki/Evidence-based_medicine", category: "Reference work" },

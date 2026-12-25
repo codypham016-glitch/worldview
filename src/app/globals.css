@@ -442,6 +442,11 @@ cite { font-style: normal; }
   .versions .meta { flex-direction: row; }
 }
 /* How many newsrooms, in one bar. */
+.support { margin-bottom: var(--sp-24); padding-bottom: var(--sp-24); border-bottom: 1px solid var(--border); }
+.support h3 { font-size: var(--fs-17); }
+.support > p { max-width: 72ch; margin-top: var(--sp-4); }
+.support dl { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-32); margin-top: var(--sp-12); font-size: var(--fs-15); }
+.support dt { color: var(--text-muted); font-size: var(--fs-13); }
 .coverage-bar { margin-bottom: var(--sp-24); }
 .coverage-bar figcaption { font-size: var(--fs-13); color: var(--text-muted); margin-bottom: var(--sp-8); }
 .coverage-bar ul { display: flex; gap: 3px; }

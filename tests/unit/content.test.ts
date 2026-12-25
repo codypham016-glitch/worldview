@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { checks } from "@/content/checks";
+import { corrections, LOG_OPENED } from "@/content/corrections";
 import { elections, STATE_NAMES } from "@/content/elections";
 import { explainers } from "@/content/explainers";
 import { allSubtopics, hubs } from "@/content/hubs";
@@ -90,5 +92,20 @@ describe("country data", () => {
     expect(pop.IND!.at(-1)![1]).toBeGreaterThan(1.4e9);
     const [y, gdp] = indicatorData.series["NY.GDP.MKTP.CD"]!.USA!.at(-1)!;
     expect(y).toBeGreaterThanOrEqual(2024); expect(gdp).toBeGreaterThan(2.8e13);
+  });
+});
+
+describe("checks against original sources", () => {
+  it("belong to events that exist and never rest on Wikipedia", () => {
+    const events = new Set(timelines.flatMap((t) => t.events.map((e) => `${t.slug}/${e.slug}`)));
+    expect(Object.keys(checks).filter((k) => !events.has(k))).toEqual([]);
+    for (const [k, c] of Object.entries(checks)) {
+      expect(c.on, k).toMatch(/^\d{4}-\d\d-\d\d$/);
+      for (const s of [c.source, ...(c.also ?? [])]) { expect(s.url, k).toMatch(/^https:/); expect(s.url, k).not.toMatch(/wikipedia\.org/); }
+      expect(c.open ?? "", k).not.toMatch(/\.$/);
+    }
+  });
+  it("lists every correction with its page and both versions", () => {
+    for (const c of corrections) { expect(c.date >= LOG_OPENED).toBe(true); expect(c.page.href).toMatch(/^\//); expect(c.was).not.toBe(c.now); }
   });
 });
