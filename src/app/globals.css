@@ -399,6 +399,33 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .lead-story.front .lead-text { padding-block: var(--sp-32) var(--sp-48); }
 .lead-story.front .context { font-size: var(--fs-15); }
 @media (max-width: 860px) { .lead-story.has-art { grid-template-columns: minmax(0, 1fr); } .lead-story.front .lead-text { padding-bottom: 0; } }
+/* Stories that take turns share one space, as tall as the tallest, so the page never jumps. */
+.rotator { position: relative; overflow-x: clip; }
+.slides { display: grid; }
+.slide { grid-area: 1 / 1; display: grid; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 0s 400ms; }
+.slide > .wrap { width: 100%; }
+.slide[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 400ms ease; }
+.slide .lead-story { height: 100%; }
+.rotator .lead-story.front .lead-text { padding-bottom: 104px; }
+.rotator-bar { position: absolute; inset: auto 0 var(--sp-24); pointer-events: none; }
+.rotator-bar > div { display: inline-flex; align-items: center; margin-left: -12px; pointer-events: auto; }
+.turn-back svg { transform: rotate(90deg); }
+.turn-on svg { transform: rotate(-90deg); }
+.tick { width: 48px; height: 44px; padding: 0 var(--sp-4); border: 0; background: none; }
+.tick i { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: #47637c; }
+.tick:hover i { background: var(--text-muted); }
+.tick b { display: block; height: 100%; }
+.tick[aria-current] b { background: var(--sun); }
+.rotator[data-playing="true"] .tick[aria-current] b { transform-origin: left; animation: fill 9s linear both; }
+.rotator:is(:hover, :focus-within) .tick b { animation-play-state: paused !important; }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (max-width: 860px) {
+  .rotator .lead-story.front .lead-text { padding-bottom: 0; }
+  .rotator .lead-story { grid-template-rows: 1fr auto; }
+  .rotator-bar { position: static; padding-block: var(--sp-8); }
+  .tick { flex: 1; }
+  .rotator-bar > div { display: flex; margin-right: -12px; }
+}
 /* A satellite picture at the opening of a page fills its half of the band, out to the edge of the screen. */
 @media (min-width: 861px) {
   .lead-story.front > .earth, .story-top > .earth, .page-head .with-art > .earth { align-self: stretch; margin-right: calc(-1 * max(var(--pad), (100vw - 1200px) / 2)); min-height: 360px; position: relative; }

@@ -5,11 +5,13 @@ import { UsChart } from "@/components/data-parts";
 import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
 import { Picture } from "@/components/media";
+import { Rotator } from "@/components/rotator";
 import { Moment } from "@/components/time";
 import { Developing, Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
 import { mastheadLine } from "@/content/masthead";
-import { isSpecific } from "@/lib/cluster";
+import { placeOf } from "@/lib/card";
+import { isSpecific, type StoryCluster } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
@@ -18,6 +20,10 @@ import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, 
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** How many stories take turns at the top. */
+const TURNS = 4;
+const placeFor = ({ story, also }: { story: StoryCluster; also: StoryCluster[] }) => { const card = clusterCard(story, also); return placeOf(card.title, card.countries); };
 
 export default async function Home() {
   const desk = await getDesk();
@@ -32,28 +38,40 @@ export default async function Home() {
 
   // The comparison keeps one widely reported story for itself, so the same event is not told twice on the page.
   const compared = wide.filter((x) => x !== first).sort((a, b) => oneEach(b.story).length - oneEach(a.story).length)[0];
-  const ranked = [...wide, ...events.filter((x) => !wide.includes(x))].filter((x) => x !== first && x !== compared).slice(0, 5);
-  const told = [first, compared, ...ranked].flatMap((x) => (x ? [x.story, ...x.also] : []));
+  const rest = [...wide, ...events.filter((x) => !wide.includes(x))].filter((x) => x !== first && x !== compared);
+  // The lead takes turns with the next stories that have a place to show, each from a different country so no picture repeats.
+  const shown = first ? [first] : [], taken = new Set(shown.map((x) => placeFor(x)));
+  for (const x of rest) { const place = placeFor(x); if (shown.length < TURNS && first && place && !taken.has(place)) { shown.push(x); taken.add(place); } }
+  const ranked = rest.filter((x) => !shown.includes(x)).slice(0, 5);
+  const told = [...shown, compared, ...ranked].flatMap((x) => (x ? [x.story, ...x.also] : []));
 
   // Stories that connected publishers are reporting too come before those known only from cited entries.
   const running = desk.leading.filter((s) => !told.some((c) => reportOn([c], s)));
   const direct = new Set(running.filter((s) => reportsOn(desk.clusters, s.events).length));
   const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))].slice(0, 9);
-  const lead = first ? clusterCard(first.story, first.also) : ongoing[0] && developingCard(ongoing[0]);
+  const lead = !first && ongoing[0] ? developingCard(ongoing[0]) : undefined;
   const developing = (first ? ongoing : ongoing.slice(1)).slice(0, 8);
 
   const { list: inNews } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
 
   const top = <p className="masthead-line">{mastheadLine}</p>;
+  const slides = await Promise.all(shown.map(async (x, i) => {
+    const card = clusterCard(x.story, x.also), sources = oneEach(x.story).length;
+    return { key: x.story.id, title: card.title, content: <div className="wrap"><LeadStory top={top} card={card} priority={i === 0} marker={continues(desk, x.story) ? <Developing /> : undefined} context={x === first ? contexts[at] : await contextFor(desk, x.story)} compare={sources > 1 ? { href: `${card.href}#coverage`, sources } : undefined} /></div> };
+  }));
+
   return (
     <div className="home">
       <h1 className="sr">Worldview, today&rsquo;s news</h1>
       <div className="hero ocean">
-        <div className="wrap">
-          {lead
-            ? <LeadStory top={top} card={lead} marker={!first || continues(desk, first.story) ? <Developing /> : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
-            : <div className="lead-text">{top}<Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable></div>}
-        </div>
+        {slides.length > 1
+          ? <Rotator label="Top stories" slides={slides} />
+          : slides[0]?.content ?? (
+            <div className="wrap">
+              {lead ? <LeadStory top={top} card={lead} marker={<Developing />} />
+                : <div className="lead-text">{top}<Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable></div>}
+            </div>
+          )}
       </div>
 
       {(ranked.length > 0 || desk.news.state !== "fresh") && (
