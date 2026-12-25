@@ -33,7 +33,7 @@ export default async function Economy() {
       )}
       {!down && (
         <>
-          <Section title="All nine at a glance" intro="Choose a measure to see its full history."><IndicatorTable indicators={usIndicators} /></Section>
+          <Section title="All nine at a glance"><IndicatorTable indicators={usIndicators} /></Section>
           {GROUPS.map((g) => (
             <Section key={g.title} title={g.title} intro={g.intro}>
               <div className={g.items.length === 3 ? "stack-lg" : "halves"}>

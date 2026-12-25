@@ -71,18 +71,18 @@ export default async function DevelopingPage({ params }: Params) {
             <p className="report-text reading"><EntryText event={latest!} /></p>
             <div style={{ marginTop: "var(--sp-16)" }}><EntrySources event={latest!} /></div>
           </Section>
-          {direct.length > 0 && <Section id="reports" title="From publishers directly" intro="Reports in connected publishers’ own words, matched to this story by wording, place and date."><StoryList cards={direct.map((c) => clusterCard(c))} /></Section>}
+          {direct.length > 0 && <Section id="reports" title="From publishers directly"><StoryList cards={direct.map((c) => clusterCard(c))} /></Section>}
           {threads.length > 0 && (
-            <Section id="threads" title="Separate stories inside it" intro="This topic covers several events at once. Each of these has its own page.">
+            <Section id="threads" title="Separate stories inside it">
               <LinkList items={threads.map((s) => ({ href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} />
             </Section>
           )}
           {background && <Section id="background" title="Background"><LiveBackground article={background} paragraphs={2} /></Section>}
-          <Section id="latest" title="Every update" intro={`Cited entries filed under this story in the past ${WINDOW_DAYS} days, newest first.`}>
+          <Section id="latest" title="Every update">
             <EntryList events={events} />
           </Section>
           <StoryHistory timeline={timeline} title={title} />
-          <Section id="coverage" title="Original sources" intro="Which publishers the entries rely on. More reports do not make a claim more reliable, so open the originals.">
+          <Section id="coverage" title="Original sources">
             <CoverageTable rows={publishers} caption={`${plural(reports, "report")} from ${plural(publishers.length, "publisher")}`} />
           </Section>
           {!background && <Notice title="No background article could be loaded.">Wikipedia did not return one just now. <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`}>Look for it on Wikipedia</a></Notice>}

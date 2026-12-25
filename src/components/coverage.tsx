@@ -66,13 +66,15 @@ export function oneCountry({ reports }: Compared) {
  * The same event as different publishers put it, side by side. This is the one raised panel on a page.
  * Labels on emphasis and figures come from fixed rules in lib/compare.
  */
-export function Comparison({ story, title, limit = 4, heading = "h3", link }: { story: StoryCluster; title?: boolean; limit?: number; heading?: "h3" | "h4"; link?: boolean }) {
+export function Comparison({ story, title, limit = 4, heading = "h3", link, facing }: { story: StoryCluster;
+  /** Two reports only, set large. */
+  facing?: boolean; title?: boolean; limit?: number; heading?: "h3" | "h4"; link?: boolean }) {
   const c = compareCoverage(story);
-  const shown = chosen(c, story, limit);
+  const shown = chosen(c, story, facing ? 2 : limit);
   const H = heading;
   const left = c.reports.length - shown.length;
   return (
-    <div className="panel">
+    <div className={facing ? "panel facing" : "panel"}>
       {title && <div className="compare-head"><H className="headline"><Link href={`/story/${story.id}`}>{story.lead.title}</Link></H></div>}
       <ul className="versions" style={{ "--n": shown.length } as React.CSSProperties}>
         {shown.map(({ article: a, emphasis, agency }) => (

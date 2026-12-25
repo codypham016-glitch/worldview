@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
-import { Columns, LeadStory } from "@/components/front";
+import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
 import { Moment, Today } from "@/components/time";
 import { Developing, Notice, Section, StoryCard, Unavailable } from "@/components/ui";
@@ -12,7 +12,7 @@ import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
 import { newsPlaces } from "@/lib/places";
-import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
+import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn, splitHeadline } from "@/lib/stories";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -36,9 +36,9 @@ export default async function Home() {
   // Stories that connected publishers are reporting too come before those known only from cited entries.
   const running = desk.leading.filter((s) => !told.some((c) => reportOn([c], s)));
   const direct = new Set(running.filter((s) => reportsOn(desk.clusters, s.events).length));
-  const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))].slice(0, 6);
+  const ongoing = [...running.filter((s) => direct.has(s)), ...running.filter((s) => !direct.has(s))].slice(0, 9);
   const lead = first ? clusterCard(first.story, first.also) : ongoing[0] && developingCard(ongoing[0]);
-  const developing = first ? ongoing : ongoing.slice(1);
+  const developing = (first ? ongoing : ongoing.slice(1)).slice(0, 8);
 
   const { list: inNews, rest } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
 
@@ -53,25 +53,22 @@ export default async function Home() {
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       <div className="section">
         {lead ? (
-          <div className="briefing">
+          <>
             <LeadStory front card={lead} marker={!first || continues(desk, first.story) ? <Developing /> : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
-            {ranked.length > 0 && <ol className="ranked" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={clusterCard(story, also)} variant="brief" heading="h2" /></li>)}</ol>}
-          </div>
+            {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} heading="h2" /></li>)}</ol>}
+          </>
         ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}
       </div>
 
       {developing.length > 0 && (
         <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
-          <Columns at="minmax(0, 1fr) minmax(0, 1fr)">
-            <StoryCard card={{ ...developingCard(developing[0]!), title: developing[0]!.label, summary: developingCard(developing[0]!).title }} variant="feature" />
-            {developing.length > 1 && <ul className="links dated">{developing.slice(1).map((s) => <li key={s.slug}><Link className="go" href={`/developing/${encodeURIComponent(s.slug)}`}><strong>{s.label}</strong><span>{formatDate(s.latest)}</span></Link></li>)}</ul>}
-          </Columns>
+          <ol className="dense">{developing.map((s) => <li key={s.slug}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><time dateTime={s.latest}>{formatDate(s.latest).replace(/ \d{4}$/, "")}</time><p>{splitHeadline(s.events[0]!.text).title}</p></li>)}</ol>
         </Section>
       )}
 
       {compared && (
         <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} title link />
+          <Comparison story={compared.story} facing link />
         </Section>
       )}
 
@@ -82,7 +79,7 @@ export default async function Home() {
       )}
 
       <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
-        <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} />
+        <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} big />
       </Section>
     </div>
   );

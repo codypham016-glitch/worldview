@@ -22,7 +22,7 @@ export function CountryChart({ indicator, isos, title, defaultRange, heading }: 
   return <LineChart title={title ?? indicator.name} unit={indicator.definition} series={series} format={indicator.format} x="year" zero={indicator.zero} why={indicator.why} headline={series.length === 1} defaultRange={defaultRange} heading={heading} source={<WorldBankSource indicator={indicator} />} />;
 }
 
-export async function UsChart({ indicator, heading, range = 10, height }: { indicator: UsIndicator; heading?: "h2" | "h3"; range?: number | null; height?: number }) {
+export async function UsChart({ indicator, heading, range = 10, height, big }: { big?: boolean; indicator: UsIndicator; heading?: "h2" | "h3"; range?: number | null; height?: number }) {
   const res = await getUsSeries(indicator.slug);
   const url = `https://fred.stlouisfed.org/series/${indicator.series}`;
   if (!res.ok) {
@@ -30,7 +30,7 @@ export async function UsChart({ indicator, heading, range = 10, height }: { indi
     return <div className="chart stack"><div className="chart-head"><H>{indicator.name}</H><p>{indicator.definition}</p></div><Unavailable source="FRED" url={url} reason={res.reason} /><p className="why">{indicator.why}</p></div>;
   }
   return (
-    <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
+    <LineChart title={indicator.name} unit={`${indicator.definition} Shown as ${indicator.unit}.`} series={[{ name: indicator.name, points: res.data.observations.map(([d, v]) => [Date.parse(d), v]) }]} format={indicator.format} x="date" headline big={big} defaultRange={range ?? undefined} height={height} why={indicator.why} heading={heading}
       source={<>{indicator.agency}, through <a href={url}>FRED series {indicator.series}</a>. {indicator.frequency}. <ReadingNote iso={res.fetchedAt} saved={res.data.saved} source="FRED" />.</>} />
   );
 }

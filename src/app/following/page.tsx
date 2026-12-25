@@ -21,7 +21,7 @@ export default async function Following() {
         ...["USA", "CHN", "IND", "GBR", "UKR", "JPN"].flatMap((iso) => { const c = getCountry(iso); return c ? [{ kind: "country" as const, id: iso, title: c.name, href: `/country/${iso.toLowerCase()}` }] : []; }),
         ...["federal-reserve", "united-nations", "nasa", "nvidia", "supreme-court-of-the-united-states"].flatMap((s) => { const p = getProfile(s); return p ? [{ kind: "profile" as const, id: s, title: p.name, href: `/profiles/${s}` }] : []; }),
       ]} />
-      <Section title="Important stories beyond your list" intro="Shown to everyone, so following a few topics does not hide the rest of the world.">
+      <Section title="Important stories beyond your list">
         <LinkList items={desk.leading.slice(0, 6).map((s) => ({ href: `/developing/${storySlug(s.article)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} />
       </Section>
     </div>

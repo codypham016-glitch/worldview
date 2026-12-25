@@ -13,6 +13,8 @@ export interface LineChartProps {
   zero?: boolean;
   /** Shows the newest value of the first series as a headline figure. */
   headline?: boolean;
+  /** Sets that figure larger than the chart's title. */
+  big?: boolean;
   why?: ReactNode;
   source: ReactNode;
   defaultRange?: number;
@@ -35,7 +37,7 @@ function niceTicks(min: number, max: number, count: number): number[] {
   return out;
 }
 
-export function LineChart({ title, unit, series, format, x, zero, headline, why, source, defaultRange, height = 300, heading: H = "h3" }: LineChartProps) {
+export function LineChart({ title, unit, series, format, x, zero, headline, big, why, source, defaultRange, height = 300, heading: H = "h3" }: LineChartProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(620);
@@ -117,7 +119,7 @@ export function LineChart({ title, unit, series, format, x, zero, headline, why,
   const path = (points: [number, number][]) => points.map((p, i) => `${i ? "L" : "M"}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("");
 
   return (
-    <figure className="chart" aria-labelledby={`${id}-t`}>
+    <figure className={big ? "chart big" : "chart"} aria-labelledby={`${id}-t`}>
       <div className="chart-head">
         <H id={`${id}-t`}>{title}</H>
         <p>{unit}</p>
