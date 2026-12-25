@@ -14,7 +14,7 @@ import { profiles } from "@/content/profiles";
 import { allEvents } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
 import { formatDate, formatValue, listOf } from "@/lib/format";
-import { countries, countriesRetrieved, countryImage, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
+import { countries, countriesRetrieved, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
 import { currentCards, developingCard, eventCountries, getDesk } from "@/lib/stories";
 import { cleanIntro, firstSentences } from "@/lib/text";
 import { Moment } from "@/components/time";
@@ -27,8 +27,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = getCountry((await params).iso);
   return c ? { title: c.name, description: `${c.name}: government, economy, history, international ties, statistics and current news.` } : {};
 }
-/** Flags and seals are not useful as the lead picture. */
-const isEmblem = (file?: string) => !file || /\.svg$|flag|seal|coat_of_arms|emblem|map|logo/i.test(file);
 
 export default async function CountryPage({ params }: Params) {
   const c = getCountry((await params).iso);
@@ -37,8 +35,6 @@ export default async function CountryPage({ params }: Params) {
   const cards = currentCards(desk, (x) => x.countries.includes(c.iso3), 8);
   const issues = desk.developing.filter((s) => s.days > 1 && s.events.some((e) => eventCountries(e).includes(c.iso3)))
     .map((s) => ({ s, n: s.events.filter((e) => eventCountries(e).includes(c.iso3)).length })).sort((a, b) => b.n - a.n).slice(0, 6);
-  const lead = [c.economy, c.history, c.politics, c.foreign, c.overview].find((a) => a && !isEmblem(a.image) && countryImage(a));
-  const image = countryImage(lead);
   const past = allEvents.filter((e) => countriesIn(`${e.place ?? ""}. ${e.title}. ${e.summary}`).includes(c.iso3)).sort((a, b) => a.date.localeCompare(b.date));
   const leaderNames = new Set(c.leaders.map((l) => l.name));
   const people = profiles.filter((p) => leaderNames.has(p.name) || (p.type !== "person" && countriesIn(`${factsFor(p.slug).find(([k]) => k === "Headquarters")?.[1] ?? ""}`).includes(c.iso3))).slice(0, 9);
@@ -58,7 +54,7 @@ export default async function CountryPage({ params }: Params) {
     <div className="wrap">
       <PageHead title={c.name} intro={c.overview?.description ? [c.overview.description, c.capital[0] ? `Capital: ${listOf(c.capital)}` : ""].filter(Boolean).map((x) => x.replace(/\.?$/, ".")).join(" ") : undefined} crumbs={[["Countries", "/map"], [c.region, "/map#countries"]]}
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
-        art={<Picture image={image} alt={image?.caption ?? `Scene connected with ${c.name}`} country={c.iso3} caption priority />}
+        art={<Picture alt={`Map locating ${c.name}`} country={c.iso3} ratio="8 / 5" priority />}
         updated={<>Reference text and leaders as of {formatDate(countriesRetrieved)}.{desk.eventsAt && <> News checked <Moment iso={desk.eventsAt} />.</>}</>} />
       <OnPage items={[["news", "News"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
 

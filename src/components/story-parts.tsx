@@ -14,11 +14,11 @@ import { HistoryLine, pointsOf } from "./history-line";
 import { isDrawing, Picture, type PictureProps } from "./media";
 import { Aside, Crumbs, LinkList, Marker, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
 
-/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, a small locator map shows the place. */
+/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, a large locator map shows the place. */
 export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, picture, marker }: { marker?: string; flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
   const { image, country } = picture;
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;
-  const ratio = photo ? "3 / 2" : image && String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
+  const ratio = photo ? "3 / 2" : image ? String(Math.min(1.9, Math.max(0.8, image.width / image.height))) : "8 / 5";
   return (
     <div className={`story-top${image || country ? " has-art" : ""}${photo ? " wide-art" : ""}`}>
       <header className="story-head">
@@ -30,7 +30,7 @@ export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, pict
         {flags && <div className="meta flags">{flags}</div>}
         <div className="row actions">{actions}</div>
       </header>
-      {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
+      {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 520px" />}
     </div>
   );
 }

@@ -25,7 +25,10 @@ function mainPiece(f: Shape, path: GeoPath): Geometry {
   return parts.reduce((a, b) => (path.area(b) > path.area(a) ? b : a));
 }
 
-/** A small map that shows where a country is and what surrounds it. Used when a story has no licensed photograph. */
+/**
+ * The site's signature picture: the country in the text color on the light base map, with its neighbors named. Used large
+ * for a lead or a story page without a publisher's photograph, and small in lists. Dark mode inverts it in CSS.
+ */
 export async function GET(_: Request, { params }: { params: Promise<{ iso: string }> }) {
   const { iso } = await params;
   const c = countryBases.find((x) => x.iso3.toLowerCase() === iso);
@@ -62,9 +65,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ iso: strin
   }).join("");
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><title>Map locating ${escape(c.name)}</title>`
-    + `<style>text{font:500 14px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;fill:#5c5c5c;text-anchor:middle;paint-order:stroke;stroke:#faf8f4;stroke-width:3px;stroke-linejoin:round}.own{font-size:20px;font-weight:600;fill:${inside ? "#fff" : "#1a1a1a"};stroke:${inside ? "#4a4a4a" : "#f2efe9"};stroke-width:4px}</style>`
-    + `<rect width="${W}" height="${H}" fill="#e6e2da"/><path d="${grid}" fill="none" stroke="#1a1a1a" stroke-opacity=".07"/><path d="${near.map((f) => path(f)).join("")}" fill="#faf8f4" stroke="#cfcabf"/>`
-    + (own ? `<path d="${own}" fill="#4a4a4a" stroke="#1a1a1a" stroke-width="1.5"/>` : "")
+    + `<style>text{font:500 14px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;fill:#4a4a4a;text-anchor:middle;paint-order:stroke;stroke:#f2efe9;stroke-width:3px;stroke-linejoin:round}.own{font-size:20px;font-weight:600;fill:${inside ? "#faf8f4" : "#1a1a1a"};stroke:${inside ? "#1a1a1a" : "#f2efe9"};stroke-width:4px}</style>`
+    + `<rect width="${W}" height="${H}" fill="#f2efe9"/><path d="${grid}" fill="none" stroke="#1a1a1a" stroke-opacity=".07"/><path d="${near.map((f) => path(f)).join("")}" fill="#e2ded6" stroke="#cbc6bb"/>`
+    + (own ? `<path d="${own}" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.5"/>` : "")
     + (tiny ? `<circle cx="${W / 2}" cy="${H / 2}" r="22" fill="none" stroke="#1a1a1a" stroke-width="3"/><circle cx="${W / 2}" cy="${H / 2}" r="5" fill="#1a1a1a"/>` : "")
     + `${labels}${title}</svg>`;
   return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=604800" } });

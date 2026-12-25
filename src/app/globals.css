@@ -264,6 +264,9 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .media .frame { display: block; overflow: hidden; border-radius: var(--radius-media); background: var(--surface-2); aspect-ratio: var(--ratio, 3 / 2); }
 .media .frame > img, .media .frame > svg { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .media.contain .frame { background: var(--plate); }
+/* Locator maps are drawn in the light theme's colors. Inverting them keeps the country in the text color on the dark ground. */
+[data-theme="dark"] .media img[src^="/locator/"] { filter: invert(1) hue-rotate(180deg); }
+.media img[src^="/locator/"] { object-fit: cover; object-position: center; }
 .media.contain .frame > img { object-fit: contain; padding: 5%; }
 .media figcaption, .credit { font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-muted); margin-top: var(--sp-8); }
 .media figcaption .credit { margin: 0; }
@@ -421,7 +424,7 @@ cite { font-style: normal; }
 
 /* Story, event and article pages ------------------------------------------ */
 .story-top { padding-block: var(--sp-32) var(--sp-48); }
-.story-top.has-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--sp-24) var(--sp-48); align-items: center; }
+.story-top.has-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: var(--sp-24) var(--sp-48); align-items: center; }
 .story-top.wide-art { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .story-head { max-width: 800px; }
 .story-head h1 { font-size: var(--h-page); line-height: var(--lh-head); }
