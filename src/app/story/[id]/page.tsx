@@ -98,7 +98,7 @@ export default async function Story({ params }: Params) {
           <StoryBriefing briefing={briefingOf(story)} context={context} entries={same} subject={subject} differ={compared.differ} scale={series && { text: series.why, name: series.name }} />
           {oldestFirst.length > 0 && (
             <Section id="coverage" title={reports.length > 1 ? "Coverage comparison" : "Coverage"}>
-              <Support articles={reports} compared={compared} readAt={readAt} />
+              <Support articles={reports} first={oldestFirst[0]} compared={compared} readAt={readAt} />
               <CoverageBar reports={compared.reports} />
               {reports.length > 1 ? <CompareTable story={story} comparison={compared} /> : <CoverageRows articles={reports} />}
               {more.length > 0 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(more.length, "earlier report")} from {reports.length > 1 ? "these newsrooms" : "this newsroom"}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={more} /></div></details>}

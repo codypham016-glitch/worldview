@@ -4,7 +4,7 @@
  *   npm run data:pictures
  */
 import { writeFile } from "node:fs/promises";
-import { pictureSubjects } from "../src/content/picture-subjects";
+import { doubtfulPictures, pictureSubjects } from "../src/content/picture-subjects";
 import { countries, mainLeaders, type ImageInfo } from "../src/lib/snapshot";
 import { toImage, type Page } from "../src/lib/wiki-image";
 
@@ -21,7 +21,7 @@ const api = async (params: Record<string, string>) => {
 const chunks = <T,>(list: T[], n: number) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 
 const curated = new Set(pictureSubjects.map((s) => s.wiki));
-const leaders = [...new Set(countries.flatMap((c) => mainLeaders(c).map((l) => l.name.replace(/ \([^)]*\)$/, ""))))].filter((n) => !curated.has(n));
+const leaders = [...new Set(countries.flatMap((c) => mainLeaders(c).map((l) => l.name.replace(/ \([^)]*\)$/, ""))))].filter((n) => !curated.has(n) && !doubtfulPictures.includes(n));
 const files = new Map<string, string>();
 for (const group of chunks([...curated, ...leaders], 50)) {
   const q = await api({ titles: group.join("|"), prop: "pageimages|description", piprop: "name", pilimit: "50", pilicense: "free" });

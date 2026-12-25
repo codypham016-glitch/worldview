@@ -1,5 +1,5 @@
 import picturesJson from "#data/pictures.json";
-import { pictureSubjects } from "@/content/picture-subjects";
+import { doubtfulPictures, leaderSurnames, pictureSubjects } from "@/content/picture-subjects";
 import { placeOf, type CardData } from "./card";
 import { countries, mainLeaders, type ImageInfo } from "./snapshot";
 import { escapeRe } from "./text";
@@ -7,30 +7,54 @@ import { escapeRe } from "./text";
 const saved = picturesJson as unknown as { retrieved: string; pictures: Record<string, ImageInfo> };
 export const pictures = saved.pictures;
 
-interface Subject { of: string; image: ImageInfo; re: RegExp; country?: string; person: boolean }
-/** Relatives share a surname, and a photograph of the wrong one would mislead. */
-const RELATIVE = "(?<!\\b(?:Eric|Ivanka|Barron|Lara|Mary|Tiffany|Fred|Hunter|Jill|Michelle|Usha|Kimbal|Errol|Sam|Sara|Yair|Brigitte|Olena|Jennifer Siebel|Eduardo|Flavio|Flávio|Doug|Neil) )";
-const words = (names: string[]) => new RegExp(`${RELATIVE}(?<![\\p{L}\\p{N}-])(?:${names.map(escapeRe).join("|")})(?![\\p{L}\\p{N}]|-\\p{L}| (?:Jr|Tower|Media|Foundation)\\b)`, "u");
+interface Subject { of: string; image: ImageInfo; names: RegExp; person: boolean; /** Every word of the subject's own name. */ own: Set<string>; country?: string; /** The report must be about that country alone. */ only?: boolean }
+const words = (names: string[]) => new RegExp(`(?<![\\p{L}\\p{N}-])(?:${[...names].sort((a, b) => b.length - a.length).map(escapeRe).join("|")})(?![\\p{L}\\p{N}]|-\\p{L})`, "gu");
 /** Bodies whose short name is also used in other countries. */
 const HOME: Record<string, string> = {
   "United States Capitol": "USA", "United States Supreme Court Building": "USA", "Robert F. Kennedy Department of Justice Building": "USA", "James V. Forrestal Building": "USA", "Harry S Truman Building": "USA",
-  "Palace of Westminster": "GBR",
+  "Treasury Building (Washington, D.C.)": "USA", "Centers for Disease Control and Prevention": "USA", "Palace of Westminster": "GBR",
 };
+/** Names nearly every country has a version of, so a second country in the report rules the picture out. */
+const COMMON = ["United States Capitol", "United States Supreme Court Building", "Palace of Westminster"];
+/** Capitalized words that may stand before a surname without being somebody else's first name. */
+const BEFORE = new Set("Why How What When Where Who As After Before Did Does Do Is Are Was Will Would Can Could Should Has Have In On At To For With Without From By And But If While Under Since The Inside Watch Live Former Despite Amid Until Even Now Then Against Of President Minister Premier Chancellor King Pope Secretary Senator Sen Rep Representative Gov Governor Mayor Speaker Leader General Gen Justice Chief Chair Chairman Dr Mr Sir Republican Republicans Democrat Democrats".split(" "));
+/** Words that belong before the name of a country's own body. */
+const NATIONAL = new Set(["US", "U.S", "American", "UK", "British", ...BEFORE]);
+
+/** Where a headline names the subject, or undefined when the words around the name point to someone or something else. */
+function namedAt(s: Subject, title: string): number | undefined {
+  for (const m of title.matchAll(s.names)) {
+    const before = /([\p{L}.'’-]+) $/u.exec(title.slice(0, m.index))?.[1]?.replace(/\.$/, ""), after = /^ (\p{Lu}[\p{L}'’-]*)/u.exec(title.slice(m.index + m[0].length))?.[1];
+    // "Trump Tower", "Prince William County", "Pope Leo XIII": a capitalized word that follows changes who or what is meant.
+    if (after && !s.own.has(after)) continue;
+    if (s.person) {
+      const fullName = s.own.has(m[0].split(" ")[0] ?? "") && m[0].includes(" ");
+      if (!fullName && before && !s.own.has(before) && (before === "lady" || (/^\p{Lu}/u.test(before) && !/^\p{Lu}+$/u.test(before) && !/['’]s?$/.test(before) && !BEFORE.has(before)))) continue;
+    } else if (s.country && before && (before === "state" || (/^\p{Lu}/u.test(before) && !NATIONAL.has(before)))) continue;
+    return m.index;
+  }
+}
 const PLACES = pictureSubjects.findIndex((s) => s.wiki === "White House");
+const own = (name: string) => new Set(name.replace(/,/g, "").split(" "));
 const subjects: Subject[] = [
-  ...pictureSubjects.flatMap((s, i) => { const image = pictures[s.wiki]; return image ? [{ of: s.wiki.replace(/ \([^)]*\)$/, ""), image, re: words(s.names ?? [s.wiki]), person: i < PLACES, country: HOME[s.wiki] }] : []; }),
-  // The people who lead each country: by full name anywhere, and by surname in a report on their own country.
+  ...pictureSubjects.flatMap((s, i) => { const image = pictures[s.wiki]; return image ? [{ of: s.wiki.replace(/ \([^)]*\)$/, ""), image, names: words(s.names ?? [s.wiki]), person: i < PLACES, own: own([s.wiki, ...(i < PLACES ? s.names ?? [] : [])].join(" ")), country: HOME[s.wiki], only: COMMON.includes(s.wiki) }] : []; }),
+  // The people who lead each country: by full name anywhere, and a few by surname in a report on their own country.
   ...countries.flatMap((c) => mainLeaders(c).flatMap((l): Subject[] => {
-    const name = l.name.replace(/ \([^)]*\)$/, ""), image = pictures[name], last = name.split(" ").at(-1)!;
-    if (!image || pictureSubjects.some((s) => s.wiki === name)) return [];
-    return [{ of: name, image, re: words([name]), person: true }, ...(last.length >= 5 && last !== name ? [{ of: name, image, re: words([last]), person: true, country: c.iso3 }] : [])];
+    const name = l.name.replace(/ \([^)]*\)$/, ""), image = pictures[name], last = name.split(" ").filter((w) => leaderSurnames.includes(w));
+    if (!image || doubtfulPictures.includes(name) || pictureSubjects.some((s) => s.wiki === name)) return [];
+    const person = { of: name, image, person: true, own: own(name) };
+    return [{ ...person, names: words([name]) }, ...(last.length ? [{ ...person, names: words(last), country: c.iso3 }] : [])];
   })),
 ];
 
 /** File photographs of whoever or whatever a headline names, people first, in the order the headline names them. */
-export function filePhotos(card: Pick<CardData, "title" | "countries">): { of: string; image: ImageInfo }[] {
+export function filePhotos({ title, countries: about }: Pick<CardData, "title" | "countries">): { of: string; image: ImageInfo }[] {
   return subjects
-    .flatMap((s) => { const at = s.re.exec(card.title)?.index; return at === undefined || (s.country && !card.countries.includes(s.country)) ? [] : [{ s, at }]; })
+    .flatMap((s) => {
+      if (s.country && !(s.only ? about.length === 1 && about[0] === s.country : about.includes(s.country))) return [];
+      const at = namedAt(s, title);
+      return at === undefined ? [] : [{ s, at }];
+    })
     .sort((a, b) => Number(b.s.person) - Number(a.s.person) || a.at - b.at)
     .map(({ s }) => ({ of: s.of, image: s.image }));
 }

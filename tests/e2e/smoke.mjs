@@ -135,6 +135,9 @@ async function flows() {
       const live = await (await fetch(`${BASE}/live`)).text(), href = live.match(/href="(\/story\/[^"#]+)"/)?.[1]; expect(href, "no story on the live page");
       await page.goto(BASE + href); const part = page.locator(".folds-list details").first();
       if (await part.count()) { await part.locator("summary").click(); expect(await part.evaluate((d) => d.open), "the briefing did not open"); }
+      // The page's opening line and its coverage section must name the same first report.
+      const top = await page.locator("span", { hasText: /^First report/ }).locator("time").first().getAttribute("datetime"), said = await page.locator(".support time").first().getAttribute("datetime");
+      expect(top === said, `the first report is ${top} at the top and ${said} under coverage`);
       await page.getByRole("button", { name: /^Follow / }).click(); await page.goto(`${BASE}/following`); await page.getByRole("heading", { name: "Stories" }).first().waitFor();
     });
     await check("explore menu opens a subject and closes with Escape", async (page) => {

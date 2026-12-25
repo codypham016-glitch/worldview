@@ -7,9 +7,8 @@ import { oneCountry } from "./coverage";
 import { Moment } from "./time";
 
 /** What stands behind a news story, before the reader reads it: how many separate reports, when, and from where. */
-export function Support({ articles, compared, readAt }: { articles: Article[]; compared: Comparison; /** When each publisher's feed was last read, by publisher id. */ readAt: Record<string, string | undefined> }) {
+export function Support({ articles, first, compared, readAt }: { /** Each newsroom's latest report. */ articles: Article[]; /** The earliest report of all, which may be older than any of those. */ first?: Article; compared: Comparison; /** When each publisher's feed was last read, by publisher id. */ readAt: Record<string, string | undefined> }) {
   const { title, note } = supportOf(articles, compared);
-  const first = [...articles].sort((a, b) => a.published.localeCompare(b.published))[0];
   const read = articles.flatMap((a) => (!a.saved && readAt[a.publisherId]) || []).sort()[0];
   const saved = articles.filter((a) => a.saved).length;
   const agency = first && agencyOf(first);
