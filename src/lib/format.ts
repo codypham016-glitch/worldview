@@ -15,7 +15,7 @@ export const formatDateTime = (iso: string) => `${formatDate(iso)}, ${iso.slice(
 const pad = (n: number) => String(n).padStart(2, "0");
 /** The day and the clock time where the reader is. Runs in the browser only. */
 export const localDay = (d: Date) => formatDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
-export const localClock = (d: Date) => `${d.getHours() % 12 || 12}:${pad(d.getMinutes())} ${d.getHours() < 12 ? "AM" : "PM"}`;
+export const localClock = (d: Date) => `${d.getHours() % 12 || 12}:${pad(d.getMinutes())}\u00a0${d.getHours() < 12 ? "AM" : "PM"}`;
 
 const nf = (digits: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });

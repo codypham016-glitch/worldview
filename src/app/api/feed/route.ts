@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
       case "subtopic": return currentCards(desk, (x) => x.subtopics.includes(id), 4);
       case "country": { const c = getCountry(id); return c ? currentCards(desk, (x) => x.countries.includes(c.iso3), 4) : []; }
       case "story": { const a = slugToArticle(id); const filed = desk.events.filter((e) => e.topics.some((t) => t.article === a)); return newest([...reportsOn(desk.clusters, filed).map((c) => clusterCard(c)), ...filed.filter((e) => !desk.reported.has(e.id)).map(eventCard)]); }
+      case "report": { const c = desk.clusters.find((x) => x.id === id || x.articles.some((a) => a.id === id)); return c ? [clusterCard(c)] : []; }
       case "profile": {
         const p = getProfile(id);
         if (!p) return [];

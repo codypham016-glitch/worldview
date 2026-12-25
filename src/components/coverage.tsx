@@ -3,7 +3,8 @@ import { publishers } from "@/content/sources";
 import type { StoryCluster } from "@/lib/cluster";
 import { agencyOf, compareCoverage, type Comparison as Compared, type Discrepancy } from "@/lib/compare";
 import { plural } from "@/lib/format";
-import { Time } from "./time";
+import { after } from "@/lib/story-timeline";
+import { Moment, Time } from "./time";
 
 const basedIn = (id: string) => publishers.find((p) => p.id === id)?.based;
 
@@ -100,6 +101,34 @@ export function Comparison({ story }: { story: StoryCluster }) {
         <p>{independence(c)}{oneCountry(c)}</p>
         <Link href={`/story/${story.id}`}>{c.reports.length > shown.length ? `See all ${c.reports.length} reports` : "Read the reports in full"}</Link>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Every newsroom on one line, in the order they first reported the story: its latest headline, what that leads with and when
+ * it was published. A newsroom that had reported the story before says when, so a new headline is not given an old time.
+ * The label is left out when all headlines lead the same way. Times are the ones each publisher gives in its feed.
+ */
+export function CompareTable({ story, comparison: c }: { story: StoryCluster; comparison: Compared }) {
+  const firstBy = (id: string) => story.articles.filter((a) => a.publisherId === id && a.category !== "Opinion").map((a) => a.published).sort()[0]!;
+  const rows = c.reports.map((r) => ({ ...r, first: firstBy(r.article.publisherId) })).sort((a, b) => a.first.localeCompare(b.first));
+  const start = rows[0]!.first;
+  return (
+    <div className="table-wrap folds" tabIndex={0} role="region" aria-label="How each newsroom reported it">
+      <table className="newsrooms">
+        <thead><tr><th scope="col">Newsroom</th><th scope="col">Headline</th>{c.varied && <th scope="col">Emphasis</th>}<th scope="col">Published</th></tr></thead>
+        <tbody>
+          {rows.map(({ article: a, emphasis, agency, first }) => (
+            <tr key={a.id}>
+              <th scope="row">{a.publisher}<span>{basedIn(a.publisherId)}</span></th>
+              <td><a className="headline" href={a.url}>{a.title}</a>{agency && <span>Text credited to {agency}</span>}{a.category !== "Original reporting" && <span>{a.category}</span>}{a.saved && <span>No longer in the publisher’s feed</span>}</td>
+              {c.varied && <td>{emphasis}</td>}
+              <td><Moment iso={a.published} />{first < a.published ? <span>First report <Moment iso={first} /></span> : after(start, first) && <span>{after(start, first)}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
