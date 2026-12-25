@@ -29,3 +29,13 @@ export interface CardData {
   /** The publisher's own photograph of the event, where its policy allows reuse. */
   image?: ImageInfo;
 }
+
+/**
+ * The place a story's satellite picture shows: a country, or "orbit" for the space station, which is over no country.
+ * News about the Moon, planets and telescopes happens nowhere on the map, so it gets none.
+ */
+export function placeOf(title: string, countries: string[]): string | undefined {
+  if (/\b(space station|spacewalks?|low[- ]earth orbit)\b/i.test(title)) return "orbit";
+  if (/\b(lunar|on the moon|to the moon|mars|jupiter|saturn|asteroid|comet|galax(?:y|ies)|space telescope|webb telescope|hubble)\b/i.test(title)) return undefined;
+  return countries[0];
+}

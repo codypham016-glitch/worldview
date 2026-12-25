@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
-import "@fontsource/ibm-plex-serif/400-italic.css";
-import "@fontsource/ibm-plex-serif/500.css";
-import "@fontsource/ibm-plex-serif/600.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { hubs } from "@/content/hubs";
@@ -15,7 +13,7 @@ export const metadata: Metadata = {
   description: "Current events, history, research and data in one place, with every claim linked to its source.",
   openGraph: { siteName: "Worldview", type: "website" },
 };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#faf8f4" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#071a2c" }, { media: "(prefers-color-scheme: dark)", color: "#071a2c" }] };
 
 /** Follows the device setting until the reader picks a theme. Runs before the first paint to avoid a flash. */
 const THEME = `(function(){var t;try{t=localStorage.getItem("worldview.theme")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;
@@ -55,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <p className="legal">
-              News comes from publishers&rsquo; public feeds and Wikipedia&rsquo;s Current Events portal, and each item links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+              News comes from publishers&rsquo; public feeds and Wikipedia&rsquo;s Current Events portal, and each item links to its original report. Text from Wikipedia is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Satellite pictures are made from NASA&rsquo;s Blue Marble.
             </p>
           </div>
         </footer>

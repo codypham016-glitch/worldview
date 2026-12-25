@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaperCard } from "@/components/data-parts";
+import { Motif } from "@/components/motif";
 import { Columns, LeadStory } from "@/components/front";
 import { HistoryLine, pointsOf } from "@/components/history-line";
 import { FollowButton } from "@/components/keep-buttons";
@@ -29,7 +30,7 @@ export async function hubCards(desk: Desk, hub: Hub, limit = 13): Promise<CardDa
 export function HubHead({ hub, desk, art, top }: { hub: Hub; desk: Desk; art?: ReactNode; top?: boolean }) {
   const checked = desk.news.checkedAt ?? desk.eventsAt;
   return (
-    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Topics", "/explore"]]} art={art} artTop={top}
+    <PageHead title={hub.name} intro={hub.intro} crumbs={[["Topics", "/explore"]]} art={art ?? <div className="hub-art"><Motif hub={hub.slug} /></div>} artTop={top}
       actions={<FollowButton item={{ kind: "hub", id: hub.slug, title: hub.name, href: `/explore/${hub.slug}` }} />}
       updated={checked ? <Updated iso={checked} /> : undefined} />
   );

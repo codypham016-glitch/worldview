@@ -1,6 +1,7 @@
-import type { CardData } from "@/lib/card";
+import { placeOf, type CardData } from "@/lib/card";
 import type { ImageInfo } from "@/lib/snapshot";
 import type { HubSlug } from "@/content/types";
+import { countryName } from "@/lib/snapshot";
 import { creditName } from "@/lib/text";
 import { Motif } from "./motif";
 import { FramedImage, SafeImage } from "./safe-image";
@@ -29,21 +30,22 @@ export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; c
   quiet?: boolean }
 
 /**
- * A photograph of the subject itself, with its credit. Without one, a locator map of the country the
- * story is about, then the category illustration. File photos are never used as filler.
+ * A photograph of the subject itself, with its credit. Without one, the country the story is about as seen from
+ * orbit, then the category illustration. File photos are never used as filler. The satellite pictures are made by scripts/build-maps.ts.
  */
 export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, quiet }: PictureProps) {
   const motif = <Motif hub={hub} />;
-  const locator = country ? <SafeImage src={`/locator/${country.toLowerCase()}`} alt="" width={640} height={400} fallback={motif} priority={priority} /> : motif;
+  const from = `/earth/${country?.toLowerCase()}`;
+  const locator = country ? <SafeImage src={`${from}.webp`} srcSet={`${from}-400.webp 400w, ${from}.webp 960w`} sizes={sizes} alt="" width={960} height={600} fallback={motif} priority={priority} /> : motif;
   return (
-    <figure className={`media${contain ? " contain" : ""}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
+    <figure className={`media${contain ? " contain" : ""}${!image && country ? " earth" : ""}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image
         ? <FramedImage src={image.src} srcSet={srcSet(image)} sizes={sizes} alt={alt} width={image.width} height={image.height} priority={priority} fallback={locator} caption={quiet ? undefined : <>{caption && image.caption ? `${image.caption.replace(/[^…]$/, "$&.")} ` : ""}<Credit image={image} /></>} />
-        : <span className="frame">{locator}</span>}
+        : <span className="frame">{locator}{country && <span className="place-name">{country === "orbit" ? "Earth, from orbit" : countryName(country)}</span>}</span>}
     </figure>
   );
 }
 
 export const CardImage = ({ card, ...rest }: { card: CardData } & Pick<PictureProps, "ratio" | "sizes" | "priority">) => (
-  <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={card.countries[0]} {...rest} />
+  <Picture image={card.image} alt={card.image?.caption ?? ""} contain={/\.svg/i.test(card.image?.src ?? "")} hub={card.hubs[0]} country={placeOf(card.title, card.countries)} {...rest} />
 );

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { profileTypeLabel, type Profile } from "@/content/profiles";
 import type { SourceRef, Timeline } from "@/content/types";
-import type { CardData } from "@/lib/card";
+import { placeOf, type CardData } from "@/lib/card";
 import { formatDate, plural } from "@/lib/format";
 import { cleanIntro } from "@/lib/text";
 import { articleFor, countryName, imageFor, revisionUrl, type ArticleSnapshot, type ImageInfo } from "@/lib/snapshot";
@@ -43,10 +43,10 @@ export function Section({ id, title, intro, more, children }: { id?: string; tit
     <section id={id} className="section">
       <div className="section-head">
         <h2>{title}</h2>
-        {intro && <p>{intro}</p>}
+        {more && <p className="more"><Link href={more.href}>{more.label}</Link></p>}
+        {intro && <p className="intro">{intro}</p>}
       </div>
       {children}
-      {more && <p className="more"><Link href={more.href}>{more.label}</Link></p>}
     </section>
   );
 }
@@ -107,29 +107,30 @@ export function CardMeta({ card }: { card: CardData }) {
   );
 }
 
-export type CardVariant = "feature" | "image" | "row" | "text" | "brief";
-const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "96px" };
+export type CardVariant = "feature" | "image" | "tile" | "row" | "text" | "brief";
+const SIZES: Partial<Record<CardVariant, string>> = { feature: "(max-width: 760px) 100vw, 600px", row: "112px", tile: "(max-width: 760px) 112px, 300px" };
 
 /**
- * One story. The variant sets its weight on the page: feature, image, row, text, then brief (headline and source only).
- * A row shows a small locator map when there is no photograph. Any other story without one is set in type alone.
+ * One story. The variant sets its weight on the page: feature, image, tile, row, text, then brief (headline and source only).
+ * A tile or a row shows the place from orbit when there is no photograph. Any other story without one is set in type alone.
  */
 export function StoryCard({ card, variant = "text", heading: H = "h3", priority, ratio }: { card: CardData; variant?: CardVariant; heading?: "h2" | "h3" | "h4"; priority?: boolean; ratio?: string }) {
-  // In a list the picture may also be a small map of the place. Larger cards wait for a photograph.
-  const art = variant === "row" ? Boolean(card.image || card.countries[0]) : Boolean(card.image) && variant !== "text" && variant !== "brief";
+  // In a list the picture may also be the place from orbit. Larger cards wait for a photograph.
+  const placed = variant === "row" || variant === "tile";
+  const art = placed ? Boolean(card.image || placeOf(card.title, card.countries)) : Boolean(card.image) && variant !== "text" && variant !== "brief";
   const text = (
     <>
       <H className="headline"><Link href={card.href}>{card.title}</Link></H>
-      {card.summary && variant !== "brief" && variant !== "row" && <p>{card.summary}</p>}
+      {card.summary && variant !== "brief" && !placed && <p>{card.summary}</p>}
       {card.note && <p className="figure-note">{card.note}.</p>}
       <CardMeta card={card} />
     </>
   );
-  const style = variant === "row" ? (art ? " row-card" : "") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
+  const style = variant === "tile" ? (art ? " tile" : " tile plain") : variant === "row" ? (art ? " row-card" : "") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";
   return (
     <article className={`story${style}`}>
       {art && <CardImage card={card} priority={priority} ratio={ratio ?? (variant === "row" ? "1 / 1" : undefined)} sizes={SIZES[variant]} />}
-      {art && variant === "row" ? <div>{text}</div> : text}
+      {placed ? <div>{text}</div> : text}
     </article>
   );
 }

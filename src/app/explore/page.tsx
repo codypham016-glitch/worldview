@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Columns } from "@/components/front";
+import { Motif } from "@/components/motif";
 import { LinkList, PageHead, ProfileGrid, Section, timelineLink } from "@/components/ui";
 import { hubs, plannedCategories } from "@/content/hubs";
 import { questionFor } from "@/content/timelines";
@@ -21,8 +22,9 @@ export default async function Explore() {
       <ul className="shelves">
         {hubs.map((h) => (
           <li key={h.slug}>
-            <h2 className="headline"><Link href={`/explore/${h.slug}`}>{h.name}</Link></h2>
+            <div className="ocean shelf-art"><Motif hub={h.slug} /></div>
             <div>
+              <h2 className="headline"><Link href={`/explore/${h.slug}`}>{h.name}</Link></h2>
               <p>{h.intro}</p>
               <p className="inline-links">{h.subtopics.map((t) => <Link key={t.slug} href={`/explore/${h.slug}/${t.slug}`}>{t.name}</Link>)}</p>
             </div>

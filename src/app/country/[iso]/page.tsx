@@ -44,6 +44,7 @@ export default async function CountryPage({ params }: Params) {
   const people = profiles.filter((p) => leaderNames.has(p.name) || (p.type !== "person" && countriesIn(`${factsFor(p.slug).find(([k]) => k === "Headquarters")?.[1] ?? ""}`).includes(c.iso3))).slice(0, 9);
   const member = groupsOf(c.iso3);
   const stats = countryIndicators.filter((i) => hasIndicator(i.code)).map((i) => ({ i, p: recentOf(i.code, c.iso3) }));
+  const glance = ["population", "gdp-per-capita", "life-expectancy", "inflation"].flatMap((slug) => stats.filter((x) => x.i.slug === slug && x.p));
   const charts = ["population", "life-expectancy", "inflation", "unemployment"].flatMap((s) => { const i = getIndicator(s)!; return hasIndicator(i.code) && seriesFor(i.code, c.iso3).length > 1 ? [i] : []; }).slice(0, 2);
   const gdp = getIndicator("gdp-per-capita")!;
   const perPerson = hasIndicator(gdp.code) && seriesFor(gdp.code, c.iso3).length > 1 ? gdp : undefined;
@@ -65,6 +66,15 @@ export default async function CountryPage({ params }: Params) {
         art={<Picture alt="" country={c.iso3} ratio="8 / 5" priority />}
         updated={desk.eventsAt && <Updated iso={desk.eventsAt} />} />
       <OnPage items={[["facts", "Key facts"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["news", "News"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
+
+      {glance.length > 0 && (
+        <section id="glance" aria-label="Headline figures">
+          <ul className="glance">{glance.map(({ i, p }) => (
+            <li key={i.slug}><Link href={`/research/data/${i.slug}?country=${c.iso3}`}>{i.short}</Link><b>{formatValue(p![1], i.format)}</b><Spark points={seriesFor(i.code, c.iso3)} /><span>{p![0]}</span></li>
+          ))}</ul>
+          <p className="source"><WorldBankSource indicator={stats[0]!.i} /></p>
+        </section>
+      )}
 
       <div className="halves tops">
         <Section id="facts" title="Key facts">

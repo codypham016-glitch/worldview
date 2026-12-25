@@ -14,7 +14,7 @@ import { HistoryLine, pointsOf } from "./history-line";
 import { isDrawing, Picture, type PictureProps } from "./media";
 import { Aside, Crumbs, LinkList, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
 
-/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, a small locator map shows the place. */
+/** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, the place is shown from orbit. */
 export function StoryTop({ marker, crumbs, title, standfirst, meta, flags, actions, picture }: { marker?: ReactNode; flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
   const { image, country } = picture;
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;

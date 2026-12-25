@@ -62,15 +62,30 @@ export function oneCountry({ reports }: Compared) {
   return reports.length > 1 && places.size === 1 ? ` All based in the ${[...places][0]}.`.replace(/the (?!United)/, "") : "";
 }
 
+/** How many publishers reported a story, in one bar, split by the country each is based in. It says nothing about their politics. */
+export function CoverageBar({ reports }: { reports: Compared["reports"] }) {
+  const from = new Map<string, number>();
+  for (const id of new Set(reports.map((r) => r.article.publisherId))) { const at = basedIn(id) ?? "Elsewhere"; from.set(at, (from.get(at) ?? 0) + 1); }
+  const parts = [...from].sort((a, b) => b[1] - a[1]);
+  if (reports.length < 2) return null;
+  return (
+    <figure className="coverage-bar">
+      <figcaption>Where the newsrooms are based</figcaption>
+      <ul>{parts.map(([name, n]) => <li key={name} style={{ flexGrow: n }}><span>{name} <b>{n}</b></span></li>)}</ul>
+    </figure>
+  );
+}
+
 /**
- * Two newsrooms on the same event, facing each other. This is the one raised panel on a page.
+ * Two newsrooms on the same event, facing each other.
  * Labels on emphasis and figures come from fixed rules in lib/compare.
  */
 export function Comparison({ story }: { story: StoryCluster }) {
   const c = compareCoverage(story);
   const shown = chosen(c, story, 2);
   return (
-    <div className="panel">
+    <div className="comparison">
+      <CoverageBar reports={c.reports} />
       <ul className="versions">
         {shown.map(({ article: a, emphasis, agency }) => (
           <li key={a.id}>

@@ -54,14 +54,15 @@ Refresh the snapshots about once a month. Leaders change, and pages show the sna
 
 Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
 
-- IBM Plex Serif is for headlines and years. IBM Plex Sans is for everything else.
-- Sections are separated by white space and type. The one raised surface is `.panel`, used for the coverage comparison.
-- The accent appears in three places: the rule above a section, the "Developing" marker, and the line under the current page in the menu. Links, buttons and the focus ring use the text color. Chart colors `--c1` to `--c5` are for charts only.
-- The line under the logo on the homepage is `mastheadLine` in `src/content/masthead.ts`. The live site leaves it out while it still says `MASTHEAD_LINE`.
+- Source Serif 4 is for headlines and figures. IBM Plex Sans is for everything else.
+- The site is white paper and deep ocean. The `.ocean` colors stand behind the header, the opening of every page and the footer, in both themes. `.mist` is the pale ground for figures.
+- `--sun` yellow is the one bold color. It marks a place on a map, the coverage comparison, the main button and the current page in the menu. Chart colors `--c1` to `--c5` are for charts only.
+- The line at the top of the homepage is `mastheadLine` in `src/content/masthead.ts`.
 - Explanations of method go on `/how-it-works`, not beside each story.
-- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows a locator map or type alone.
+- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows its country from orbit, or type alone. The satellite pictures in `public/earth` are drawn by `scripts/build-maps.ts` from NASA's Blue Marble.
 - Subject labels come from `confidentHubs` in `src/lib/classify.ts`. When the words do not settle a subject, the label is "Other".
 - `src/lib/front.ts` keeps an event from appearing twice on the homepage and names earlier counts of the dead.
+- The coverage bar counts newsrooms by the country they are based in. It never rates their politics.
 - The labels and figures in the coverage comparison come from the fixed rules in `src/lib/compare.ts`, which `tests/unit/compare.test.ts` covers.
 - A picture that needs its own page's context, such as human remains, gets `ownPageOnly: true` in its timeline, and no other page will use it.
 

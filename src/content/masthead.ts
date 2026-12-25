@@ -1,5 +1,4 @@
 /**
- * The one line under the logo on the homepage. Replace the placeholder between the quotes with your own words.
- * Until then the live site leaves the line out, and previews show the placeholder so its place can be judged.
+ * The one line at the top of the homepage. Change the words between the quotes to change it.
  */
-export const mastheadLine: string = "MASTHEAD_LINE";
+export const mastheadLine: string = "The day’s news, compared across newsrooms and placed on the map.";

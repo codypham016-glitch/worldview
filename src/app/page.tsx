@@ -4,6 +4,7 @@ import { Comparison } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { LeadStory } from "@/components/front";
 import { Globe } from "@/components/globe";
+import { Picture } from "@/components/media";
 import { Moment, Today } from "@/components/time";
 import { Developing, Notice, Section, StoryCard, Unavailable } from "@/components/ui";
 import { getUsIndicator } from "@/content/indicators";
@@ -12,13 +13,11 @@ import { isSpecific } from "@/lib/cluster";
 import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
-import { newsPlaces } from "@/lib/places";
+import { newsPlaces, places } from "@/lib/places";
 import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn, splitHeadline } from "@/lib/stories";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const showLine = mastheadLine !== "MASTHEAD_LINE" || process.env.VERCEL_ENV !== "production";
 
 export default async function Home() {
   const desk = await getDesk();
@@ -43,48 +42,69 @@ export default async function Home() {
   const lead = first ? clusterCard(first.story, first.also) : ongoing[0] && developingCard(ongoing[0]);
   const developing = (first ? ongoing : ongoing.slice(1)).slice(0, 8);
 
-  const { list: inNews, rest } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
+  const { list: inNews } = newsPlaces(desk, new Set([...told.map((c) => c.id), ...ongoing.flatMap((s) => s.events.map((e) => e.id))]));
 
+  const top = (
+    <>
+      <p className="masthead-line">{mastheadLine}</p>
+      <p className="masthead"><Today iso={desk.today} />{desk.news.checkedAt && <span>Updated <Moment iso={desk.news.checkedAt} clock /></span>}</p>
+    </>
+  );
   return (
-    <div className="wrap">
+    <div className="home">
       <h1 className="sr">Worldview, today&rsquo;s news</h1>
-      {showLine && <p className="masthead-line">{mastheadLine}</p>}
-      <div className="masthead">
-        <p><Today iso={desk.today} /></p>
-        {desk.news.checkedAt && <p>Updated <Moment iso={desk.news.checkedAt} clock /></p>}
+      <div className="hero ocean">
+        <div className="wrap">
+          {lead
+            ? <LeadStory top={top} card={lead} marker={!first || continues(desk, first.story) ? <Developing /> : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
+            : <div className="lead-text">{top}<Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable></div>}
+        </div>
       </div>
 
-      {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
-      <div className="section">
-        {lead ? (
-          <>
-            <LeadStory front card={lead} marker={!first || continues(desk, first.story) ? <Developing /> : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
-            {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="row" heading="h2" /></li>)}</ol>}
-          </>
-        ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}
-      </div>
+      {(ranked.length > 0 || desk.news.state !== "fresh") && (
+        <div className="wrap strip-top">
+          {desk.news.state !== "fresh" && <Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice>}
+          {ranked.length > 0 && <ol className="secondary" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="tile" heading="h2" /></li>)}</ol>}
+        </div>
+      )}
 
       {developing.length > 0 && (
-        <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
-          <ol className="dense">{developing.map((s) => <li key={s.slug}><Link href={`/developing/${encodeURIComponent(s.slug)}`}>{s.label}</Link><time dateTime={s.latest}>{formatDate(s.latest).replace(/ \d{4}$/, "")}</time><p>{splitHeadline(s.events[0]!.text).title}</p></li>)}</ol>
-        </Section>
+        <div className="ocean stripe"><div className="wrap">
+          <Section title="Developing stories" more={{ href: "/live#developing", label: "All ongoing stories" }}>
+            <Globe places={places} stories={developing.map((s) => ({ key: s.slug, href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, update: splitHeadline(s.events[0]!.text).title, date: s.latest, dateLabel: formatDate(s.latest).replace(/ \d{4}$/, ""), iso3: developingCard(s).countries[0] }))} />
+          </Section>
+        </div></div>
       )}
 
       {compared && (
-        <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
-          <Comparison story={compared.story} />
-        </Section>
+        <div className="sun stripe"><div className="wrap">
+          <Section id="compare" title="One story, several newsrooms" more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
+            <Comparison story={compared.story} />
+          </Section>
+        </div></div>
       )}
 
       {inNews.length > 0 && (
-        <Section title="Around the world this week" more={{ href: "/map", label: "Open the world map" }}>
-          <Globe places={inNews} others={rest} />
-        </Section>
+        <div className="stripe"><div className="wrap">
+          <Section title="Around the world this week" more={{ href: "/map", label: "Open the world map" }}>
+            <ul className="world">
+              {inNews.slice(0, 6).map((p) => (
+                <li key={p.iso3}>
+                  <Picture alt="" country={p.iso3} ratio="16 / 10" sizes="(max-width: 760px) 100vw, 400px" />
+                  <p className="where"><Link href={`/country/${p.iso3.toLowerCase()}`}>{p.name}</Link><span>{p.count} {p.count === 1 ? "story" : "stories"}</span></p>
+                  {p.headline && <><h3 className="headline"><Link href={p.headline.href}>{p.headline.title}</Link></h3><p className="meta">{p.headline.source}</p></>}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </div></div>
       )}
 
-      <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
-        <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={280} big />
-      </Section>
+      <div className="mist stripe"><div className="wrap">
+        <Section title="In numbers" more={{ href: "/economy", label: "All US economic measures" }}>
+          <UsChart indicator={getUsIndicator("us-inflation")!} range={10} height={360} big />
+        </Section>
+      </div></div>
     </div>
   );
 }

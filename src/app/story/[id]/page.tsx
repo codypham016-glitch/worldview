@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChangeList } from "@/components/changes";
-import { CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
+import { placeOf } from "@/lib/card";
+import { CoverageBar, CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
@@ -76,12 +77,13 @@ export default async function Story({ params }: Params) {
           {wider && <span className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
         actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
-        picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: countries[0] }}
+        picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: placeOf(lead.title, countries) }}
       />
-      <div className="split">
+      <div className="split blocks">
         <div>
           {oldestFirst.length > 0 && (
-            <Section id="coverage" title={reports.length > 1 ? "What happened, newsroom by newsroom" : "What happened"}>
+            <Section id="coverage" title={reports.length > 1 ? "The news, newsroom by newsroom" : "The news"}>
+              <CoverageBar reports={compared.reports} />
               <CoverageRows articles={oldestFirst.slice(0, 8)} summaries comparison={compared} />
               {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
               <p className="source">Based on {plural(oldestFirst.length, "report")}.{compared.independent < compared.publishers && ` ${independence(compared)}`}{oneCountry(compared)}</p>

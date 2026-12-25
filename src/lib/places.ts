@@ -1,4 +1,4 @@
-import type { NewsPlace } from "@/components/globe";
+import type { Place } from "@/components/geo";
 import type { MapLayer } from "@/components/world-map";
 import { countryIndicators } from "@/content/indicators";
 import { isSpecific, prominence } from "./cluster";
@@ -42,6 +42,8 @@ export function newsLayer(counts: { iso3: string; count: number }[], latestDay: 
     source: { name: "Worldview’s connected sources", url: "/sources" }, values: Object.fromEntries(counts.map((c) => [c.iso3, c.count])),
   };
 }
+
+export interface NewsPlace extends Place { count: number; headline?: { title: string; href: string; source: string } }
 
 /** Countries named most in the last seven days, each with the latest entry that is mainly about it. A headline in `shown` or used for another country is not repeated. */
 export function newsPlaces(desk: Desk, shown: Set<string> = new Set()): { list: NewsPlace[]; rest: typeof places } {
