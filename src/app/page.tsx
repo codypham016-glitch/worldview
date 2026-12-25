@@ -25,7 +25,7 @@ import { firstSentences } from "@/lib/text";
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/** How many stories take turns at the top. */
+/** How many stories the reader can move through at the top. */
 const TURNS = 4;
 const placeFor = ({ story, also }: { story: StoryCluster; also: StoryCluster[] }) => { const card = clusterCard(story, also); return placeOf(card.title, card.countries); };
 
@@ -37,7 +37,9 @@ export default async function Home() {
   const wide = events.filter(({ story }) => oneEach(story).length > 1);
   const candidates = (wide.length ? wide : events).slice(0, 4);
   const contexts = await Promise.all(candidates.map(({ story }) => contextFor(desk, story)));
-  const at = Math.max(0, contexts.findIndex(Boolean));
+  // A story with no place to show leads the list beside it instead, so the arrows always lie on a picture.
+  const seen = candidates.map((x) => Boolean(placeFor(x)));
+  const at = Math.max(0, [seen.findIndex((s, i) => s && contexts[i]), seen.indexOf(true), contexts.findIndex(Boolean)].find((i) => i >= 0) ?? 0);
   const first = candidates[at];
 
   // The comparison keeps one widely reported story for itself, so the same event is not told twice on the page.
@@ -82,7 +84,7 @@ export default async function Home() {
           <header className="edition"><h1>Today&rsquo;s briefing</h1><p>{mastheadLine}</p></header>
           <div className="briefing">
             <div>
-              {slides.length > 1 ? <Rotator label="Top stories" slides={slides} />
+              {slides.length > 1 ? <Rotator label="Top stories" slides={slides} pictured={shown.every((x) => placeFor(x))} />
                 : slides[0]?.content ?? (lead ? <LeadStory front card={lead} marker={<Developing />} />
                   : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>)}
             </div>

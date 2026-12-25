@@ -437,24 +437,23 @@ a.place-name::after { content: ""; position: absolute; inset: -10px; }
 /* Stories that take turns share one space, as tall as the tallest, so the page never jumps. */
 .rotator { position: relative; overflow-x: clip; }
 .slides { display: grid; }
-.slide { grid-area: 1 / 1; display: grid; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 0s 400ms; }
-.slide[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 400ms ease; }
-.rotator-bar { margin-top: var(--sp-8); }
-.rotator-bar > div { display: inline-flex; align-items: center; margin-left: -12px; }
+.slide { grid-area: 1 / 1; display: grid; min-width: 0; opacity: 0; visibility: hidden; transition: opacity var(--ease), visibility 0s 200ms; }
+.slide[data-on="true"] { opacity: 1; visibility: visible; transition: opacity var(--ease); }
+/* The arrows lie over the picture, which every story here opens with at the same size. */
+.turns { position: absolute; z-index: 1; inset: 0 0 auto; aspect-ratio: 2 / 1; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--sp-12); pointer-events: none; }
+.turn { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #071a2c; pointer-events: auto; transition: background-color var(--ease); }
+.turn:hover { background: var(--sun); }
+.turn:active { opacity: .7; }
 .turn-back svg { transform: rotate(90deg); }
 .turn-on svg { transform: rotate(-90deg); }
+.rotator-bar { margin-top: var(--sp-8); }
+.rotator-bar > div { display: flex; align-items: center; margin-left: calc(-1 * var(--sp-4)); }
 .tick { width: 48px; height: 44px; padding: 0 var(--sp-4); border: 0; background: none; }
-.tick i { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: #47637c; }
+.tick i { display: block; height: 4px; border-radius: 2px; background: #47637c; }
 .tick:hover i { background: var(--text-muted); }
-.tick b { display: block; height: 100%; }
-.tick[aria-current] b { background: var(--sun); }
-.rotator[data-playing="true"] .tick[aria-current] b { transform-origin: left; animation: fill 9s linear both; }
-.rotator:is(:hover, :focus-within) .tick b { animation-play-state: paused !important; }
-@keyframes fill { from { transform: scaleX(0); } }
-@media (max-width: 860px) {
-  .tick { flex: 1; }
-  .rotator-bar > div { display: flex; margin-right: -12px; }
-}
+.tick[aria-current] i { background: var(--sun); }
+.turn-count { margin-left: var(--sp-12); font-size: var(--fs-14); color: var(--text-muted); white-space: nowrap; }
+@media (max-width: 860px) { .tick { flex: 1; } }
 /* A satellite picture at the opening of a page fills its half of the band, out to the edge of the screen. */
 @media (min-width: 861px) {
   .story-top > .earth, .page-head .with-art > .earth { align-self: stretch; margin-right: calc(-1 * max(var(--pad), (100vw - 1200px) / 2)); min-height: 360px; position: relative; }
