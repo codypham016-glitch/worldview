@@ -850,7 +850,7 @@ summary:hover { text-decoration: underline; }
   .inline-links { row-gap: 0; }
   /* Short links keep their look and take taps from 44 pixels around them. */
   .headline a, .more a, .credit a, .meta a, .flag a, .compare-foot a, .context a, .source a, .small a, .muted a, .terms a, .source-count summary, .hline a, h3 > a, h2 > a, th > a, td > a, dd > a, li > a:not(.go):not(.chip):not(.nav-link), .sub a, .section > p > a { position: relative; }
-  .headline a::after, .more a::after, .credit a::after, .meta a::after, .flag a::after, .compare-foot a::after, .context a::after, .source a::after, .small a::after, .muted a::after, .terms a::after, .source-count summary::after, .hline a::after, h3 > a::after, h2 > a::after, th > a::after, td > a::after, dd > a::after, li > a:not(.go):not(.chip):not(.nav-link)::after, .sub a::after, .section > p > a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  .headline a::after, .more a::after, .credit a::after, .meta a::after, .flag a::after, .compare-foot a::after, .context a::after, .source a::after, .small a::after, .muted a::after, .terms a::after, .source-count summary::after, .hline a::after, h3 > a::after, h2 > a::after, th > a::after, td > a::after, dd > a::after, li > a:not(.go):not(.chip):not(.nav-link):not(.tabs a)::after, .sub a::after, .section > p > a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 }
 
 @media print { .site-header, .site-footer, .onpage, .filters { display: none; } }
