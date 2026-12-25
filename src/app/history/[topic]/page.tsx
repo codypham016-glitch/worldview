@@ -80,7 +80,7 @@ export default async function Topic({ params }: Params) {
         <h2 id="consequences" style={{ marginTop: 0 }}>Long-term consequences</h2><p>{t.consequences}</p>
         <h2 id="today">The situation today</h2><p>{t.today}</p>
         <h2>How it may develop</h2><p>{t.next}</p>
-        <p className="attribution">AI-assisted. {t.sources ? "Some current facts in these passages were compared with the sources below. The rest has" : "These overview passages have"} not been compared with original sources line by line. Each event above says what was checked.</p>
+        <p className="attribution">AI-assisted. {t.sources ? "Some dates and facts in these passages were compared with the sources below. The rest has" : "These overview passages have"} not been compared with original sources line by line. Each event above says what was checked.</p>
       </div>
       <Section reference id="sources" title="Sources and further reading">
         <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map([...(t.sources ?? []), ...checked.flatMap((c) => [c.source, ...(c.also ?? [])]), ...t.events.flatMap((e) => e.sources ?? [])].map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />

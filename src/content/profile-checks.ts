@@ -116,4 +116,7 @@ export const profileChecks: Record<string, Check> = {
   "santiago-ramon-y-cajal": at("Cajal, the neuronal theory and the idea of brain plasticity, PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10910026/", P, "the drawings"),
   "albert-einstein": at("Albert Einstein questions and answers, NobelPrize.org", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/", O),
   "sigmund-freud": at("Freudian Psychology, Psychology Today", "https://www.psychologytoday.com/us/basics/freud", R),
+  "nestle": at("Nestlé half-year results 2026, FoodNavigator", "https://www.foodnavigator.com/Article/2026/07/23/nestle-h1-2026-organic-growth-up-but-net-profit-falls-314/", N),
+  "nasa": at("About NASA, NASA", "https://www.nasa.gov/about/", O, "its part in Apollo"),
+  "mit": at("25 ways in which MIT has transformed computing, MIT", "https://news.mit.edu/2019/25-ways-mit-has-transformed-computing-0225", O, "its place in economics"),
 };
