@@ -88,7 +88,7 @@ export default async function Story({ params }: Params) {
               <p className="source">{independence(compared)}{oneCountry(compared)}</p>
             </Section>
           )}
-          {compared.differ.length > 0 && <Section id="differ" title="Where the reports differ"><Differ items={compared.differ} /></Section>}
+          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
           {context && <Section id="why" title={context.title}><Context context={context} plain /></Section>}
           <StoryHistory timeline={history} title={lead.title} />
           {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}

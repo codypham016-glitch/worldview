@@ -14,7 +14,7 @@ import { profiles } from "@/content/profiles";
 import { allEvents } from "@/content/timelines";
 import { countriesIn } from "@/lib/classify";
 import { formatDate, formatValue, listOf } from "@/lib/format";
-import { countries, countriesRetrieved, countryName, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
+import { countries, countriesRetrieved, countryName, type ArticleSnapshot, factsFor, getCountry, hasIndicator, latestOf, recentOf, revisionUrl, seriesFor } from "@/lib/snapshot";
 import { currentCards, developingCard, eventCountries, getDesk } from "@/lib/stories";
 import { cleanIntro, firstSentences } from "@/lib/text";
 import { Moment } from "@/components/time";
@@ -27,6 +27,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = getCountry((await params).iso);
   return c ? { title: c.name, description: `${c.name}: government, economy, history, international ties, statistics and current news.` } : {};
 }
+
+type Background = { title: string; a: ArticleSnapshot }[];
+/** Each subsection: its first two sentences, then a link to the full article. */
+const BackgroundList = ({ items }: { items: Background }) => (
+  <ul className="background">{items.map(({ title, a }) => <li key={title}><h3>{title}</h3><div><p>{firstSentences(cleanIntro(a.intro))}</p><p className="small"><a href={revisionUrl(a)}>Read more on Wikipedia<span className="sr">: {a.title}</span></a></p></div></li>)}</ul>
+);
 
 export default async function CountryPage({ params }: Params) {
   const c = getCountry((await params).iso);
@@ -125,7 +131,9 @@ export default async function CountryPage({ params }: Params) {
       <Section id="background" title="Background">
         {background.length ? (
           <>
-            <ul className="background">{background.map(({ title, a }) => <li key={title}><h3>{title}</h3><div><p>{firstSentences(cleanIntro(a.intro))}</p><p className="small"><a href={revisionUrl(a)}>Read more on Wikipedia<span className="sr">: {a.title}</span></a></p></div></li>)}</ul>
+            {/* About 120 words show at first: the overview. The other subsections open on request. */}
+            <BackgroundList items={background.slice(0, 1)} />
+            {background.length > 1 && <details className="more-text"><summary>Show more background</summary><BackgroundList items={background.slice(1)} /></details>}
             <p className="source">First sentences of Wikipedia articles as they stood on {formatDate(countriesRetrieved)}, without pronunciations. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
           </>
         ) : <p>No background text is stored for {c.name} yet.</p>}
