@@ -1,5 +1,5 @@
 import "server-only";
-import { get, put } from "@vercel/blob";
+import { BlobNotFoundError, get, head, put } from "@vercel/blob";
 import { unstable_cache } from "next/cache";
 import { readRecord, type NewsRecord } from "./record";
 
@@ -14,14 +14,32 @@ export const storeConnected = () => Boolean(process.env.BLOB_STORE_ID || process
 
 export interface StoredRecord { record: NewsRecord; etag: string }
 
-/** The newest record, or nothing if none was ever saved. Throws when the store fails or the file is damaged. */
-export async function loadStored(): Promise<StoredRecord | undefined> {
+async function readStored(): Promise<{ record: NewsRecord; bytes: number } | undefined> {
   const res = await get(FILE, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(10_000) });
   if (!res) return undefined;
   if (res.statusCode !== 200) throw new Error(`The store answered with status ${res.statusCode}`);
-  const record = readRecord(await new Response(res.stream).text());
+  const text = await new Response(res.stream).text();
+  const record = readRecord(text);
   if (!record) throw new Error("The stored file is not a news record");
-  return { record, etag: res.blob.etag };
+  return { record, bytes: Buffer.byteLength(text) };
+}
+
+/**
+ * The newest record, or nothing if none was ever saved. Throws when the store fails or the file is damaged.
+ * The ETag must come from head(): the one on a download is not always accepted by a conditional write. It is read
+ * first, so a save by somebody else in between makes our own save fail instead of overwriting theirs.
+ */
+export async function loadStored(): Promise<StoredRecord | undefined> {
+  let meta;
+  try {
+    meta = await head(FILE, { abortSignal: AbortSignal.timeout(10_000) });
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return undefined;
+    throw error;
+  }
+  const stored = await readStored();
+  if (!stored || stored.bytes !== meta.size) throw new Error("The stored record changed while it was being read");
+  return { record: stored.record, etag: meta.etag };
 }
 
 /** Saves the record only if nobody else saved one since `etag` was read. Throws otherwise. */
@@ -33,7 +51,7 @@ export async function saveStored(record: NewsRecord, etag: string | undefined): 
 }
 
 /** The record as pages read it, at most ten minutes behind the store. */
-const loadForPages = unstable_cache(async () => (await loadStored())?.record ?? null, ["news-record"], { revalidate: 600 });
+const loadForPages = unstable_cache(async () => (await readStored())?.record ?? null, ["news-record"], { revalidate: 600 });
 
 export async function storedRecord(): Promise<NewsRecord | undefined> {
   if (!storeConnected()) return undefined;
