@@ -56,9 +56,10 @@ Colors, type sizes and spacing are variables at the top of `src/app/globals.css`
 
 - IBM Plex Serif is for headlines and years. IBM Plex Sans is for everything else.
 - Sections are separated by white space and type. The one raised surface is `.panel`, used for the coverage comparison.
-- Blue marks links, buttons and the current page. Teal is for data. Amber is for uncertain or developing information. Red is for errors.
-- The header and footer keep the dark ground in both themes, because the logo is drawn for it.
-- A story without a suitable picture is set in type alone. `fitsNews` in `src/lib/text.ts` decides which archive pictures may stand beside news.
+- The accent marks links under the pointer or in focus, the one main button on a page, the current page in the menu and the focus ring. Chart colors `--c1` to `--c5` are for charts only.
+- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows a locator map or type alone.
+- Subject labels come from `confidentHubs` in `src/lib/classify.ts`. When the words do not settle a subject, the label is "Other".
+- `src/lib/front.ts` keeps an event from appearing twice on the homepage and names earlier counts of the dead.
 - The labels and figures in the coverage comparison come from the fixed rules in `src/lib/compare.ts`, which `tests/unit/compare.test.ts` covers.
 - A picture that needs its own page's context, such as human remains, gets `ownPageOnly: true` in its timeline, and no other page will use it.
 
