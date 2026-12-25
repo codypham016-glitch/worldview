@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { geoEqualEarth, geoDistance, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { formatValue, type AnyFormat } from "@/lib/format";
 import { Icon } from "./icons";
@@ -39,7 +39,9 @@ const FILL = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "
  * A map of one measure at a time. As an atlas it can also be a globe, and picking a country opens what is known about it
  * beside the map. Without one, picking a country goes to its page.
  */
-export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas }: { layers: MapLayer[]; places: Place[]; initial?: string; heading?: "h2" | "h3"; atlas?: Record<string, Development[]> }) {
+export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas, head }: { layers: MapLayer[]; places: Place[]; initial?: string; heading?: "h2" | "h3"; atlas?: Record<string, Development[]>;
+  /** The title of the page, set above the tools of the atlas. */
+  head?: ReactNode }) {
   const [shapes, setShapes] = useState<Shapes>();
   const [error, setError] = useState(false);
   const [layerId, setLayer] = useState(initial && layers.some((l) => l.id === initial) ? initial : layers[0]!.id);
@@ -107,8 +109,20 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
   const chosen = selected ? byIso.get(selected) : undefined;
   const tipRight = tip && tip.x > (stage.current?.clientWidth ?? W) * 0.6;
 
+  const legend = (
+      <div className="map-legend">
+        <p>{layer.noun ? "Stories naming the country" : layer.label}</p>
+        <ul className="scale" aria-label="Color scale">
+          {[undefined, ...layer.cuts].map((c, i) => <li key={i}><i style={{ "--k": FILL[i + top] } as React.CSSProperties} /><span>{c === undefined ? layer.noun && layer.cuts[0] === 2 ? "1" : `Under ${formatValue(layer.cuts[0]!, layer.format, true)}` : `${formatValue(c, layer.format, true)}${i === layer.cuts.length ? "+" : ""}`}</span></li>)}
+          <li className={layer.noun ? "gap" : "gap none"}><i style={{ "--k": "var(--nodata)" } as React.CSSProperties} /><span>{layer.noun ? "None" : "No data"}</span></li>
+        </ul>
+      </div>
+  );
+
   return (
-    <div>
+    <div className={atlas ? `atlas-grid${globe ? "" : " flat"}` : undefined}>
+      <div className="atlas-tools">
+      {head}
       {layers.length > 1 && (
         <div className="filters">
           <div className="field"><label htmlFor="map-layer">Show</label><select id="map-layer" value={layerId} onChange={(e) => setLayer(e.target.value)}>{layers.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select></div>
@@ -125,6 +139,8 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
       )}
       <Title className="map-title">{layer.title}</Title>
       <p className="muted" aria-live="polite" style={{ marginBottom: "var(--sp-24)" }}>{takeaway}</p>
+      {atlas && legend}
+      </div>
       <div className="map-panel">
       <div>
       {atlas && (
@@ -159,13 +175,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
         </svg>
         {tip && <div className="tip" style={{ top: Math.max(4, tip.y - 58), ...(tipRight ? { right: `calc(100% - ${tip.x - 14}px)` } : { left: tip.x + 14 }) }}><b>{byIso.get(tip.iso)!.name}</b><br /><span>{say(layer.values[tip.iso])}</span></div>}
       </div>
-      <div className="map-legend">
-        <p>{layer.noun ? "Stories naming the country" : layer.label}</p>
-        <ul className="scale" aria-label="Color scale">
-          {[undefined, ...layer.cuts].map((c, i) => <li key={i}><i style={{ "--k": FILL[i + top] } as React.CSSProperties} /><span>{c === undefined ? layer.noun && layer.cuts[0] === 2 ? "1" : `Under ${formatValue(layer.cuts[0]!, layer.format, true)}` : `${formatValue(c, layer.format, true)}${i === layer.cuts.length ? "+" : ""}`}</span></li>)}
-          <li className={layer.noun ? "gap" : "gap none"}><i style={{ "--k": "var(--nodata)" } as React.CSSProperties} /><span>{layer.noun ? "None" : "No data"}</span></li>
-        </ul>
-      </div>
+      {!atlas && legend}
       </div>
       <div className={atlas ? "rank with-place" : "rank"}>
         {chosen && (
@@ -180,6 +190,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
         {!layer.noun && !atlas && scope.length > 5 && rank("Lowest", scope.slice(5).slice(-5).reverse())}
       </div>
       </div>
+      <div className="atlas-foot">
       <p className="source">{layer.about} {layer.date}. Source: <a href={layer.source.url}>{layer.source.name}</a>. Borders take no position on disputes.</p>
       <details style={{ marginTop: "var(--sp-12)" }}>
         <summary>View all {ranked.length} countries as a table</summary>
@@ -187,6 +198,7 @@ export function WorldMap({ layers, places, initial, heading: Title = "h2", atlas
           <table><thead><tr><th scope="col">Country</th><th scope="col" className="num">{layer.label}</th></tr></thead><tbody>{ranked.map(([iso, v]) => <tr key={iso}><th scope="row"><a href={`/country/${iso.toLowerCase()}`}>{byIso.get(iso)!.name}</a></th><td className="num">{say(v)}</td></tr>)}</tbody></table>
         </div>
       </details>
+      </div>
     </div>
   );
 }

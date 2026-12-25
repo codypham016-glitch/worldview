@@ -24,8 +24,7 @@ export function LeadStory({ card, heading: H = "h2", context, compare, front, ma
   /** The homepage lead: its picture on top, and only the first sentences of its text. */
   front?: boolean; marker?: ReactNode; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const place = placeOf(card.title, card.countries), art = card.image || place;
-  return (
-    <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}`}>
+  const text = (
       <div className="lead-text">
         {marker && <p>{marker}</p>}
         <H className="headline"><Link href={card.href}>{card.title}</Link></H>
@@ -35,7 +34,11 @@ export function LeadStory({ card, heading: H = "h2", context, compare, front, ma
         {context && <Context context={context} short={front} />}
         {(front || compare) && <p className="row actions">{front && <Link className="btn" href={card.href}>Explore the story</Link>}{compare && <a className={front ? "btn quiet" : "btn"} href={compare.href}>Compare {compare.sources} sources</a>}</p>}
       </div>
-      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority={priority} ratio={front ? "2 / 1" : card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 860px) 100vw, 800px" />}
+  );
+  return (
+    <article className={`lead-story${front ? " front" : ""}${art ? " has-art" : ""}${front && card.image ? " photo" : ""}`}>
+      {front ? <div className="wrap">{text}</div> : text}
+      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority={priority} wide={front} ratio={front ? "3 / 2" : card.image ? "3 / 2" : "8 / 5"} sizes={front ? "100vw" : "(max-width: 860px) 100vw, 800px"} />}
     </article>
   );
 }

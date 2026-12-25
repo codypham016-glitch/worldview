@@ -80,29 +80,23 @@ export default async function Home() {
   return (
     <div className="home">
       <div className="hero ocean">
-        <div className="wrap">
-          <header className="edition"><h1>Today&rsquo;s briefing</h1><p>{mastheadLine}</p></header>
-          <div className="briefing">
-            <div>
+        <header className="edition wrap"><h1>Today&rsquo;s briefing</h1><p>{mastheadLine}</p></header>
               {slides.length > 1 ? <Rotator label="Top stories" slides={slides} pictured={shown.every((x) => placeFor(x))} />
                 : slides[0]?.content ?? (lead ? <LeadStory front card={lead} marker={<Developing />} />
                   : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>)}
-            </div>
             {beside.length > 0 && (
-              <section className="also" aria-labelledby="also-title">
+              <section className="also wrap" aria-labelledby="also-title">
                 <h2 id="also-title">Also important</h2>
                 <ol>{beside.map((c) => <li key={c.key}><StoryCard card={even ? c : { ...c, art: { kind: "none" } }} variant="row" /></li>)}{below.map(({ story, also }) => <li key={story.id}><StoryCard card={{ ...clusterCard(story, also), summary: "" }} variant="brief" /></li>)}</ol>
                 <p><Link href="/live">All live news</Link></p>
               </section>
             )}
-          </div>
-        </div>
       </div>
 
       {desk.news.state !== "fresh" && <div className="wrap strip-top"><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
 
       {compared && (
-        <div className="stripe"><div className="wrap">
+        <div className="stripe compared"><div className="wrap">
           <Section id="compare" title="Across newsrooms" intro="The same event, as each newsroom put it." more={{ href: "/live?kind=major", label: "More stories with several sources" }}>
             <Comparison story={compared.story} />
           </Section>
@@ -110,7 +104,7 @@ export default async function Home() {
       )}
 
       {developing.length > 0 && (
-        <div className="ocean stripe"><div className="wrap">
+        <div className="ocean stripe atlas-band"><div className="wrap">
           <Section title="World at a glance" more={{ href: "/map", label: "Open the world atlas" }}>
             <Globe places={places} stories={developing.map((s) => ({ key: s.slug, href: `/developing/${encodeURIComponent(s.slug)}`, title: s.label, update: splitHeadline(s.events[0]!.text).title, date: s.latest, dateLabel: formatDate(s.latest).replace(/ \d{4}$/, ""), iso3: developingCard(s).countries[0] }))} />
             {named.length > 0 && <p className="most-named"><span>Most covered this week</span>{named.map((n) => <Link key={n.iso3} href={`/country/${n.iso3.toLowerCase()}`}>{countryName(n.iso3)}<span>{n.count}</span></Link>)}</p>}
@@ -121,18 +115,18 @@ export default async function Home() {
       <div className="stripe"><div className="wrap">
         <Section title="Understand the background" more={{ href: "/research", label: "Research library" }}>
           <div className="backgrounds">
-            <article>
+            <article className="sunlit">
               <h3 className="kind-line">Explainer</h3>
               <p className="headline"><Link href={`/research/explainers/${explainer.slug}`}>{explainer.question}</Link></p>
-              <p>{firstSentences(explainer.parts.overview, 2)}</p>
-              <p className="meta">{readingMinutes(explainer)} min read</p>
+              <p>{firstSentences(explainer.parts.overview, 4)}</p>
+              <p className="meta"><Link className="btn" href={`/research/explainers/${explainer.slug}`}>Read the explainer</Link><span>{readingMinutes(explainer)} min read</span></p>
             </article>
-            <article>
+            <UsChart indicator={series} range={10} height={270} />
+            <article className="then">
               <h3 className="kind-line">Timeline</h3>
               <p className="headline"><Link href={`/history/${history.slug}`}>{questionFor(history)}</Link></p>
               <ol className="mini-line">{history.events.filter((e) => e.turning).slice(-4).map((e) => <li key={e.slug}><span>{e.date.slice(0, 4)}</span><Link href={`/history/${history.slug}/${e.slug}`}>{e.title}</Link></li>)}</ol>
             </article>
-            <UsChart indicator={series} range={10} height={230} />
           </div>
         </Section>
       </div></div>
