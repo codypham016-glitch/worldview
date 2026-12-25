@@ -22,7 +22,7 @@ export default async function Following() {
         ...["federal-reserve", "united-nations", "nasa", "nvidia", "supreme-court-of-the-united-states"].flatMap((s) => { const p = getProfile(s); return p ? [{ kind: "profile" as const, id: s, title: p.name, href: `/profiles/${s}` }] : []; }),
       ]} />
       <Section title="Important stories beyond your list">
-        <LinkList items={desk.leading.slice(0, 6).map((s) => ({ href: `/developing/${storySlug(s.article)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} />
+        <div className="across"><LinkList items={desk.leading.slice(0, 6).map((s) => ({ href: `/developing/${storySlug(s.article)}`, title: s.label, note: `${plural(s.events.length, "update")}, latest ${formatDate(s.latest)}` }))} /></div>
       </Section>
     </div>
   );

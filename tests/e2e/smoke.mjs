@@ -144,19 +144,20 @@ async function flows() {
       await page.goto(BASE); const btn = page.getByRole("button", { name: "Explore" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");
       await btn.click(); await page.locator("#site-topics").getByRole("link", { name: "Science" }).click(); await page.waitForURL("**/explore/science");
     });
-    await check("top stories take turns, and wait when asked", async (page) => {
-      await page.goto(BASE);
-      const slides = page.locator(".slide");
-      if ((await slides.count()) < 2) return;
-      const on = () => slides.evaluateAll((all) => all.findIndex((s) => s.dataset.on === "true"));
-      // The checks ask for less motion, so there is nothing to pause until that is lifted.
-      expect((await page.getByRole("button", { name: "Pause the rotation" }).count()) === 0, "stories rotate for readers who asked for less motion");
+    await check("top stories change with the arrows and never by themselves", async (page) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.getByRole("button", { name: "Pause the rotation" }).click();
-      await page.getByRole("button", { name: "Next story" }).click();
-      if ((await on()) !== 1) throw new Error("Next did not show the second story");
-      if ((await page.locator(".slide:not([inert])").count()) !== 1) throw new Error("A hidden story can still be reached");
-      await page.getByRole("button", { name: "Rotate the stories" }).waitFor();
+      await page.goto(BASE);
+      const slides = page.locator(".slide"), n = await slides.count();
+      if (n < 2) return;
+      const on = () => slides.evaluateAll((all) => all.findIndex((s) => s.dataset.on === "true"));
+      const moving = await page.locator(".rotator").evaluate((r) => r.getAnimations({ subtree: true }).length);
+      expect(moving === 0, "something in the top stories moves by itself");
+      const next = page.getByRole("button", { name: "Next story" }), back = page.getByRole("button", { name: "Previous story" });
+      await next.click(); expect((await on()) === 1, "Next did not show the second story");
+      expect((await page.locator(".slide:not([inert])").count()) === 1, "a hidden story can still be reached");
+      await back.focus(); await page.keyboard.press("Enter"); expect((await on()) === 0, "Previous did not go back with the keyboard");
+      await back.click(); expect((await on()) === n - 1, "Previous on the first story did not show the last");
+      await page.waitForTimeout(10_000); expect((await on()) === n - 1, "the story changed by itself");
     });
     await check("saved and following are one step away", async (page) => {
       await page.goto(BASE); await page.locator(".site-header nav").getByRole("link", { name: "Saved" }).first().click(); await page.waitForURL("**/saved"); await page.locator(".tabs").getByRole("link", { name: "Following" }).click(); await page.waitForURL("**/following");

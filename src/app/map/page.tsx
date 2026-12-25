@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LinkList, PageHead, Section } from "@/components/ui";
+import { LinkList, Section } from "@/components/ui";
 import { WorldMap } from "@/components/world-map";
 import { groups, MEMBERSHIPS_CHECKED } from "@/content/memberships";
 import { formatDate, plural } from "@/lib/format";
@@ -17,8 +17,7 @@ export default async function MapPage() {
   const regions = [...Map.groupBy(countries, (c) => c.region).entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return (
     <div className="wrap">
-      <PageHead title="World atlas" intro="Pick a country to see its news and figures, or change the layer to compare them all." />
-      <div className="ocean atlas-stage"><WorldMap layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} atlas={developments(desk)} /></div>
+      <div className="ocean atlas-stage"><WorldMap head={<header><h1>World atlas</h1><p className="muted">Pick a country to see its news and figures, or change the layer to compare them all.</p></header>} layers={[...(news.length ? [newsLayer(news, desk.today)] : []), ...indicatorLayers()]} places={places} atlas={developments(desk)} /></div>
       <Section id="countries" title="All countries" intro={`${plural(countries.length, "profile")}. Inclusion is not a position on any dispute.`}>
         <div className="atlas">
           {regions.map(([region, list]) => (
@@ -30,7 +29,7 @@ export default async function MapPage() {
         </div>
       </Section>
       <Section id="groups" title="Groups and alliances" intro={`Checked ${formatDate(MEMBERSHIPS_CHECKED)}.`}>
-        <dl className="terms">
+        <dl className="terms pairs">
           {groups.map((g) => (
             <div key={g.slug} id={`group-${g.slug}`}>
               <dt>{g.name}</dt>

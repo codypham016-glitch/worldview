@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Papers and reports", description: "I
 export default function Papers() {
   const used = hubs.filter((h) => papers.some((p) => p.hub === h.slug));
   return (
-    <div className="wrap">
+    <div className="wrap library">
       <PageHead title="Papers and reports" intro="What each paper found, how, and what it cannot tell you. Summaries are AI-assisted and not reviewed by a specialist. Titles, authors, years and journals were compared with each paper’s published record on 25 December 2026, and findings with its abstract where one was available." crumbs={[["Data", "/research"]]} />
       <OnPage items={[...used.map((h) => [h.slug, h.name] as [string, string]), ["reports", "Regular reports"]]} />
       <Section title="How to read the labels"><dl className="terms"><div><dt>Established</dt><dd>Repeated and confirmed many times, and part of mainstream understanding.</dd></div><div><dt>Influential, still debated</dt><dd>Widely cited, but researchers disagree about how far the result holds.</dd></div><div><dt>Peer reviewed</dt><dd>Checked by other specialists before publication. It may still be wrong or not repeat.</dd></div><div><dt>Preprint</dt><dd>Shared by its authors without independent review.</dd></div></dl></Section>

@@ -33,6 +33,8 @@ function PlaceName({ country }: { country: string }) {
 }
 
 export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; country?: string; ratio?: string; sizes?: string; priority?: boolean; caption?: boolean; contain?: boolean;
+  /** Shows the place as a panorama that fills the width of the page, with room for words on its left. */
+  wide?: boolean;
   /** Leaves the credit out where it would not fit. The page must then link to the credits list. */
   quiet?: boolean }
 
@@ -40,10 +42,10 @@ export interface PictureProps { image?: ImageInfo; alt: string; hub?: HubSlug; c
  * A photograph of the subject itself, with its credit. Without one, the country the story is about as seen from
  * orbit, then the category illustration. File photos are never used as filler. The satellite pictures are made by scripts/build-maps.ts.
  */
-export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, quiet }: PictureProps) {
+export function Picture({ image, alt, hub, country, ratio, sizes = "(max-width: 760px) 100vw, 480px", priority, caption, contain, quiet, wide }: PictureProps) {
   const motif = <Motif hub={hub} />;
   const from = `/earth/${country?.toLowerCase()}`;
-  const locator = country ? <SafeImage src={`${from}.webp`} srcSet={`${from}-400.webp 400w, ${from}.webp 960w`} sizes={sizes} alt="" width={960} height={600} fallback={motif} priority={priority} /> : motif;
+  const locator = country ? <SafeImage src={`${from}.webp`} srcSet={`${from}-400.webp 400w, ${from}.webp 960w`} sizes={sizes} alt="" width={960} height={600} wide={wide && country !== "orbit" ? `${from}-wide.webp` : undefined} fallback={motif} priority={priority} /> : motif;
   return (
     <figure className={`media${contain ? " contain" : ""}${image ? "" : country ? " earth" : " drawn ocean"}`} style={ratio ? ({ "--ratio": ratio } as React.CSSProperties) : undefined}>
       {image

@@ -20,7 +20,7 @@ export function StoryTop({ marker, crumbs, title, standfirst, meta, flags, actio
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;
   const ratio = photo ? "3 / 2" : image && String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
   return (
-    <div className={`story-top${image || country ? " has-art" : ""}${photo ? " wide-art" : ""}`}>
+    <div className={`story-top${image || country ? " has-art" : ""}${image ? (photo ? " photo-art" : "") : country ? " panorama" : ""}`}>
       <header className="story-head">
         <Crumbs items={crumbs} />
         {marker && <p>{marker}</p>}
@@ -30,7 +30,7 @@ export function StoryTop({ marker, crumbs, title, standfirst, meta, flags, actio
         {flags && <div className="meta flags">{flags}</div>}
         <div className="row actions">{actions}</div>
       </header>
-      {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
+      {(image || country) && <Picture {...picture} wide={!image} caption priority contain={drawing} ratio={ratio} sizes={photo || !image ? "(max-width: 1000px) 100vw, 960px" : "(max-width: 860px) 100vw, 480px"} />}
     </div>
   );
 }

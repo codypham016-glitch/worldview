@@ -14,10 +14,11 @@ Each page has one lead, and size falls with importance. Never set two neighbors 
 
 | Rank | Size | Used for |
 | --- | --- | --- |
-| Homepage lead | `--h-lead`, 44px | The rotating top stories, and nothing else on the site |
-| Page title | `--h-page`, 40px | The `h1` in `PageHead` and on story pages |
-| Section | `--fs-28`, 2px rule | Parts that tell the story: news, comparison, history, statistics. The bands of the homepage use the same size without the rule |
-| Reference section | `--fs-21`, 1px rule | `<Section reference>`: lists to look things up in, such as directories, topics and sources |
+| Homepage lead | `--h-lead`, 48px | The top stories |
+| Story and research title | `--h-story`, 48px | The `h1` of a story, and of pages in `.library` |
+| Page title | `--h-page`, 40px | The `h1` in `PageHead`. A country name is 64px on its own land |
+| Section | `--fs-28` | Parts that tell the story: news, comparison, history, statistics. |
+| Reference section | `--fs-21` | `<Section reference>`: lists to look things up in, such as directories, topics and sources |
 | Story headline | 24px, 20px or `--fs-17` | Compared headlines, then lists and the live feed, then side columns. All cards in one row share a size |
 | Text | `--fs-17`, `--fs-15` | Reading text, then notes |
 | Details | `--fs-13` | Publisher, time, credits and sources |
@@ -33,8 +34,9 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 
 ## Color
 
-- Ivory paper (`#f7f6f1`), navy ink and deep ocean (`#071a2c`). `.ocean` stands behind the header, page openings, the globe and the footer, the same in both themes. `.mist` is the pale ground for figures.
-- `--sun` yellow is the one bold color. It marks a place on a map, the main button and the current page. Do not use it for decoration.
+- Reading happens on ivory paper (`--paper`), with navy ink. `--sand` is one step warmer, for a band that sets a comparison or the scale of history apart, and for the footer.
+- The deep ocean (`#071a2c`, `.ocean`) is kept for the header and for places seen from above: the homepage lead, the globe, the atlas and the opening of a country page. No other page opens or closes in navy. Never put two navy bands next to each other.
+- `--sun` yellow marks something: a place on a map, the main button on navy, the current page, a turning point. On paper the main button is ink. Yellow is never a background for text blocks, and a yellow dot on paper has an ink outline.
 - `--c1` to `--c5` are for charts only, in that order. Map shades are `--s1` to `--s6`. Missing data is hatched, never the lowest shade.
 - Color never carries meaning alone. Check both themes.
 
@@ -49,12 +51,19 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 - `/map` is the atlas: a globe or a flat map, one layer at a time, with the chosen country beside it. Every value is also in a table.
 - The homepage globe turns only when a reader points at a story. Everything on it is also in the list beside it.
 
-## Pages
+## Each kind of page has its own character
 
-- Homepage: Today's briefing, Across newsrooms, World at a glance, Understand the background. A section with nothing to show is left out. No date or "Updated" line there.
-- Live: one feed in time order with small filters. Ongoing stories sit beside it.
-- Story: one column of 720px. Briefing, coverage comparison, timeline, related evidence, then sources.
+The tokens, type and spacing are shared. The composition is not. Do not give two kinds of page the same opening.
+
+- **Homepage, expressive.** The place in the news fills the opening from edge to edge (`<Picture wide>`), with the headline on the darkened land at the left. Then further stories on paper, the comparison set large on sand with the newsrooms at the left, the globe rising out of the left edge, and one large question beside a chart. Sections: Today's briefing, Across newsrooms, World at a glance, Understand the background. A section with nothing to show is left out. No date or "Updated" line there.
+- **Story, quiet paper.** `StoryTop` sets the headline on paper, not on the ocean, then one wide picture, then the briefing in a column of 720px. The coverage comparison has the full width, on sand. The timeline and related evidence follow, with what the story connects to at the side.
+- **Atlas, immersive.** On `/map` the globe takes the screen, with its tools at the left and the chosen country at the right. A country page opens on its own land.
+- **Research, precise.** Pages in `.library` are a catalogue on paper: section names in the margin, entries on one edge, thin rules, counts and reading times lined up.
+- **History, pictures first.** One large photograph and four small ones open the page, never drawings among them. Below, `Ages` draws every timeline on one scale of years, on sand. Each dot is a real event and the yellow ones are turning points.
+- **Live, a ledger.** Filters stand under the title and times run down one edge in serif. Ongoing stories sit beside it.
 - Header: Today, Live, Explore, Map, Research, Saved, then search and theme.
+
+The panoramas are `public/earth/{iso}-wide.webp`, made by `scripts/build-maps.ts` with the country to the right. Below 861px the ordinary picture is used. The gradients over them are there for the contrast of the words, not as decoration.
 
 ## Comparison and evidence
 
@@ -70,8 +79,10 @@ Source Serif 4 is for headlines and large figures. IBM Plex Sans is for everythi
 
 - Use the `--sp-*` steps: 4, 8, 12, 16, 24, 32, 48, 64, 96. Sections are `--space` apart.
 - Content is at most 1200px wide. Corners use `--radius`. No shadows, gradients or glass.
-- Group with space first, a thin rule second, and a filled box only for tools and figures.
-- Transitions use `--ease`. The rotating top stories are the only thing that moves by itself. They wait on hover and focus, can be paused, and stay still for readers who ask for less motion.
+- Group with space first. Sections and rows of a list have no lines between them. Thin rules are for real tables, tab rows, folding parts and the catalogue in `.library`. A filled box is only for tools and figures.
+- Vary long lists: open with one larger item (`.news-first`), set them side by side (`.across`) or in pairs (`.pairs`).
+- On phones, the main button of a story takes the whole width and the others share the next line. A button never breaks its label over two lines.
+- Transitions use `--ease`. Nothing moves by itself. The top stories change only when the reader presses an arrow, picks one or swipes, because Cody asked for that on 2026-12-25.
 
 ## Works for everyone
 

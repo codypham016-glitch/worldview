@@ -43,24 +43,28 @@ function sample(lon: number, lat: number, to: Float32Array) {
   }
 }
 
-const svg = (body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${body}</svg>`);
+const svg = (W: number, H: number, body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${body}</svg>`);
 
-async function draw(c: (typeof countryBases)[number]) {
+/** `wide` is the panorama that opens a page: the country stands to the right, and the land around it runs on behind the headline. */
+async function draw(c: (typeof countryBases)[number], wide = false) {
+  const [W, H] = wide ? [1800, 760] : [960, 600], cx = wide ? W * 0.69 : W / 2;
   const mine = shapes.features.find((f) => (f.id !== undefined ? String(f.id).padStart(3, "0") === c.numeric : c.iso3 === "XKX" && f.properties.name === "Kosovo"));
   const span = Math.min(1, Math.max(0.12, (Math.sqrt(c.area) / 6371) * 1.2));
-  const k = H / 2 / span;
-  const path = geoPath(geoAzimuthalEqualArea().rotate([-c.latlng[1], -c.latlng[0]]).translate([W / 2, H / 2]).scale(k).clipExtent([[-4, -4], [W + 4, H + 4]]).precision(0.3)).digits(1);
+  const k = (wide ? H * (span > 0.5 ? 0.44 : 0.56) : H / 2) / span;
+  const path = geoPath(geoAzimuthalEqualArea().rotate([-c.latlng[1], -c.latlng[0]]).translate([cx, H / 2]).scale(k).clipAngle(wide ? 97 : 179.9).clipExtent([[-4, -4], [W + 4, H + 4]]).precision(0.3)).digits(1);
   const own = mine ? path(mine) : null;
   const tiny = !own || c.area < 6000;
-  const ring = tiny ? `<circle cx="${W / 2}" cy="${H / 2}" r="34"` : "";
+  const ring = tiny ? `<circle cx="${cx}" cy="${H / 2}" r="34"` : "";
   const others = shapes.features.filter((f) => f !== mine).map((f) => path(f) ?? "").join("");
   // What is lit: the country itself, or a disc around one too small to see.
-  const mask = await sharp(svg(`<rect width="100%" height="100%" fill="#000"/>${own ? `<path d="${own}" fill="#fff"/>` : ""}${ring && `${ring} fill="#fff"/>`}`)).extractChannel(0).raw().toBuffer();
+  const mask = await sharp(svg(W, H, `<rect width="100%" height="100%" fill="#000"/>${own ? `<path d="${own}" fill="#fff"/>` : ""}${ring && `${ring} fill="#fff"/>`}`)).extractChannel(0).raw().toBuffer();
 
   const px = Buffer.alloc(W * H * 3), rgb = new Float32Array(3);
   const lat0 = (c.latlng[0] * Math.PI) / 180, lon0 = (c.latlng[1] * Math.PI) / 180, s0 = Math.sin(lat0), c0 = Math.cos(lat0);
   for (let j = 0, n = 0; j < H; j++) for (let i = 0; i < W; i++, n++) {
-    const x = (i + 0.5 - W / 2) / k, y = (H / 2 - j - 0.5) / k, r = Math.hypot(x, y) || 1e-9;
+    const x = (i + 0.5 - cx) / k, y = (H / 2 - j - 0.5) / k, r = Math.hypot(x, y) || 1e-9;
+    // Past the far side of the Earth there is only deep ocean.
+    if (wide && r > 1.5) { px.set([7, 26, 44], n * 3); continue; }
     const a = 2 * Math.asin(Math.min(1, r / 2)), sa = Math.sin(a), ca = Math.cos(a);
     sample(lon0 + Math.atan2(x * sa, r * c0 * ca - y * s0 * sa), Math.asin(Math.max(-1, Math.min(1, ca * s0 + (y * sa * c0) / r))), rgb);
     const lit = mask[n]! / 255, grey = rgb[0]! * 0.3 + rgb[1]! * 0.59 + rgb[2]! * 0.11;
@@ -71,11 +75,12 @@ async function draw(c: (typeof countryBases)[number]) {
       px[n * 3 + b] = Math.max(0, Math.min(255, dim + (bright - dim) * lit));
     }
   }
-  const lines = svg(`<path d="${others}" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`
+  const lines = svg(W, H, `<path d="${others}" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`
     + (own ? `<path d="${own}" fill="none" stroke="${SUN}" stroke-width="3" stroke-linejoin="round"/>` : "")
     + (ring && `${ring} fill="none" stroke="${SUN}" stroke-width="4"/>`));
   const full = await sharp(px, { raw: { width: W, height: H, channels: 3 } }).composite([{ input: lines }]).png({ compressionLevel: 1 }).toBuffer();
   const name = `${out}/${c.iso3.toLowerCase()}`;
+  if (wide) { await sharp(full).webp({ quality: 62, effort: 6 }).toFile(`${name}-wide.webp`); return; }
   await Promise.all([
     sharp(full).webp({ quality: 74, effort: 5 }).toFile(`${name}.webp`),
     sharp(full).resize(400).webp({ quality: 72, effort: 5 }).toFile(`${name}-400.webp`),
@@ -98,6 +103,6 @@ async function orbit() {
 
 if (!only.length || only.includes("ORBIT")) await orbit();
 const list = countryBases.filter((c) => !only.length || only.includes(c.iso3));
-for (const c of list) await draw(c);
+for (const c of list) { await draw(c); await draw(c, true); }
 if (!only.length) await sharp(source).resize(2048, 1024).modulate({ brightness: 1.25, saturation: 1.08 }).webp({ quality: 72, effort: 6 }).toFile(`${out}/world.webp`);
 console.log(`${list.length} countries drawn.`);

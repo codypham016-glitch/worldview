@@ -9,8 +9,6 @@ const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="m4 12.5 5 5L20 6.5" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.01" /></>,
-  pause: <path d="M8 5v14M16 5v14" />,
-  play: <path d="M7 4.5v15l12-7.5Z" />,
   arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>,
 };
