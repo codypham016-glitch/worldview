@@ -6,10 +6,12 @@ import { Picture } from "./media";
 import { CardMeta } from "./ui";
 
 /** Why a report matters or what it belongs to, always with the page and source the words come from. */
-export function Context({ context, heading: H = "h3" }: { context: StoryContext; heading?: "h2" | "h3" }) {
+export function Context({ context, plain }: { context: StoryContext;
+  /** The section around it already carries its title. */
+  plain?: boolean }) {
   return (
     <div className="context">
-      <H>{context.title}</H>
+      {!plain && <h3>{context.title}</h3>}
       <p>{context.text}{context.source && <> <span className="muted">(<a href={context.source.url}>{context.source.name}</a>)</span></>}</p>
       <p className="small"><Link href={context.href}>{context.label}</Link></p>
     </div>

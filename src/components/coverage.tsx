@@ -28,7 +28,7 @@ export function countOrder(d: Discrepancy): string {
 }
 
 /** Figures that do not match, each with who gave it and when. It never says which one is right. */
-function Differ({ items, heading: H }: { items: Discrepancy[]; heading: "h3" | "h4" }) {
+export function Differ({ items, heading: H = "h3" }: { items: Discrepancy[]; heading?: "h3" | "h4" }) {
   return (
     <div className="differ stack">
       {items.map((d) => (
@@ -57,7 +57,7 @@ export function independence({ publishers: n, independent, shared }: Compared): 
 }
 
 /** Says so when every report comes from the same country, since the comparison is then narrower than it looks. */
-function oneCountry({ reports }: Compared) {
+export function oneCountry({ reports }: Compared) {
   const places = new Set(reports.map((r) => basedIn(r.article.publisherId)));
   return reports.length > 1 && places.size === 1 ? ` All of them are based in the ${[...places][0]}.`.replace(/the (?!United)/, "") : "";
 }
@@ -86,21 +86,23 @@ export function Comparison({ story, title, limit = 4, heading = "h3", link }: { 
       {c.differ.length > 0 && <Differ items={c.differ} heading={title ? "h4" : "h3"} />}
       <div className="compare-foot">
         <p>{independence(c)}{oneCountry(c)}</p>
-        {link && <Link href={`/story/${story.id}`}>{left > 0 ? `See all ${c.reports.length} reports and what is known` : "See what is known and what is not"}</Link>}
+        {link && <Link href={`/story/${story.id}`}>{left > 0 ? `See all ${c.reports.length} reports` : "Read the reports in full"}</Link>}
       </div>
     </div>
   );
 }
 
 /** Reports in full: who, when, headline and summary. */
-export function CoverageRows({ articles, summaries, heading: H = "h3" }: { articles: StoryCluster["articles"]; summaries?: boolean; heading?: "h3" | "h4" }) {
+export function CoverageRows({ articles, summaries, comparison, heading: H = "h3" }: { articles: StoryCluster["articles"]; summaries?: boolean;
+  /** Adds what each headline leads with, when the publishers do not all lead the same way. */
+  comparison?: Compared; heading?: "h3" | "h4" }) {
   return (
     <ul className="coverage">
       {articles.map((a) => {
-        const agency = agencyOf(a);
+        const agency = agencyOf(a), how = comparison?.varied && comparison.reports.find((r) => r.article === a)?.emphasis;
         return (
           <li key={a.id}>
-            <div className="who">{a.publisher}<Time iso={a.published} />{a.category !== "Original reporting" && <span>{a.category}</span>}</div>
+            <div className="who">{a.publisher}<Time iso={a.published} />{a.category !== "Original reporting" && <span>{a.category}</span>}{how && <span>{how}</span>}</div>
             <div><H className="headline"><a href={a.url}>{a.title}</a></H>{summaries && a.summary && <p>{a.summary}</p>}{summaries && (agency ? <p className="small">Text credited to {agency}</p> : a.author && <p className="small">By {a.author}</p>)}{summaries && a.saved && <p className="small">No longer in the publisher’s feed. Shown from Worldview’s record of its headline.</p>}</div>
           </li>
         );

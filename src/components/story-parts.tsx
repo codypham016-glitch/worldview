@@ -7,9 +7,7 @@ import type { CurrentEvent, DevelopingStory } from "@/lib/current-events";
 import { storySlug } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
 import { getCountry, mainLeaders } from "@/lib/snapshot";
-import type { StoryCluster } from "@/lib/cluster";
-import { compareCoverage, emphasisOf } from "@/lib/compare";
-import { ATTRIBUTED, CONTESTED, eventHref } from "@/lib/stories";
+import { eventHref } from "@/lib/stories";
 import { cleanIntro } from "@/lib/text";
 import type { LiveArticle } from "@/lib/wikipedia";
 import { HistoryLine, pointsOf } from "./history-line";
@@ -17,7 +15,7 @@ import { isDrawing, Picture, type PictureProps } from "./media";
 import { Aside, Crumbs, LinkList, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
 
 /** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, a small locator map shows the place. */
-export function StoryTop({ crumbs, title, standfirst, meta, actions, picture }: { crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
+export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, picture }: { flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
   const { image, country } = picture;
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;
   const ratio = photo ? "3 / 2" : image && String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
@@ -27,7 +25,8 @@ export function StoryTop({ crumbs, title, standfirst, meta, actions, picture }: 
         <Crumbs items={crumbs} />
         <h1 className={title.length > 95 ? "long" : undefined}>{title}</h1>
         {standfirst && <p className="standfirst">{standfirst}</p>}
-        <div className="meta">{meta}</div>
+        <div className="meta one-line">{meta}</div>
+        {flags && <div className="meta flags">{flags}</div>}
         <div className="row actions">{actions}</div>
       </header>
       {(image || country) && <Picture {...picture} caption priority contain={drawing} ratio={ratio} sizes="(max-width: 860px) 100vw, 480px" />}
@@ -57,68 +56,6 @@ export function EntryList({ events, link = true }: { events: CurrentEvent[]; lin
         </li>
       ))}
     </ol>
-  );
-}
-
-/** The two halves of every story page: what holds up, and what does not yet. */
-function KnownAndUnclear({ known, unclear }: { known: ReactNode; unclear: ReactNode }) {
-  return (
-    <div className="section">
-      <div className="known">
-        <section id="known"><h2>What is known</h2>{known}</section>
-        <section id="unclear"><h2>What remains uncertain</h2>{unclear}</section>
-      </div>
-      <p className="small muted" style={{ marginTop: "var(--sp-24)" }}>Sorted by fixed rules on wording and number of sources, not by an editor. <Link href="/sources#stories">How it works</Link></p>
-    </div>
-  );
-}
-
-/** Splits entries by how well they are supported. The rule is mechanical and explained to the reader. */
-export function Certainty({ events }: { events: CurrentEvent[] }) {
-  const publishers = (e: CurrentEvent) => new Set(e.sources.map((s) => s.publisher.toLowerCase())).size;
-  const contested = events.filter((e) => CONTESTED.test(e.text) || ATTRIBUTED.test(e.text));
-  const known = events.filter((e) => !contested.includes(e) && publishers(e) > 1).slice(0, 5);
-  const single = events.filter((e) => !contested.includes(e) && publishers(e) === 1);
-  const row = (e: CurrentEvent) => <li key={e.id}><p>{e.text}</p><EntrySources event={e} /></li>;
-  return (
-    <KnownAndUnclear
-      known={<>
-        <p className="small muted">Entries that cite two or more publishers and do not rest on one side’s account.</p>
-        {known.length ? <ul className="list">{known.map(row)}</ul> : <p style={{ marginTop: "var(--sp-16)" }}>No entry meets that test yet. {single.length > 0 && `${plural(single.length, "entry rests", "entries rest")} on a single report.`}</p>}
-        {known.length > 0 && single.length > 0 && <p className="small muted" style={{ marginTop: "var(--sp-16)" }}>{plural(single.length, "other entry rests", "other entries rest")} on a single report.</p>}
-      </>}
-      unclear={<>
-        <p className="small muted">Entries that repeat what one side says, or contain accusations, denials or unconfirmed claims.</p>
-        {contested.length ? <ul className="list">{contested.slice(0, 5).map(row)}</ul> : <p style={{ marginTop: "var(--sp-16)" }}>No entry uses the language of a disputed claim. That does not mean everything is settled.</p>}
-              </>}
-    />
-  );
-}
-
-/** The same split for grouped publisher reports, where only headlines and short summaries are available. */
-export function ReportCertainty({ story }: { story: StoryCluster }) {
-  const reporting = story.articles.filter((a) => a.category !== "Opinion");
-  const coverage = compareCoverage(story);
-  const names = coverage.reports.map((r) => r.article.publisher);
-  const claims = reporting.filter((a) => CONTESTED.test(`${a.title}. ${a.summary}`) || ATTRIBUTED.test(`${a.title}. ${a.summary}`));
-  // A headline that asks something states nothing.
-  const plain = reporting.filter((a) => !claims.includes(a) && emphasisOf(a.title) !== "Asks a question");
-  const bodies = reporting.filter((a) => a.category === "Official statement");
-  const official = bodies.length > 0 && <p>{bodies[0]!.publisher} has <a href={bodies[0]!.url}>published on this itself</a>. That settles what it announced, not whether its account is complete.</p>;
-  const row = (a: StoryCluster["articles"][number]) => <li key={a.id}><p><a href={a.url} className="plain">{a.title}</a></p><p className="small muted">{a.publisher}</p></li>;
-  return (
-    <KnownAndUnclear
-      known={coverage.independent > 1 ? <>
-        {official}
-        <p>{plural(coverage.independent, "separate report")} describe this event. Nobody at Worldview has checked them.{plain.length > 0 ? " Told in the publisher’s own voice, without attributing it to someone else:" : " All of them attribute key points to someone else or ask a question."}</p>
-        {plain.length > 0 && <ul className="list tight">{plain.slice(0, 4).map(row)}</ul>}
-      </> : <>{official}<p>{names.length > 1 ? `${names.join(" and ")} carry the same text, so the event rests on one report.` : `Only ${names[0]} has reported this among the publishers connected here.`} Treat the details as preliminary until another newsroom reports them too.</p></>}
-      unclear={<>
-        {coverage.differ.length > 0 && <p>Reports do not agree on the number of people {coverage.differ.map((d) => d.measure).join(" or ")}. The figures are compared above.</p>}
-        {claims.length ? <><p style={coverage.differ.length ? { marginTop: "var(--sp-12)" } : undefined}>These attribute key points to someone else, or mention claims, denials or accusations.</p><ul className="list tight">{claims.slice(0, 4).map(row)}</ul></>
-          : coverage.differ.length === 0 && <p>No headline or summary uses the language of a disputed claim. The full reports may still raise doubts.</p>}
-      </>}
-    />
   );
 }
 

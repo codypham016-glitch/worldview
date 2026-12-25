@@ -37,8 +37,8 @@ export default async function SourcesPage() {
         <p>Headlines from publishers&rsquo; own feeds are grouped when they share enough unusual words and appeared within a few days of each other. Reports that name different countries need a closer match, and digests that cover several events are never grouped. This is automatic, so two reports on one event can be missed and unrelated ones occasionally joined.</p>
         <h3>Summaries</h3>
         <p>Worldview does not write or generate news summaries. What a story page says happened is the publisher&rsquo;s own short feed text, with its name beside it. When a feed gives no summary, the page says so.</p>
-        <h3>What is known, and what remains uncertain</h3>
-        <p>On story pages, &ldquo;What is known&rdquo; lists entries that cite at least two publishers and do not rest on what one side says. &ldquo;What remains uncertain&rdquo; lists entries that use words such as says, accused, denied or reportedly. Where a story has only publishers&rsquo; headlines and summaries, the same rules are applied to those words. They are mechanical, and do not judge whether a claim is true.</p>
+        <h3>Where reports differ</h3>
+        <p>When publishers give different numbers of people killed or injured, the story page lists every figure with its publisher and time, and does not say which is right. When a newer report changes the count of the dead, the headline with the newest figure is shown and the earlier figure is named beside it. Stories without such a difference carry no note.</p>
         <h3>Subjects and countries</h3>
         <p>Reports are matched to subjects and countries by the words they contain. A mistake here puts a report in the wrong place but never changes its text or source.</p>
         <h2 id="compare">How coverage is compared</h2>

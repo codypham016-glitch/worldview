@@ -291,7 +291,7 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .source-count summary::-webkit-details-marker { display: none; }
 .source-count summary::before { content: none; }
 .source-count summary:hover { color: var(--accent); }
-.source-count ul { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
+.source-count ul { min-width: 220px; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-16); margin-bottom: var(--sp-24); border-bottom: 1px solid var(--border); font-size: var(--fs-15); color: var(--text); }
 .ranked { counter-reset: rank; }
@@ -400,6 +400,8 @@ cite { font-style: normal; }
 .story-head h1 { font-size: var(--h-lead); line-height: var(--lh-head); }
 .story-head .standfirst { font-size: var(--fs-17); line-height: var(--lh-body); color: var(--text); margin-top: var(--sp-16); max-width: 60ch; }
 .story-head .meta { margin-top: var(--sp-16); gap: var(--sp-4) var(--sp-24); }
+.story-head .flags { margin-top: var(--sp-4); }
+.story-head .flags:empty { display: none; }
 .story-head .actions { margin-top: var(--sp-24); }
 .story-photo { margin-bottom: var(--sp-48); --ratio: 3 / 1; }
 .story-photo .media .frame > img { object-position: center 62%; }
@@ -409,12 +411,6 @@ cite { font-style: normal; }
 .report-text { font-size: var(--fs-17); line-height: var(--lh-body); }
 .report-text + .report-text { margin-top: var(--sp-16); }
 .half-title { margin-bottom: var(--sp-12); }
-.known { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-32) var(--gap); }
-.known > section { padding-top: var(--sp-16); border-top: 3px solid var(--text-muted); }
-.known > section + section { border-top-color: var(--text); }
-.known h2 { font-size: var(--fs-21); margin-bottom: var(--sp-12); }
-.known .list { margin-top: var(--sp-16); }
-@media (max-width: 760px) { .known { grid-template-columns: minmax(0, 1fr); } }
 a.plain { color: var(--text); text-decoration: none; }
 a.plain:hover { text-decoration: underline; }
 

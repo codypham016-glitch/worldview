@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FollowButton, SaveButton } from "@/components/keep-buttons";
 import { Activity } from "@/components/hub-parts";
-import { Certainty, Connections, CoverageTable, EntryList, EntryText, EntrySources, LiveBackground, StoryHistory, StoryTop } from "@/components/story-parts";
-import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, StoryList, Unavailable } from "@/components/ui";
+import { Connections, CoverageTable, EntryList, EntryText, EntrySources, LiveBackground, StoryHistory, StoryTop } from "@/components/story-parts";
+import { Aside, Facts, LinkList, Notice, OnPage, PageHead, Section, SourceCount, StoryList, Unavailable } from "@/components/ui";
 import { countryName } from "@/lib/snapshot";
 import { groupPublishers, slugToArticle } from "@/lib/current-events";
 import { formatDate, plural } from "@/lib/format";
@@ -55,16 +55,15 @@ export default async function Developing({ params }: Params) {
         title={title}
         standfirst={about ? about[0]!.toUpperCase() + about.slice(1) : undefined}
         meta={<>
-          <span><strong>{plural(events.length, "update")}</strong> since {formatDate(first.date)}</span>
+          <span>First entry {formatDate(first.date)}</span>
           <span>Latest {formatDate(latest!.date)}</span>
-          <span>{plural(reports, "report")} from {plural(publishers.length, "publisher")}</span>
-          {countries.length > 0 && <span>{countries.slice(0, 3).map(countryName).join(", ")}</span>}
+          <SourceCount names={publishers.map((p) => p.name)} />
         </>}
         actions={<><FollowButton item={{ kind: "story", id: article.replace(/ /g, "_"), title, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}` }} />
           <SaveButton item={{ key: `developing:${article}`, href: `/developing/${encodeURIComponent(article.replace(/ /g, "_"))}`, title, type: "Developing story" }} /></>}
         picture={{ alt: "", hub: hubs[0], country: countries[0] }}
       />
-      <OnPage items={[["happened", "What happened"], ...(threads.length ? [["threads", "Stories inside it"] as [string, string]] : []), ...(background ? [["background", "Background"] as [string, string]] : []), ["known", "Known"], ["unclear", "Uncertain"], ["latest", "Updates"], ...(timeline ? [["history", "Timeline"] as [string, string]] : []), ["coverage", "Sources"]]} />
+      <OnPage items={[["happened", "What happened"], ...(threads.length ? [["threads", "Stories inside it"] as [string, string]] : []), ...(background ? [["background", "Background"] as [string, string]] : []), ["latest", "Updates"], ...(timeline ? [["history", "Timeline"] as [string, string]] : []), ["coverage", "Sources"]]} />
       <div className="split">
         <div>
           <Section id="happened" title="What happened most recently">
@@ -78,7 +77,6 @@ export default async function Developing({ params }: Params) {
             </Section>
           )}
           {background && <Section id="background" title="Background"><LiveBackground article={background} paragraphs={2} /></Section>}
-          <Certainty events={events} />
           <Section id="latest" title="Every update" intro={`Cited entries filed under this story in the past ${WINDOW_DAYS} days, newest first.`}>
             <EntryList events={events} />
           </Section>
@@ -92,8 +90,7 @@ export default async function Developing({ params }: Params) {
           <Aside title="Story status">
             {events.length > 1 && <div style={{ marginBottom: "var(--sp-16)" }}><Activity events={events} latestDay={desk.latestDay!} /><p className="small muted">Entries per day over four weeks, up to {formatDate(desk.latestDay!)}</p></div>}
             <Facts rows={[
-              ["First entry", <>{formatDate(first.date)}{first.date <= new Date(Date.parse(desk.today) - (WINDOW_DAYS - 2) * 86_400_000).toISOString().slice(0, 10) ? ". It may have begun earlier" : ""}</>],
-              ["Latest entry", formatDate(latest!.date)],
+              ["Updates", <>{plural(events.length, "entry", "entries")}{first.date <= new Date(Date.parse(desk.today) - (WINDOW_DAYS - 2) * 86_400_000).toISOString().slice(0, 10) ? ". The story may have begun before the first" : ""}</>],
               ["Part of", parents.length ? parents.map((p) => p.replace(/ \([^)]*\)$/, "")).join(", ") : ""], ["Checked", desk.eventsAt ? <Moment iso={desk.eventsAt} /> : ""],
             ]} />
           </Aside>
