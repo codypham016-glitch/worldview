@@ -9,7 +9,8 @@ import { SaveButton } from "@/components/keep-buttons";
 import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
 import { Time } from "@/components/time";
 import { LinkList, Section, SourceCount, WikiText } from "@/components/ui";
-import { getHub } from "@/content/hubs";
+import { StudiesSection } from "@/components/studies";
+import { allSubtopics, getHub } from "@/content/hubs";
 import { CITE } from "@/content/promise";
 import { articleSource } from "@/lib/cite";
 import { getUsIndicator } from "@/content/indicators";
@@ -17,7 +18,8 @@ import { agencyOf, compareCoverage, oneEach } from "@/lib/compare";
 import { plural } from "@/lib/format";
 import { headlineOf } from "@/lib/front";
 import { matchText } from "@/lib/search";
-import { articleFor, site } from "@/lib/snapshot";
+import { researchQuery } from "@/lib/studies";
+import { articleFor, countryName, site } from "@/lib/snapshot";
 import { clusterCard, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
 
 export const revalidate = 600;
@@ -60,6 +62,8 @@ export default async function Story({ params }: Params) {
   const compared = compareCoverage(story);
   const ids = new Set(story.articles.map((a) => a.id));
   const changes = desk.news.changes.filter((c) => ids.has(c.articleId));
+  const topic = allSubtopics.find((t) => subtopics.includes(t.slug))?.name;
+  const studyQueries = [researchQuery(lead.title), [topic, countries[0] && countryName(countries[0])].filter(Boolean).join(" ")];
   const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
 
   return (
@@ -91,11 +95,12 @@ export default async function Story({ params }: Params) {
               <p className="source">{independence(compared)}{oneCountry(compared)}</p>
             </Section>
           )}
-          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
           {context && <Section id="why" title={context.title}><Context context={context} plain /></Section>}
+          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
           <StoryHistory timeline={history} title={lead.title} />
           {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
           {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
+          <StudiesSection queries={studyQueries} />
           {cited.length > 0 && <Section title="Related entries with citations"><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
           {changes.length > 0 && <Section id="changes" title="What has changed"><ChangeList changes={changes} /></Section>}
           {opinion.length > 0 && (

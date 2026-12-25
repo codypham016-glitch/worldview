@@ -24,13 +24,18 @@ export function StudyList({ studies, heading: H = "h3" }: { studies: Study[]; he
   );
 }
 
-/** "Go deeper" under a story: up to five studies for the query, or nothing at all when OpenAlex has none or is down. */
-export async function StudiesSection({ query, id = "studies" }: { query: string; id?: string }) {
-  const res = await findStudies(query);
-  if (!res.ok || !res.data.length) return null;
+/** "Go deeper" under a story: up to five studies for the first query that finds any, or nothing when OpenAlex has none or is down. */
+export async function StudiesSection({ queries, id = "studies" }: { queries: string[]; id?: string }) {
+  let found: Study[] = [];
+  for (const q of [...new Set(queries.map((x) => x.trim()).filter((x) => x.length >= 3))].slice(0, 2)) {
+    const res = await findStudies(q);
+    if (!res.ok) return null;
+    if ((found = res.data).length) break;
+  }
+  if (!found.length) return null;
   return (
     <Section id={id} title={SECTIONS.studies}>
-      <StudyList studies={res.data} />
+      <StudyList studies={found} />
       <p className="source">Found through <a href="https://openalex.org/">OpenAlex</a>, {SECTIONS.studiesNote}</p>
     </Section>
   );

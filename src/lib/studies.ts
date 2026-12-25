@@ -32,7 +32,7 @@ const https = (url?: string | null) => (url && /^https?:\/\//.test(url) ? url.re
 /** Words that say what happened in a headline but not what it is about, and so make poor research searches. */
 const NEWS_WORDS = new Set(("a an the of in on at to by for from with and or but as is are was were be been has have had it its this that these those " +
   "after before over under into amid against about new says said say tells told warns warned urges calls call claims claim reports report reported " +
-  "kills killed dies died dead death deaths injured hit hits strikes strike struck amid will would could may might can than more most least least " +
+  "kill kills killed die dies died dead death deaths injured hit hits strikes strike struck amid will would could may might can than more most least least " +
   "first last latest live update updates week weeks day days year years today yesterday tomorrow monday tuesday wednesday thursday friday saturday sunday " +
   "he she they his her their them we our you your who what why how when where which not no yes up down out off just still also only least").split(" "));
 
