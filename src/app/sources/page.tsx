@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { LinkList, OnPage, PageHead, Section } from "@/components/ui";
-import { dataProviders, notConnected, publishers } from "@/content/sources";
+import { dataProviders, notConnected, publishers, sourceStandard } from "@/content/sources";
 import { formatDate, plural } from "@/lib/format";
 import { getAllUsSeries, getExecutiveOrders, getMedicalResearch, getNews, getPreprints, getRecentBills } from "@/lib/public-data";
 import { countriesRetrieved, indicatorData, site } from "@/lib/snapshot";
@@ -26,12 +26,15 @@ export default async function SourcesPage() {
   return (
     <div className="wrap">
       <PageHead title="Sources and methods" intro="Every publisher and data source in use, when each was last read, and what is missing." />
-      <OnPage items={[["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["missing", "Not connected"], ["limits", "Limits"]]} />
+      <OnPage items={[["standard", "Standard"], ["feeds", "Publishers"], ["data", "Data"], ["labels", "Labels"], ["missing", "Not connected"], ["limits", "Limits"]]} />
+      <Section id="standard" title="What a publisher needs to be included" intro={`A reliable publisher can still be wrong, so this is a standard for sources and not a promise about each report. A corrections policy has been read for ${publishers.filter((p) => p.corrections).length} of ${publishers.length} publishers so far. The others stay listed while theirs are looked for.`}>
+        <dl className="terms">{sourceStandard.map(([name, what]) => <div key={name}><dt>{name}</dt><dd>{what}</dd></div>)}</dl>
+      </Section>
       <Section id="feeds" title="Publishers with connected feeds" intro={news.checkedAt ? <>Each feed is read again after 10 minutes, when the site is visited, and by a scheduled job. Most were last read by <Moment iso={news.checkedAt} />.</> : "No feed has responded yet."}>
         <div className="table-wrap folds" tabIndex={0} role="region" aria-label="Publisher feeds">
           <table>
-            <thead><tr><th scope="col">Publisher</th><th scope="col">Based in</th><th scope="col">Type</th><th scope="col">About</th><th scope="col">Status</th></tr></thead>
-            <tbody>{publishers.map((p) => { const s = news.status.filter((x) => x.publisherId === p.id); const up = s.filter((x) => x.ok); const read = up.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort()[0]; const old = s.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort().at(-1); return <tr key={p.id}><th scope="row"><a href={p.home}>{p.name}</a></th><td data-label="Based in:">{p.based}</td><td data-label="Type:">{p.category}</td><td style={{ minWidth: 240 }}>{p.about}{p.terms && <> <a href={p.terms.url}>{p.terms.note}</a>.</>}</td><td data-label="Status:">{up.length ? <>{up.some((x) => x.state === "stale") ? "Showing an older copy" : "Responding"}, {plural(up.reduce((n, x) => n + x.items, 0), "item")}, read <Moment iso={read!} />{up.length < s.length && `. ${s.length - up.length} of ${s.length} feeds not responding`}</> : <>Not responding. {s[0]?.reason}{old && <>. Last read <Moment iso={old} /></>}</>}</td></tr>; })}</tbody>
+            <thead><tr><th scope="col">Publisher</th><th scope="col">Based in</th><th scope="col">Type</th><th scope="col">About</th><th scope="col">Corrections</th><th scope="col">Status</th></tr></thead>
+            <tbody>{publishers.map((p) => { const s = news.status.filter((x) => x.publisherId === p.id); const up = s.filter((x) => x.ok); const read = up.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort()[0]; const old = s.flatMap((x) => (x.fetchedAt ? [x.fetchedAt] : [])).sort().at(-1); return <tr key={p.id}><th scope="row"><a href={p.home}>{p.name}</a></th><td data-label="Based in:">{p.based}</td><td data-label="Type:">{p.category}</td><td style={{ minWidth: 240 }}>{p.about}{p.terms && <> <a href={p.terms.url}>{p.terms.note}</a>.</>}</td><td data-label="Corrections:">{p.corrections ? <a href={p.corrections.url}>{p.corrections.note}</a> : "Policy not read yet"}</td><td data-label="Status:">{up.length ? <>{up.some((x) => x.state === "stale") ? "Showing an older copy" : "Responding"}, {plural(up.reduce((n, x) => n + x.items, 0), "item")}, read <Moment iso={read!} />{up.length < s.length && `. ${s.length - up.length} of ${s.length} feeds not responding`}</> : <>Not responding. {s[0]?.reason}{old && <>. Last read <Moment iso={old} /></>}</>}</td></tr>; })}</tbody>
           </table>
         </div>
         <p className="source">Only headlines, short summaries, dates and links are used. Articles and photographs stay with their publishers. The one exception is NASA, which allows its own photographs to be reused with credit.</p>
@@ -48,7 +51,7 @@ export default async function SourcesPage() {
         <dl className="terms">
           <div><dt>Original reporting</dt><dd>News gathered by a publisher&rsquo;s own journalists.</dd></div><div><dt>Official statement</dt><dd>Released by a government or public body. It is authoritative about that body&rsquo;s position, which can be partial.</dd></div>
           <div><dt>Academic research</dt><dd>Work by researchers. Pages say whether it was peer reviewed.</dd></div><div><dt>Institutional report</dt><dd>Published by an organization such as the World Bank.</dd></div>
-          <div><dt>Opinion</dt><dd>Someone&rsquo;s argument. It is kept apart from reporting on story pages.</dd></div><div><dt>AI-assisted</dt><dd>Drafted with AI from public sources. This applies to explainers, timelines and paper summaries. Nothing is generated while you browse.</dd></div>
+          <div><dt>Opinion</dt><dd>Someone&rsquo;s argument. It is kept apart from reporting on story pages.</dd></div><div><dt>AI-assisted</dt><dd>Drafted with AI from public sources and not reviewed by a subject expert. This applies to explainers, timelines and paper summaries. Each says at the top what has been compared with an original source. Nothing is generated while you browse.</dd></div>
         </dl>
       </Section>
       <Section id="missing" title="Not connected, and why"><dl className="terms">{notConnected.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.why}</dd></div>)}</dl></Section>

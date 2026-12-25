@@ -42,6 +42,14 @@ FRED often refuses Vercel between builds. The site then shows the copy saved at 
 
 Read its terms first. Add it to `src/content/sources.ts` with `terms` set to what they allow, run `npm run check:sources`, and check `/sources`. Do not add a publisher whose terms forbid showing headlines on another site.
 
+It must also meet `sourceStandard` in the same file, which is printed on `/sources`. Set `corrections` once you have read how the publisher handles mistakes, and leave it out until then.
+
+## Checking timelines and explainers
+
+`src/content/checks.ts` lists the timeline events that were compared with an original source. To add one, open the source, find the date and main facts there, and record the source, the day and anything it does not settle in `open`. Wikipedia does not count as an original source. Never add an entry without opening the source, because the page tells readers it was compared.
+
+Facts that go out of date, such as interest rates under "today", need reading again. Update the text and the source together.
+
 ## Correcting Worldview's own text
 
 Fix the text and add an entry to `src/content/corrections.ts` in the same change. It appears on `/corrections`.

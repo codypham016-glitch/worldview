@@ -84,7 +84,7 @@ export const electoralSystem: Timeline = {
       summary:
         "Contested returns from several states leave the winner unclear. A special commission awards the presidency to Rutherford B. Hayes over Samuel Tilden.",
       significance:
-        "The settlement was followed by the withdrawal of federal troops from the South. Congress later passed the Electoral Count Act of 1887 to govern disputes.",
+        "Within two months Hayes ordered federal troops away from the statehouses of South Carolina and Louisiana, which ended federal protection of their Reconstruction governments. Congress later passed the Electoral Count Act of 1887 to govern disputes.",
       wiki: "1876 United States presidential election",
     },
     {

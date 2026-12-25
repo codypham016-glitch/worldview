@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChangeList } from "@/components/changes";
 import { placeOf } from "@/lib/card";
-import { CoverageBar, CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
+import { CoverageBar, CoverageRows, Differ } from "@/components/coverage";
 import { UsChart } from "@/components/data-parts";
 import { Context } from "@/components/front";
 import { SaveButton } from "@/components/keep-buttons";
 import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
+import { Support } from "@/components/support";
 import { Time } from "@/components/time";
 import { Developing, LinkList, Section, SourceCount, WikiText } from "@/components/ui";
 import { getHub } from "@/content/hubs";
@@ -58,6 +59,7 @@ export default async function Story({ params }: Params) {
   const compared = compareCoverage(story);
   const ids = new Set(story.articles.map((a) => a.id));
   const changes = desk.news.changes.filter((c) => ids.has(c.articleId));
+  const readAt = Object.fromEntries(reports.map((a) => [a.publisherId, desk.news.status.flatMap((x) => (x.publisherId === a.publisherId && x.fetchedAt ? [x.fetchedAt] : [])).sort()[0]]));
   const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
 
   return (
@@ -83,10 +85,11 @@ export default async function Story({ params }: Params) {
         <div>
           {oldestFirst.length > 0 && (
             <Section id="coverage" title={reports.length > 1 ? "The news, newsroom by newsroom" : "The news"}>
+              <Support articles={reports} compared={compared} readAt={readAt} />
               <CoverageBar reports={compared.reports} />
               <CoverageRows articles={oldestFirst.slice(0, 8)} summaries comparison={compared} />
               {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
-              <p className="source">Based on {plural(oldestFirst.length, "report")}.{compared.independent < compared.publishers && ` ${independence(compared)}`}{oneCountry(compared)}</p>
+              <p className="source"><Link href="/how-it-works#compare">How reports are counted</Link></p>
             </Section>
           )}
           {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}

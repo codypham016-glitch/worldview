@@ -7,6 +7,7 @@ import { SaveButton } from "@/components/keep-buttons";
 import { Picture } from "@/components/media";
 import { Aside, ImageCreditsLink, LinkList, OnPage, PageHead, ProfileGrid, Section, timelineLink } from "@/components/ui";
 import { TimelineExplorer } from "@/components/timeline-explorer";
+import { checkOf } from "@/content/checks";
 import { explainers } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
 import { getProfile } from "@/content/profiles";
@@ -44,11 +45,13 @@ export default async function Topic({ params }: Params) {
   const main = turning.find((e) => eventImage(e)) ?? turning[0]!;
   const image = imageFor(t.wiki) ?? turning.map(eventImage).find(Boolean);
   const article = articleFor(t.wiki);
+  const checked = t.events.flatMap((e) => checkOf(t.slug, e.slug) ?? []);
   const guide = explainers.find((x) => x.timeline === t.slug);
   return (
     <div className="wrap">
       <PageHead title={t.title} intro={<><strong style={{ display: "block", marginBottom: "var(--sp-8)", fontWeight: 600 }}>{questionFor(t)}</strong>{t.summary}</>} crumbs={[["Timelines", "/history"], [hub.name, `/explore/${hub.slug}`]]}
         actions={<SaveButton item={{ key: `timeline:${t.slug}`, href: `/history/${t.slug}`, title: t.title, type: "Timeline" }} />}
+        updated={`AI-assisted. Not reviewed by a subject expert. ${checked.length} of ${t.events.length} events compared with an original source.`}
         art={<Picture image={image} alt={image?.caption ?? t.title} hub={t.hub} caption priority />} />
       <HistoryLine points={pointsOf(t, 5)} now={<a href="#today">Where things stand</a>} />
       <div style={{ height: 40 }} />
@@ -77,10 +80,10 @@ export default async function Topic({ params }: Params) {
         <h2 id="consequences" style={{ marginTop: 0 }}>Long-term consequences</h2><p>{t.consequences}</p>
         <h2 id="today">The situation today</h2><p>{t.today}</p>
         <h2>How it may develop</h2><p>{t.next}</p>
-        <p className="attribution">AI-assisted. Not reviewed by a subject expert.</p>
+        <p className="attribution">AI-assisted. {t.sources ? "Some current facts in these passages were compared with the sources below. The rest has" : "These overview passages have"} not been compared with original sources line by line. Each event above says what was checked.</p>
       </div>
       <Section reference id="sources" title="Sources and further reading">
-        <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map(t.events.flatMap((e) => e.sources ?? []).map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />
+        <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map([...(t.sources ?? []), ...checked.flatMap((c) => [c.source, ...(c.also ?? [])]), ...t.events.flatMap((e) => e.sources ?? [])].map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />
       </Section>
     </div>
   );

@@ -56,5 +56,7 @@ export interface Timeline {
   /** Subtopic slugs, unique within their hub. */
   subtopics: string[];
   related: string[];
+  /** Sources for the overview passages, such as a figure under "today". */
+  sources?: SourceRef[];
   events: TimelineEvent[];
 }

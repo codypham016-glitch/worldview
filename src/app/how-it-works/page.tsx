@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Moment } from "@/components/time";
 import { LinkList, OnPage, PageHead, Section } from "@/components/ui";
+import { checks } from "@/content/checks";
+import { allEvents } from "@/content/timelines";
 import { formatDate } from "@/lib/format";
 import { getNews } from "@/lib/public-data";
 import { countriesRetrieved } from "@/lib/snapshot";
@@ -36,14 +38,17 @@ export default async function HowItWorks() {
         <p>The comparison reads only the headline and short summary in each publisher&rsquo;s feed. Fixed rules on wording label what a headline puts first, such as a death toll, an accusation or a question. The label appears only when headlines differ, and it can be wrong. When publishers give different numbers of people killed or injured, each number is shown with its publisher and time. Worldview does not say which is right.</p>
         <p>If each higher number comes from a later report, the page says so, because the count may simply have risen. If not, time alone does not explain the difference.</p>
         <p>Reports that credit the same news agency, or whose text is nearly identical, count as one report and not as separate confirmation. An agency story that a publisher does not credit in its feed can still be missed. &ldquo;2 independent sources&rdquo; means that no two of them credit the same agency or carry the same text in their feeds.</p>
-        <p>&ldquo;Based on 2 reports&rdquo; is a count, not a check. Nobody at Worldview has verified them, so open the originals before relying on a detail. A single report is best treated as preliminary. Many reports do not make a claim more reliable when they share a source.</p>
+        <p>Each story page says first what stands behind it: how many separate reports, whether they share one source, when the first appeared and when the feeds were last checked. &ldquo;2 separate reports&rdquo; is a count, not a check. Nobody at Worldview has verified them, so open the originals before relying on a detail. A single report is best treated as preliminary. Many reports do not make a claim more reliable when they share a source.</p>
         <h2 id="pictures">How pictures are chosen</h2>
         <p>A news story shows a photograph only when the publisher released it with that report and lets others reuse it. Today only NASA does. Every other story shows its country from orbit, made from NASA’s Blue Marble and not a picture of the event, a drawing of its subject, or no picture at all, because an archive photo beside current news can mislead. Subject, history and profile pages use licensed pictures from Wikimedia Commons, each with its credit.</p>
         <h2 id="history">History, profiles and data</h2>
-        <p>Background on people, countries and events comes from Wikipedia. Each passage links to the exact version that was read. Timelines, explainers and paper summaries were drafted with AI assistance from public sources, and have not been reviewed by subject experts. Check the linked sources before relying on a detail.</p>
+        <p>Background on people, countries and events comes from Wikipedia. Each passage links to the exact version that was read. Timelines, explainers and paper summaries were drafted with AI assistance from public sources, and have not been reviewed by subject experts.</p>
+        <h3>What has been checked</h3>
+        <p>{Object.keys(checks).length} of {allEvents.length} timeline events have been compared with an original source, such as a court opinion, a central bank statement or the paper itself. AI made the comparison, reading the source and looking for the date and main facts. Each event names the source, the day, and anything the source did not settle. An event that has not been compared says so. A comparison catches wrong dates and figures. It does not replace an expert, so open the source before relying on a detail.</p>
+        <p>Mistakes found this way are fixed and <Link href="/corrections">listed</Link>. Publishers must meet <Link href="/sources#standard">a standard</Link> to be included.</p>
         <p>Charts show figures as the source published them. Missing years are left out, never estimated. Each chart has a table with its exact values.</p>
         <p>Polling averages are not shown. If they are added, each poll will name its pollster, field dates and sample size.</p>
-        <p>Explainers, papers and timelines are meant for readers new to a subject. A single new study is evidence, not a settled answer, and preprints have not been peer reviewed. The history timelines begin with the five launch subjects and are not a complete history of the world. The AI model directory is maintained by hand and favors models that changed what was possible. It is not a ranking.</p>
+        <p>Explainers, papers and timelines are meant for readers new to a subject. A single new study is evidence, not a settled answer, and preprints have not been peer reviewed. The history timelines begin with the five launch subjects and are not a complete history of the world. The AI model directory is maintained by hand and favors models that changed what was possible. It is not a ranking. Each entry links to the developer&rsquo;s own paper or announcement, so its claims are the developer&rsquo;s.</p>
         <h2 id="countries">Countries, maps and elections</h2>
         <p>&ldquo;Most covered this week&rdquo; counts the stories that name each country over seven days, from connected publishers and Current Events entries. English-language publishers cover some places far more than others, so it measures attention and not importance. A quiet country page says more about the sources than about the country.</p>
         <p>Country background is the first sentences of the Wikipedia articles it links to, as they stood on {formatDate(countriesRetrieved)}. Leaders were read on the same day, and can change at any time. Group memberships are checked by hand and cover the UN and 12 major groups.</p>
@@ -55,7 +60,7 @@ export default async function HowItWorks() {
         <p>If a feed stops answering, its earlier headlines stay available with their original times. News that was last read more than three hours ago carries a notice.</p>
         <p>A changed figure is often an update and not an error. Publishers also try several headlines, so a new one does not mean the first was wrong. Changes to punctuation or capital letters are left out.</p>
         <h2 id="privacy">What you save and follow</h2>
-        <p>Your list stays in this browser and is never sent to Worldview. It will not appear on your other devices, and there is no account.</p>
+        <p>Your list is stored in this browser, not on a Worldview account. To show the latest stories, the Following page asks Worldview for each item on the list. Worldview does not save those requests, though its hosting service may log them as it does any page visit. The list will not appear on your other devices.</p>
       </div>
       <Section title="More"><LinkList items={[{ href: "/sources", title: "Sources and methods", note: "Every publisher and data source, with its status now" }, { href: "/corrections", title: "Corrections and changes" }]} /></Section>
     </div>
