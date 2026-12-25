@@ -62,7 +62,7 @@ export default async function CountryPage({ params }: Params) {
     <div className="wrap">
       <PageHead title={c.name} intro={c.overview?.description ? [c.overview.description, c.capital[0] ? `Capital: ${listOf(c.capital)}` : ""].filter(Boolean).map((x) => x.replace(/\.?$/, ".")).join(" ") : undefined} crumbs={[["Countries", "/map"], [c.region, "/map#countries"]]}
         actions={<><FollowButton item={{ kind: "country", id: c.iso3, title: c.name, href }} /><SaveButton item={{ key: `country:${c.iso3}`, href, title: c.name, type: "Country profile" }} /></>}
-        art={<Picture alt="" country={c.iso3} ratio="8 / 5" priority />}
+        art={<Picture alt="" country={c.iso3} ratio="3 / 2" wide sizes="100vw" priority />}
         updated={desk.eventsAt && <Updated iso={desk.eventsAt} />} />
       <OnPage items={[["facts", "Key facts"], ["issues", "Ongoing issues"], ["statistics", "Statistics"], ["news", "News"], ["government", "Government"], ["background", "Background"], ["related", "Related countries"]]} />
 

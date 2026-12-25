@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Picture } from "@/components/media";
+import { Ages } from "@/components/ages";
+import { isDrawing, Picture } from "@/components/media";
 import { TimelineExplorer } from "@/components/timeline-explorer";
 import { PageHead, Section } from "@/components/ui";
 import { getIndicator } from "@/content/indicators";
@@ -29,27 +30,16 @@ export default function History() {
     const i = getIndicator(slug)!, s = seriesFor(i.code, "WLD"), a = s.find(([y]) => y === 1990), b = latestOf(s);
     return a && b ? [{ i, a: a[1], b: b[1], year: b[0] }] : [];
   });
+  // Photographs only: flags, seals and drawings do not sit well beside them. Every timeline is on the scale above.
+  const order = ["space-exploration", "cold-war", "artificial-intelligence", "european-union", "us-electoral-system"];
+  const pictured = order.flatMap((slug) => timelines.find((t) => t.slug === slug) ?? []).flatMap((t) => {
+    const image = [imageFor(t.wiki), ...t.events.filter((e) => e.turning).map(eventImage)].find((i) => i && !isDrawing(i) && i.width >= 600 && i !== eventImage(lead));
+    return image ? [{ t, image }] : [];
+  });
   return (
     <div className="wrap">
       <PageHead title="Timelines" intro={`${plural(timelines.length, "timeline")} and ${plural(allEvents.length, "event")} that explain how the present came about.`} />
-      <Section id="topics" title="Start with a question">
-        <ul className="grid cols-2">
-          {timelines.map((t) => {
-            const pictured = imageFor(t.wiki) ?? t.events.filter((e) => e.turning).map(eventImage).find(Boolean);
-            return (
-              <li key={t.slug} className="topic-row">
-                <Picture image={pictured} alt="" hub={t.hub} sizes="112px" quiet />
-                <div>
-                  <h3 className="headline"><Link href={`/history/${t.slug}`}>{questionFor(t)}</Link></h3>
-                  <p><span style={{ color: "var(--text)" }}>{t.title}</span>, <span className="span">{t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}, {plural(t.events.length, "event")}</span></p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for these images</Link></p>
-      </Section>
-
+      <Ages timelines={timelines} today={today} />
       <Section title="Around this date in history">
         <article className={`lead-story${image ? " has-art" : ""}`}>
           <div>
@@ -60,6 +50,19 @@ export default function History() {
           </div>
           {image && <Picture image={image} alt={image.caption ?? lead.title} hub={lead.timeline.hub} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 500px" />}
         </article>
+      </Section>
+
+      <Section id="topics" title="Start with a question">
+        <div className="gallery">
+          {pictured.map(({ t, image }, n) => (
+            <article key={t.slug}>
+              <Picture image={image} alt="" hub={t.hub} sizes={n ? "(max-width: 760px) 50vw, 400px" : "(max-width: 760px) 100vw, 700px"} quiet />
+              <h3 className="headline"><Link href={`/history/${t.slug}`}>{questionFor(t)}</Link></h3>
+              <p>{t.title}, {t.events[0]!.date.slice(0, 4)} to {t.events.at(-1)!.date.slice(0, 4)}</p>
+            </article>
+          ))}
+        </div>
+        <p className="credit" style={{ marginTop: "var(--sp-24)" }}><Link href="/sources/images">Credits for these images</Link></p>
       </Section>
 
       <Section id="then" title="The world then and now" more={{ href: "/history/then-and-now", label: "Choose a country and two years" }}>

@@ -100,7 +100,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
       {desk.news.state !== "fresh" && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title={desk.news.checkedAt ? "This news may be out of date." : "Publishers’ feeds are not available."}>{desk.news.checkedAt ? <>Most publishers were last read <Moment iso={desk.news.checkedAt} />. Newer reports may be missing.</> : "Only entries from Wikipedia’s Current Events portal are listed for now."}</Notice></div>}
       {desk.eventsIncomplete && <div style={{ marginBottom: "var(--sp-32)" }}><Notice title="Some days are missing.">Part of the past four weeks could not be read. Reason: {desk.eventsIncomplete.replace(/\.$/, "")}.</Notice></div>}
 
-      <div className="filter-bar">
+      <div className="ocean filter-bar">
       <nav aria-label="Subjects"><ul className="chips">
         {[["", "All"], ...hubs.map((h) => [h.slug, h.name]), ["other", "Other"]].map(([slug, label]) => <li key={slug}><Link className="chip" href={subjectLink(slug!)} aria-current={f.subject === slug ? "true" : undefined}>{label}</Link></li>)}
       </ul></nav>
