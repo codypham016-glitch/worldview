@@ -107,7 +107,7 @@ export default async function Story({ params }: Params) {
           )}
           <StoryTimeline points={points} more={wider && !wider.broad ? { href: `/developing/${encodeURIComponent(wider.slug)}`, label: "The longer story" } : undefined} />
           <Evidence title={lead.title} series={series} chart={chartFor(lead.title, countriesIn(lead.title))} papers={papersFor(lead.title)} reviews={reviews} history={history} />
-          {cited.length > 0 && <Section title="Related entries with citations" intro="Written by Wikipedia volunteers."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
+          {cited.length > 0 && <Section reference title="Related entries with citations" intro="Written by Wikipedia volunteers."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
           {opinion.length > 0 && (
             <Section title="Opinion" intro={reports.length ? undefined : "An argument by its author. No news report is grouped with it."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
