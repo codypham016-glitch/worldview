@@ -114,7 +114,7 @@ export function ModelTable({ models = allModels }: { models?: AiModel[] }) {
   );
 }
 
-export function PaperCard({ paper, full, heading: H = "h3" }: { paper: Paper; full?: boolean; heading?: "h2" | "h3" }) {
+export function PaperCard({ paper, full, heading: H = "h3" }: { paper: Paper; full?: boolean; heading?: "h2" | "h3" | "h4" }) {
   return (
     <article className="story" id={full ? paper.slug : undefined} style={{ scrollMarginTop: 130 }}>
       <H className="headline">{full ? <a href={paper.url}>{paper.title}</a> : <Link href={`/research/papers#${paper.slug}`}>{paper.title}</Link>}</H>

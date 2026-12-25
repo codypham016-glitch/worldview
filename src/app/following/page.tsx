@@ -15,7 +15,7 @@ export default async function Following() {
   return (
     <div className="wrap">
       <SectionTabs of="Kept" current="/following" />
-      <PageHead title="Following" intro="New reports on what you choose. Kept in this browser only." />
+      <PageHead title="Your briefing" intro="New reports on the stories, topics and countries you follow. Your list is kept in this browser only." />
       <FollowingFeed suggestions={[
         ...hubs.map((h) => ({ kind: "hub" as const, id: h.slug, title: h.name, href: `/explore/${h.slug}` })),
         ...["USA", "CHN", "IND", "GBR", "UKR", "JPN"].flatMap((iso) => { const c = getCountry(iso); return c ? [{ kind: "country" as const, id: iso, title: c.name, href: `/country/${iso.toLowerCase()}` }] : []; }),

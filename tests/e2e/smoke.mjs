@@ -129,6 +129,13 @@ async function flows() {
     await check("following shows reports", async (page) => {
       await page.goto(`${BASE}/following`); await page.getByRole("button", { name: "World", exact: true }).click();
       await page.getByRole("button", { name: /Unfollow/ }).waitFor(); await page.getByText("Checking for reports").waitFor({ state: "detached" });
+      await page.getByText("You follow World").first().waitFor();
+    });
+    await check("a story opens its briefing and can be followed", async (page) => {
+      const live = await (await fetch(`${BASE}/live`)).text(), href = live.match(/href="(\/story\/[^"#]+)"/)?.[1]; expect(href, "no story on the live page");
+      await page.goto(BASE + href); const part = page.locator(".folds-list details").first();
+      if (await part.count()) { await part.locator("summary").click(); expect(await part.evaluate((d) => d.open), "the briefing did not open"); }
+      await page.getByRole("button", { name: /^Follow / }).click(); await page.goto(`${BASE}/following`); await page.getByRole("heading", { name: "Stories" }).first().waitFor();
     });
     await check("topics menu opens a subject and closes with Escape", async (page) => {
       await page.goto(BASE); const btn = page.getByRole("button", { name: "Topics" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");

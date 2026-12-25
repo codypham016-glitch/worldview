@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChangeList } from "@/components/changes";
+import { StoryBriefing } from "@/components/briefing";
 import { placeOf } from "@/lib/card";
-import { CoverageBar, CoverageRows, Differ, independence, oneCountry } from "@/components/coverage";
-import { UsChart } from "@/components/data-parts";
-import { Context } from "@/components/front";
-import { SaveButton } from "@/components/keep-buttons";
-import { Connections, StoryHistory, StoryTop } from "@/components/story-parts";
+import { CompareTable, CoverageBar, CoverageRows, independence, oneCountry } from "@/components/coverage";
+import { Evidence } from "@/components/evidence";
+import { FollowButton, SaveButton } from "@/components/keep-buttons";
+import { Connections, StoryTop } from "@/components/story-parts";
+import { StoryTimeline } from "@/components/story-timeline";
 import { Time } from "@/components/time";
-import { Developing, LinkList, Section, SourceCount, WikiText } from "@/components/ui";
+import { Developing, LinkList, Section, SourceCount } from "@/components/ui";
 import { getHub } from "@/content/hubs";
 import { getUsIndicator } from "@/content/indicators";
+import { briefingOf } from "@/lib/briefing";
 import { compareCoverage, oneEach } from "@/lib/compare";
+import { chartFor, conditionIn, papersFor } from "@/lib/evidence";
+import { countriesIn } from "@/lib/classify";
 import { plural } from "@/lib/format";
 import { headlineOf } from "@/lib/front";
+import { getReviewsOn } from "@/lib/public-data";
 import { matchText } from "@/lib/search";
-import { articleFor, site } from "@/lib/snapshot";
-import { clusterCard, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, seriesInNews, timelinesFor } from "@/lib/stories";
+import { articleFor } from "@/lib/snapshot";
+import { storyTimeline } from "@/lib/story-timeline";
+import { clusterCard, contextFor, continues, eventHref, eventText, explainersFor, getDesk, historyOf, profilesFor, relatedDeveloping, reportsOn, seriesInNews, timelinesFor } from "@/lib/stories";
 
 export const revalidate = 600;
 type Params = { params: Promise<{ id: string }> };
@@ -58,7 +63,14 @@ export default async function Story({ params }: Params) {
   const compared = compareCoverage(story);
   const ids = new Set(story.articles.map((a) => a.id));
   const changes = desk.news.changes.filter((c) => ids.has(c.articleId));
+  // Entries of the longer story when there is one, and otherwise only entries that tell of this same event.
+  const entries = wider && !wider.broad ? wider.events : desk.events.filter((e) => reportsOn([story], [e]).length > 0);
+  const same = entries.filter((e) => reportsOn([story], [e]).length > 0).slice(0, 1);
+  const points = storyTimeline(story, changes, entries);
+  const condition = conditionIn(lead.title);
+  const reviews = condition ? { condition, result: await getReviewsOn(condition) } : undefined;
   const oldestFirst = [...reports, ...more].sort((a, b) => a.published.localeCompare(b.published));
+  const follow = wider && !wider.broad ? { kind: "story" as const, id: wider.slug, title: wider.label, href: `/developing/${encodeURIComponent(wider.slug)}` } : { kind: "report" as const, id: story.id, title: lead.title, href: `/story/${story.id}` };
 
   return (
     <div className="wrap">
@@ -73,29 +85,26 @@ export default async function Story({ params }: Params) {
         flags={<>
           {note && <span>{note}.</span>}
           {lead.category !== "Original reporting" && <span>{lead.category}</span>}
-          {changes.some((c) => c.kind === "correction") && <a href="#changes">Corrected by its publisher</a>}
+          {changes.some((c) => c.kind === "correction") && <a href="#timeline">Corrected by its publisher</a>}
           {wider && <span className="flag"><Developing /><Link href={`/developing/${encodeURIComponent(wider.slug)}`}>{wider.label}</Link></span>}
         </>}
-        actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
+        actions={<><a className="btn" href={lead.url}>Read the {lead.category === "Opinion" ? "opinion piece" : "report"} at {lead.publisher}</a><FollowButton item={follow} /><SaveButton item={{ key: `story:${story.id}`, href: lead.url, title: lead.title, type: `Report from ${lead.publisher}` }} /></>}
         picture={{ image: card!.image, alt: card!.image?.caption ?? "", hub: card!.hubs[0], country: placeOf(lead.title, countries) }}
       />
       <div className="split blocks">
         <div>
+          <StoryBriefing briefing={briefingOf(story)} context={context} entries={same} subject={subject} differ={compared.differ} scale={series && { text: series.why, name: series.name }} />
           {oldestFirst.length > 0 && (
-            <Section id="coverage" title={reports.length > 1 ? "The news, newsroom by newsroom" : "The news"}>
+            <Section id="coverage" title={reports.length > 1 ? "Coverage compared" : "Coverage"}>
               <CoverageBar reports={compared.reports} />
-              <CoverageRows articles={oldestFirst.slice(0, 8)} summaries comparison={compared} />
-              {oldestFirst.length > 8 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(oldestFirst.length - 8, "later report")}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={oldestFirst.slice(8)} summaries /></div></details>}
+              {reports.length > 1 ? <CompareTable story={story} comparison={compared} /> : <CoverageRows articles={reports} />}
+              {more.length > 0 && <details style={{ marginTop: "var(--sp-16)" }}><summary>{plural(more.length, "earlier report")} from {reports.length > 1 ? "these newsrooms" : "this newsroom"}</summary><div style={{ marginTop: "var(--sp-16)" }}><CoverageRows articles={more} /></div></details>}
               <p className="source">Based on {plural(oldestFirst.length, "report")}.{compared.independent < compared.publishers && ` ${independence(compared)}`}{oneCountry(compared)}</p>
             </Section>
           )}
-          {compared.differ.length > 0 && <Section id="differ" title="Where reports differ"><Differ items={compared.differ} /></Section>}
-          {context && <Section id="why" title={context.title}><Context context={context} plain /></Section>}
-          <StoryHistory timeline={history} title={lead.title} />
-          {series && <Section id="data" title="The figures behind it" more={{ href: `/economy#${series.slug}`, label: "All US measures" }}><UsChart indicator={series} /></Section>}
-          {subject && <Section id="background" title={`Background: ${subject.name}`} more={{ href: `/profiles/${subject.slug}`, label: "Full profile" }}><WikiText article={articleFor(subject.wiki)!} paragraphs={1} retrieved={site.retrieved} /></Section>}
+          <StoryTimeline points={points} more={wider && !wider.broad ? { href: `/developing/${encodeURIComponent(wider.slug)}`, label: "The longer story" } : undefined} />
+          <Evidence title={lead.title} series={series} chart={chartFor(lead.title, countriesIn(lead.title))} papers={papersFor(lead.title)} reviews={reviews} history={history} />
           {cited.length > 0 && <Section title="Related entries with citations" intro="Written by Wikipedia volunteers."><LinkList items={cited.map((e) => ({ href: eventHref(e), title: e.text }))} /></Section>}
-          {changes.length > 0 && <Section id="changes" title="What has changed"><ChangeList changes={changes} /></Section>}
           {opinion.length > 0 && (
             <Section title="Opinion" intro={reports.length ? undefined : "An argument by its author. No news report is grouped with it."}>
               <CoverageRows articles={opinion} summaries={!reports.length} />
