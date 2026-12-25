@@ -82,7 +82,7 @@ export default async function DevelopingPage({ params }: Params) {
             <EntryList events={events} />
           </Section>
           <StoryHistory timeline={timeline} title={title} />
-          <Section id="coverage" title="Original sources">
+          <Section reference id="coverage" title="Original sources">
             <CoverageTable rows={publishers} caption={`${plural(reports, "report")} from ${plural(publishers.length, "publisher")}`} />
           </Section>
           {!background && <Notice title="No background article could be loaded.">Wikipedia did not return one just now. <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(article)}`}>Look for it on Wikipedia</a></Notice>}

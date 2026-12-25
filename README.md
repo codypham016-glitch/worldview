@@ -52,14 +52,17 @@ Refresh the snapshots about once a month. Leaders change, and pages show the sna
 
 ## Design
 
+The rules for type, color, pictures and the order of a page are in [DESIGN.md](DESIGN.md). Read it before changing how a page looks.
+
 Colors, type sizes and spacing are variables at the top of `src/app/globals.css`, once for the dark theme and once for the light one. Change them there and every page follows.
 
 - Source Serif 4 is for headlines and figures. IBM Plex Sans is for everything else.
 - The site is white paper and deep ocean. The `.ocean` colors stand behind the header, the opening of every page and the footer, in both themes. `.mist` is the pale ground for figures.
 - `--sun` yellow is the one bold color. It marks a place on a map, the coverage comparison, the main button and the current page in the menu. Chart colors `--c1` to `--c5` are for charts only.
+- Up to four stories take turns at the top of the homepage, each from a different country (`src/components/rotator.tsx`). They stop for a reader who chooses, pauses or asks for less motion.
 - The line at the top of the homepage is `mastheadLine` in `src/content/masthead.ts`.
 - Explanations of method go on `/how-it-works`, not beside each story.
-- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows its country from orbit, or type alone. The satellite pictures in `public/earth` are drawn by `scripts/build-maps.ts` from NASA's Blue Marble.
+- A news story shows a photograph only when its publisher released it with that report. Otherwise it shows its country from orbit, or type alone. The row of top stories on the homepage is always type alone, because neighbors often share a country and the same picture would repeat. Tiles on `/live` always have a picture, with the drawing of the subject as the last resort. The satellite pictures in `public/earth` are drawn by `scripts/build-maps.ts` from NASA's Blue Marble.
 - Subject labels come from `confidentHubs` in `src/lib/classify.ts`. When the words do not settle a subject, the label is "Other".
 - `src/lib/front.ts` keeps an event from appearing twice on the homepage and names earlier counts of the dead.
 - The coverage bar counts newsrooms by the country they are based in. It never rates their politics.

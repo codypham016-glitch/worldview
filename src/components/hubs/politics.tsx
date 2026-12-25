@@ -22,7 +22,7 @@ export async function PoliticsHub(props: HubProps) {
         <HubHead hub={hub} desk={desk} top={calendar.ok} art={calendar.ok
           ? <section><h2 className="aside-title">Next national elections</h2><ElectionCalendar limit={5} compact /></section>
           : undefined} />
-        <OnPage items={[["now", "Now"], ["elections", "Elections"], ["tracker", "US government"], ["economy", "Economy"], ["history", "History"], ["people", "People"], ["topics", "Topics"], ["research", "Research"]]} />
+        <OnPage items={[["now", "Now"], ["elections", "Elections"], ["tracker", "US government"], ["economy", "Economy"], ["history", "History"], ["issues", "Questions"], ["research", "Research"], ["people", "People"], ["topics", "Topics"]]} />
         <LeadNews {...props} />
 
         <Section id="elections" title="Election center" more={{ href: "/elections", label: "Full results and calendar" }}>
@@ -58,7 +58,9 @@ export async function PoliticsHub(props: HubProps) {
       <HubHistory hub={hub} desk={desk} main="us-electoral-system" />
 
       <div className="wrap">
-        <Section id="people" title="Who holds power" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
+        <Issues hub={hub} desk={desk} />
+        <Reading hub={hub} />
+        <Section reference id="people" title="Who holds power" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
           <PeopleGroups groups={[
             { title: "US executive branch", items: by("donald-trump", "jd-vance", "us-department-of-state") },
             { title: "Congress and the courts", items: by("united-states-congress", "supreme-court-of-the-united-states", "federal-election-commission") },
@@ -68,9 +70,7 @@ export async function PoliticsHub(props: HubProps) {
           ]} />
           <ImageCreditsLink />
         </Section>
-        <Issues hub={hub} desk={desk} />
         <Topics hub={hub} />
-        <Reading hub={hub} />
         <References hub={hub} />
       </div>
     </>

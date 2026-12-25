@@ -45,7 +45,7 @@ export default async function Economy() {
           ))}
         </>
       )}
-      <Section title="Keep reading">
+      <Section reference title="Keep reading">
         <Columns at="minmax(0, 7fr) minmax(0, 5fr)">
           <LinkList items={[{ href: "/research/explainers/federal-reserve", title: "Understanding the Federal Reserve", note: "What it does, and why its decisions reach the whole world" }, ...(history ? [{ href: `/history/${history.slug}`, title: history.title, note: history.summary }] : []), { href: "/research/data/gdp", title: "Compare GDP across countries", note: "World Bank figures for every country" }]} />
           <div><h3 className="column-title">Not charted here</h3><LinkList items={[{ href: "https://www.sca.isr.umich.edu/", title: "Consumer confidence", note: "The University of Michigan survey is copyrighted, so it is linked and not copied" }]} /></div>

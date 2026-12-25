@@ -20,7 +20,7 @@ export function Context({ context, plain, short }: { context: StoryContext; shor
 }
 
 /** The one story a page opens with. Beside it stands the publisher's own photograph of the event, or the place from orbit. */
-export function LeadStory({ card, heading: H = "h2", context, compare, top, marker }: { card: CardData; heading?: "h2" | "h3";
+export function LeadStory({ card, heading: H = "h2", context, compare, top, marker, priority = true }: { priority?: boolean; card: CardData; heading?: "h2" | "h3";
   /** The homepage lead, set larger than anything else on the site, with what stands above its headline. */
   top?: ReactNode; marker?: ReactNode; context?: StoryContext; compare?: { href: string; sources: number } }) {
   const place = placeOf(card.title, card.countries), art = card.image || place, front = top !== undefined;
@@ -36,7 +36,7 @@ export function LeadStory({ card, heading: H = "h2", context, compare, top, mark
         {compare && <p className="actions"><a className="btn" href={compare.href}>Compare {compare.sources} sources</a></p>}
         {context && <Context context={context} short={front} />}
       </div>
-      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 860px) 100vw, 800px" />}
+      {art && <Picture image={card.image} alt={card.image?.caption ?? ""} country={place} caption priority={priority} ratio={card.image ? "3 / 2" : "8 / 5"} sizes="(max-width: 860px) 100vw, 800px" />}
     </article>
   );
 }

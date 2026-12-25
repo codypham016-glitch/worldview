@@ -72,14 +72,14 @@ export default async function Topic({ params }: Params) {
           <ul className="list">{turning.filter((e) => e !== main).slice(0, 5).map((e) => <li key={e.slug}><Turn e={e} t={t} /></li>)}</ul>
         </Columns>
       </Section>
-      <Section id="people" title="Important people and institutions"><ProfileGrid items={t.profiles.flatMap((s) => getProfile(s) ?? [])} /><ImageCreditsLink /></Section>
+      <Section reference id="people" title="Important people and institutions"><ProfileGrid items={t.profiles.flatMap((s) => getProfile(s) ?? [])} /><ImageCreditsLink /></Section>
       <div className="prose" style={{ paddingBottom: "var(--space)" }}>
         <h2 id="consequences" style={{ marginTop: 0 }}>Long-term consequences</h2><p>{t.consequences}</p>
         <h2 id="today">The situation today</h2><p>{t.today}</p>
         <h2>How it may develop</h2><p>{t.next}</p>
         <p className="attribution">AI-assisted. Not reviewed by a subject expert.</p>
       </div>
-      <Section id="sources" title="Sources and further reading">
+      <Section reference id="sources" title="Sources and further reading">
         <LinkList items={[...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: `Reference work, revision read on ${formatDate(site.retrieved)}` }] : []), ...[...new Map(t.events.flatMap((e) => e.sources ?? []).map((s) => [s.url, s])).values()].map((s) => ({ href: s.url, title: s.title, note: s.category }))]} />
       </Section>
     </div>

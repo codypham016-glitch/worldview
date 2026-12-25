@@ -59,8 +59,8 @@ export default async function ExplainerPage({ params }: Params) {
         </aside>
       </div>
       <div style={{ height: "var(--space)" }} />
-      {people.length > 0 && <Section title="People and institutions in this explainer"><ProfileGrid items={people} /><ImageCreditsLink /></Section>}
-      <Section title="Sources"><Sources items={x.sources} /></Section>
+      {people.length > 0 && <Section reference title="People and institutions in this explainer"><ProfileGrid items={people} /><ImageCreditsLink /></Section>}
+      <Section reference title="Sources"><Sources items={x.sources} /></Section>
     </div>
   );
 }

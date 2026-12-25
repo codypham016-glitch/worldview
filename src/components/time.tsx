@@ -19,23 +19,17 @@ export function Time({ iso, prefix = "" }: { iso: string; prefix?: string }) {
   return <time dateTime={iso} title={exact}>{prefix}{relative}</time>;
 }
 
-/** The exact moment, in the reader's time zone. `clock` leaves the day out when it is today. */
-export function Moment({ iso, clock }: { iso: string; clock?: boolean }) {
+/** The exact moment, in the reader's time zone. */
+export function Moment({ iso }: { iso: string }) {
   const ready = useLocal();
   const d = new Date(iso);
-  return <time dateTime={iso}>{!ready ? formatDateTime(iso) : clock && localDay(d) === localDay(new Date()) ? localClock(d) : local(iso)}</time>;
+  return <time dateTime={iso}>{!ready ? formatDateTime(iso) : local(iso)}</time>;
 }
 
 /** The same without the year, for a line that says when a page was updated. */
 export function Updated({ iso }: { iso: string }) {
   const ready = useLocal(), d = new Date(iso);
   return <>Updated <time dateTime={iso}>{(ready ? local(iso) : formatDateTime(iso)).replace(/ \d{4},/, d.getUTCFullYear() === new Date().getUTCFullYear() ? "," : "$&")}</time></>;
-}
-
-/** Today's date where the reader is. */
-export function Today({ iso }: { iso: string }) {
-  const ready = useLocal();
-  return <time dateTime={iso} suppressHydrationWarning>{ready ? localDay(new Date()) : formatDate(iso)}</time>;
 }
 
 /** Says when figures were read, and whether they are a stored copy standing in for a source that did not answer. */

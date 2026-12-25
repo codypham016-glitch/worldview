@@ -141,6 +141,20 @@ async function flows() {
       await page.goto(BASE); const btn = page.getByRole("button", { name: "Topics" }); await btn.click(); await page.keyboard.press("Escape"); expect((await btn.getAttribute("aria-expanded")) === "false", "menu stayed open");
       await btn.click(); await page.locator("#site-topics").getByRole("link", { name: "Science" }).click(); await page.waitForURL("**/explore/science");
     });
+    await check("top stories take turns, and wait when asked", async (page) => {
+      await page.goto(BASE);
+      const slides = page.locator(".slide");
+      if ((await slides.count()) < 2) return;
+      const on = () => slides.evaluateAll((all) => all.findIndex((s) => s.dataset.on === "true"));
+      // The checks ask for less motion, so there is nothing to pause until that is lifted.
+      expect((await page.getByRole("button", { name: "Pause the rotation" }).count()) === 0, "stories rotate for readers who asked for less motion");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.getByRole("button", { name: "Pause the rotation" }).click();
+      await page.getByRole("button", { name: "Next story" }).click();
+      if ((await on()) !== 1) throw new Error("Next did not show the second story");
+      if ((await page.locator(".slide:not([inert])").count()) !== 1) throw new Error("A hidden story can still be reached");
+      await page.getByRole("button", { name: "Rotate the stories" }).waitFor();
+    });
     await check("bookmark menu leads to following and saved", async (page) => {
       await page.goto(BASE); await page.getByRole("button", { name: "Following and saved" }).click(); await page.locator("#site-kept").getByRole("link", { name: "Saved" }).click(); await page.waitForURL("**/saved");
     });

@@ -32,13 +32,13 @@ export default async function Explore() {
         ))}
       </ul>
       {named.length > 0 && <Section title="People and organizations in the news" more={{ href: "/profiles", label: "Full directory" }}><ProfileGrid items={named} /></Section>}
-      <Section title="Reference">
+      <Section reference title="Reference">
         <Columns at="minmax(0, 6fr) minmax(0, 6fr)">
           <div><h3 className="column-title">{behind.length ? "Timelines behind today’s news" : "Timelines"}</h3><LinkList items={[...behind.map((t) => ({ ...timelineLink(t), title: questionFor(t), note: `Timeline: ${t.title}` })), { href: "/history", title: "All timelines" }]} /></div>
           <div><h3 className="column-title">Look something up</h3><LinkList items={[{ href: "/map", title: "Countries", note: "A profile of every country, with maps" }, { href: "/elections", title: "Elections", note: "The world calendar and US results by state" }, { href: "/economy", title: "US economy", note: "Nine official measures" }, { href: "/research/data", title: "Country data", note: "Compare countries over time" }]} /></div>
         </Columns>
       </Section>
-      <Section title="Planned subjects" intro="No pages yet.">
+      <Section reference title="Planned subjects" intro="No pages yet.">
         <dl className="terms">{plannedCategories.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.scope}</dd></div>)}</dl>
       </Section>
     </div>

@@ -19,7 +19,7 @@ export async function ScienceHub(props: HubProps) {
     <>
       <div className="wrap">
         <HubHead hub={hub} desk={desk} />
-        <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
+        <OnPage items={[["now", "Now"], ["new-research", "New research"], ["research", "Landmark papers"], ["history", "History"], ["data", "Data"], ["issues", "Questions"], ["institutions", "Institutions"], ["topics", "Topics"]]} />
         <ColumnNews {...props} />
 
         <Section id="new-research" title="New research">
@@ -36,7 +36,8 @@ export async function ScienceHub(props: HubProps) {
 
       <div className="wrap">
         {health.length > 0 && <Section id="data" title="Health and environment data" more={{ href: "/research/data", label: "All country data" }}><div className="halves">{health.map((i) => <CountryChart key={i.slug} indicator={i} isos={["WLD", "USA", "JPN", "NGA"]} />)}</div></Section>}
-        <Section id="institutions" title="Where the work happens" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
+        <Issues hub={hub} desk={desk} />
+        <Section reference id="institutions" title="Where the work happens" more={{ href: `/profiles?subject=${hub.slug}`, label: "Full directory" }}>
           <PeopleGroups groups={[
             { title: "Health agencies", items: by("national-institutes-of-health", "cdc", "fda", "world-health-organization") },
             { title: "Space and Earth", items: by("nasa", "european-space-agency", "isro", "noaa", "spacex") },
@@ -47,7 +48,6 @@ export async function ScienceHub(props: HubProps) {
           <ImageCreditsLink />
         </Section>
         <Topics hub={hub} />
-        <Issues hub={hub} desk={desk} />
         <References hub={hub} />
       </div>
     </>
