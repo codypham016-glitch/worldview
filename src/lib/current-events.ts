@@ -1,3 +1,4 @@
+import { publisherAlias } from "@/content/sources";
 import { hashId } from "./text";
 import { decodeEntities, expandTemplates, segmentsText, toSegments, type Segment } from "./wikitext";
 
@@ -32,7 +33,7 @@ const CITATION = /\[(https?:\/\/[^\s\]]+)\s*([^\]]*)\]/g;
 function publisherName(label: string, url: string): string {
   const clean = decodeEntities(expandTemplates(label.replace(/\{\{\s*small\s*\|[^}]*\}\}/gi, "")))
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, "").trim();
-  return clean || new URL(url).hostname.replace(/^www\./, "");
+  return clean ? clean.split(/(?<=\bvia)\s+/i).map(publisherAlias).join(" ") : new URL(url).hostname.replace(/^www\./, "");
 }
 
 export function parseCurrentEvents(wikitext: string, date: string): CurrentEvent[] {

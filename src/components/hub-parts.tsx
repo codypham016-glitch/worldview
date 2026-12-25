@@ -36,7 +36,7 @@ export function HubHead({ hub, desk, art, top }: { hub: Hub; desk: Desk; art?: R
 }
 
 export const NoNews = ({ desk }: { desk: Desk }) => <Notice title="No current reports were found.">{desk.eventsError ? `The news source did not respond: ${desk.eventsError}.` : "The connected sources have listed nothing on this subject in four weeks."}</Notice>;
-export const allNews = (hub: Hub) => ({ href: `/live?subject=${hub.slug}`, label: `All ${hub.slug === "technology" ? hub.short : hub.short.toLowerCase()} news` });
+export const allNews = (hub: Hub) => ({ href: `/live?subject=${hub.slug}`, label: `All ${hub.name.toLowerCase()} news` });
 
 /** A lead story with a row of headlines under it. */
 export function LeadNews({ hub, desk, cards }: HubProps) {

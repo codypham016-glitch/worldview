@@ -24,6 +24,34 @@ export function classify(text: string, known: HubSlug[] = []): Classification {
   return { hubs: known.length ? known : guessed, subtopics: [...new Set((inKnown.length ? inKnown : matches).map((m) => m.slug))] };
 }
 
+const SPORT = /\b(?:cricket|T20|wickets?|Premier League|Champions League|World Cup|transfer window|playoffs?|quarterback|NFL|NBA|MLB|NHL|grand slam|Formula 1|Olympics?|midfielder|striker|coach)\b/i;
+
+export interface Labeled { title: string; summary: string; hubs: HubSlug[]; countries: string[];
+  /** The publisher covers this one subject and nothing else, such as NASA or a politics newspaper. */
+  only?: HubSlug }
+
+/**
+ * The subjects shown for a report, strongest first, or none when the words do not settle it. Each topic named in the headline counts
+ * for one point and each named only in the summary for half. The section a publisher filed the report under is a hint worth
+ * half a point, because sections mix subjects: a health page also carries staffing stories. One point is needed.
+ */
+export function confidentHubs(reports: Labeled[]): HubSlug[] {
+  const points = new Map<HubSlug, number>();
+  for (const r of reports) {
+    if (SPORT.test(`${r.title} ${r.summary}`)) continue;
+    const titled = hubScores(r.title), any = hubScores(`${r.title}. ${r.summary}`);
+    const add = (h: HubSlug, n: number) => points.set(h, (points.get(h) ?? 0) + n / reports.length);
+    for (const [h, n] of any) { const t = Math.min(n, titled.get(h) ?? 0); add(h, t + (n - t) / 2); }
+    if (r.only) add(r.only, 1);
+    else for (const h of r.hubs) if (any.has(h) || (h === "global-affairs" && r.countries.length)) add(h, 0.5);
+    // A report about a place abroad, with no other clear subject, is world news.
+    if (r.countries.some((c) => c !== "USA") && ![...any.values()].some((n) => n > 0)) add("global-affairs", 1);
+    else if (r.countries.some((c) => c !== "USA")) add("global-affairs", 0.5);
+  }
+  const ranked = [...points.entries()].filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1]);
+  return ranked.filter(([, n]) => n >= ranked[0]![1] - 0.5).slice(0, 2).map(([h]) => h);
+}
+
 export function hubsForCategory(category: string): HubSlug[] {
   return hubs.filter((h) => h.portalCategories.includes(category)).map((h) => h.slug);
 }

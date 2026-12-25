@@ -36,7 +36,7 @@ export default async function ExplainerPage({ params }: Params) {
   });
   return (
     <div className="wrap">
-      <PageHead title={x.title} intro={x.question} crumbs={[["Data", "/research"], [hub.short, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read. Last reviewed ${formatDate(x.reviewed)}`}
+      <PageHead title={x.title} intro={x.question} crumbs={[["Data", "/research"], [hub.name, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read. Last reviewed ${formatDate(x.reviewed)}`}
         actions={<SaveButton item={{ key: `explainer:${x.slug}`, href: `/research/explainers/${x.slug}`, title: x.title, type: "Explainer" }} />} />
       {timeline && <div style={{ paddingBottom: "var(--sp-48)" }}><HistoryLine points={pointsOf(timeline, 5)} now={<Link href={`/history/${timeline.slug}`}>Full timeline: {timeline.title}</Link>} /></div>}
       <OnPage items={EXPLAINER_PARTS.map(([id, label]) => [id, SHORT[id] ?? label])} />

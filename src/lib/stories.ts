@@ -1,11 +1,12 @@
 import "server-only";
 import { explainers, type Explainer } from "@/content/explainers";
 import { getHub } from "@/content/hubs";
+import { publishers } from "@/content/sources";
 import { profiles, type Profile } from "@/content/profiles";
 import { timelines } from "@/content/timelines";
 import type { HubSlug, Timeline } from "@/content/types";
 import type { CardData } from "./card";
-import { classify, countriesIn, hubScores, hubsForCategory } from "./classify";
+import { classify, confidentHubs, countriesIn, hubScores, hubsForCategory } from "./classify";
 import { clusterArticles, prominence, rankClusters, type StoryCluster } from "./cluster";
 import { developingStories, leadingStories, type CurrentEvent, type DevelopingStory } from "./current-events";
 import { getNews } from "./public-data";
@@ -67,17 +68,19 @@ export function eventCard(e: CurrentEvent): CardData {
   };
 }
 
-/** Subjects that at least half of a group's reports share, so one publisher's label cannot decide for all. */
+const onlySubject = new Map(publishers.flatMap((p) => { const all = new Set(p.feeds.flatMap((f) => f.hubs)); return all.size === 1 && p.id !== "un-news" ? [[p.id, [...all][0]!] as const] : []; }));
+const subjects = new WeakMap<StoryCluster, HubSlug[]>();
+/** The subjects a group of reports is filed under. Empty means the words do not settle it, and pages then say "Other". */
 export const clusterHubs = (c: StoryCluster): HubSlug[] => {
-  const counts = new Map<HubSlug, number>();
-  for (const a of c.articles) for (const h of a.hubs) counts.set(h, (counts.get(h) ?? 0) + 1);
-  return [...counts.entries()].filter(([, n]) => n * 2 >= c.articles.length).sort((a, b) => b[1] - a[1]).map(([h]) => h);
+  let found = subjects.get(c);
+  if (!found) subjects.set(c, found = confidentHubs(c.articles.map((a) => ({ ...a, only: onlySubject.get(a.publisherId) }))));
+  return found;
 };
 
 export function clusterCard(c: StoryCluster): CardData {
   const countries = [...new Set(c.articles.flatMap((a) => a.countries))];
   return {
-    key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c).slice(0, 2), countries,
+    key: `story:${c.id}`, href: `/story/${c.id}`, title: c.lead.title, summary: c.lead.summary, hubs: clusterHubs(c), countries,
     publisher: c.lead.publisher, reports: c.articles.length, date: c.lead.published, updated: c.latest > c.lead.published ? c.latest : c.lead.updated,
     kind: c.lead.category === "Original reporting" ? undefined : c.lead.category, image: c.articles.find((a) => a.photo && !LETTERED.test(a.photo.caption ?? ""))?.photo,
   };

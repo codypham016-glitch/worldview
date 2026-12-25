@@ -74,3 +74,17 @@ export const dataProviders = [
   { name: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/", use: "Recent trials and reviews from leading medical journals.", update: "Checked every 6 hours", license: "Metadata from the US National Library of Medicine" },
   { name: "Natural Earth and US Census Bureau", url: "https://www.naturalearthdata.com/", use: "Map outlines.", update: "Bundled with the site", license: "Public domain" },
 ];
+
+/** Other names and short forms that citations use for the same publisher, in lower case. */
+const ALIASES: Record<string, string> = {
+  dw: "Deutsche Welle", "dw news": "Deutsche Welle", bbc: "BBC News", guardian: "The Guardian", "associated press": "AP", "ap news": "AP", "the associated press": "AP",
+  "agence france-presse": "AFP", "agence france presse": "AFP", "reuters news": "Reuters", aa: "Anadolu Agency", anadolu: "Anadolu Agency", "aljazeera": "Al Jazeera", "al jazeera english": "Al Jazeera",
+  "channel newsasia": "CNA", "channel news asia": "CNA", "abc news (australia)": "ABC News Australia", "abc australia": "ABC News Australia", "abc news (au)": "ABC News Australia",
+  "france24": "France 24", "xinhua news agency": "Xinhua", "yonhap news agency": "Yonhap", "yonhap news": "Yonhap", "united press international": "UPI", "bloomberg news": "Bloomberg", "bloomberg.com": "Bloomberg",
+  "nyt": "The New York Times", "new york times": "The New York Times", "washington post": "The Washington Post", "wsj": "The Wall Street Journal", "wall street journal": "The Wall Street Journal",
+  "times of israel": "The Times of Israel", "kyiv independent": "The Kyiv Independent", "jerusalem post": "The Jerusalem Post", "times of india": "The Times of India", "straits times": "The Straits Times",
+  "independent": "The Independent", hindu: "The Hindu", "daily star": "The Daily Star", "the daily star 2": "The Daily Star", "punch": "The Punch", punchng: "The Punch", "manila times": "The Manila Times", "south china morning post": "South China Morning Post", scmp: "South China Morning Post", "euro news": "Euronews",
+  "world health organisation": "World Health Organization", who: "World Health Organization", "federal reserve": "Federal Reserve Board", "the kathmandu post": "Kathmandu Post", "national public radio": "NPR",
+};
+/** One name for each publisher, whatever a citation calls it. */
+export const publisherAlias = (name: string) => ALIASES[name.trim().toLowerCase()] ?? name.trim();

@@ -63,7 +63,7 @@ export default async function Story({ params }: Params) {
   return (
     <div className="wrap">
       <StoryTop
-        crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [])]}
+        crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [["Other", "/live?subject=other"] as [string, string]])]}
         title={lead.title}
         meta={<>
           <span>Headline from <strong>{lead.publisher}</strong></span>

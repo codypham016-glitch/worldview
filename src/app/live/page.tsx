@@ -90,7 +90,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
   const filtered = Object.values(f).some(Boolean);
   const down = desk.news.status.filter((s) => !s.ok);
   const link = (extra: Record<string, string>) => `/live?${new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), ...extra })}`;
-  const chosenFilters = [hubs.find((h) => h.slug === f.subject)?.short ?? (f.subject === "other" ? "Other subjects" : ""), f.country && getCountry(f.country) ? countryName(f.country) : "", names.find((n) => n.toLowerCase() === f.publisher.toLowerCase()) ?? "", validDate && formatDate(validDate), f.kind === "major" ? "More than one publisher" : "", f.from === "us" ? "US publishers" : f.from === "abroad" ? "Publishers outside the US" : ""].filter(Boolean);
+  const chosenFilters = [hubs.find((h) => h.slug === f.subject)?.name ?? (f.subject === "other" ? "Other subjects" : ""), f.country && getCountry(f.country) ? countryName(f.country) : "", names.find((n) => n.toLowerCase() === f.publisher.toLowerCase()) ?? "", validDate && formatDate(validDate), f.kind === "major" ? "More than one publisher" : "", f.from === "us" ? "US publishers" : f.from === "abroad" ? "Publishers outside the US" : ""].filter(Boolean);
 
   const subjectLink = (slug: string) => { const p = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && k !== "subject")); if (slug) p.set("subject", slug); return p.size ? `/live?${p}` : "/live"; };
 
@@ -104,12 +104,12 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
 
       <div className="filter-bar">
       <nav aria-label="Subjects"><ul className="chips">
-        {[["", "Everything"], ...hubs.map((h) => [h.slug, h.short]), ["other", "Other"]].map(([slug, label]) => <li key={slug}><Link className="chip" href={subjectLink(slug!)} aria-current={f.subject === slug ? "true" : undefined}>{label}</Link></li>)}
+        {[["", "Everything"], ...hubs.map((h) => [h.slug, h.name]), ["other", "Other"]].map(([slug, label]) => <li key={slug}><Link className="chip" href={subjectLink(slug!)} aria-current={f.subject === slug ? "true" : undefined}>{label}</Link></li>)}
       </ul></nav>
       <details className="filter-fold" open={Object.entries(f).some(([k, v]) => v && k !== "subject")}>
         <summary>More filters<span>{chosenFilters.length ? chosenFilters.join(", ") : "Showing everything"}</span></summary>
         <form className="filters" action="/live" method="get" aria-label="Filter news">
-          <div className="field"><label htmlFor="f-subject">Subject</label><select id="f-subject" name="subject" defaultValue={f.subject}><option value="">All subjects</option>{hubs.map((h) => <option key={h.slug} value={h.slug}>{h.short}</option>)}<option value="other">Other</option></select></div>
+          <div className="field"><label htmlFor="f-subject">Subject</label><select id="f-subject" name="subject" defaultValue={f.subject}><option value="">All subjects</option>{hubs.map((h) => <option key={h.slug} value={h.slug}>{h.name}</option>)}<option value="other">Other</option></select></div>
           <div className="field"><label htmlFor="f-country">Country</label><select id="f-country" name="country" defaultValue={f.country}><option value="">All countries</option>{f.country && getCountry(f.country) && !named.some((n) => n.iso === f.country) && <option value={f.country}>{countryName(f.country)}</option>}{named.map((n) => <option key={n.iso} value={n.iso}>{n.name}</option>)}</select></div>
           <div className="field"><label htmlFor="f-publisher">Publisher</label><select id="f-publisher" name="publisher" defaultValue={names.find((n) => n.toLowerCase() === f.publisher.toLowerCase()) ?? ""}><option value="">All publishers</option>{names.map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
           <div className="field"><label htmlFor="f-date">Date</label><input className="input" id="f-date" type="date" name="date" max={desk.today} min="2016-01-01" defaultValue={validDate} /></div>
