@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CoverageRows } from "@/components/coverage";
 import { Moment, Time } from "@/components/time";
-import { Aside, LinkList, Notice, PageHead, Section, StoryCard, Unavailable } from "@/components/ui";
+import { Aside, LinkList, Notice, PageHead, Section, SourceCount, StoryCard, Unavailable } from "@/components/ui";
 import { hubs } from "@/content/hubs";
 import { publishers } from "@/content/sources";
 import type { CardData } from "@/lib/card";
@@ -22,20 +22,14 @@ const PAGE = 30;
 /** One row of the feed: when, what, who. Other publishers' versions open in place. */
 function Row({ card, story, part, isNew, heading: H }: { card: CardData; story?: StoryCluster; part?: DevelopingStory; isNew: boolean; heading: "h3" | "h4" }) {
   const others = story ? oneEach(story).filter((a) => a.publisherId !== story.lead.publisherId) : [];
-  const more = card.reports - 1;
   return (
     <li>
       <p className="when">{(card.updated ?? card.date).length > 10 ? <Time iso={card.updated ?? card.date} /> : "Date only"}</p>
       <article>
         <H className={`headline${card.title.length > 130 ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
-        <div className="meta">
-          {card.viaWikipedia ? <span>Wikipedia, citing <strong>{card.publisher}</strong></span> : <strong>{card.publisher}</strong>}
-          {part ? <span className="flag">Update to <Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></span> : isNew && <span className="new">New event</span>}
-          {card.kind && <span className="tag">{card.kind}</span>}
-          {card.countries[0] && <span>{countryName(card.countries[0])}</span>}
-          {!others.length && more > 0 && <span>{plural(card.reports, "report")}</span>}
-        </div>
-        {others.length > 0 && <details><summary>Also reported by {others.length === 1 ? others[0]!.publisher : plural(others.length, "other publisher")}</summary><CoverageRows articles={others} heading="h4" /></details>}
+        <div className="meta one-line"><span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>{!others.length && <SourceCount names={card.sources} />}</div>
+        {part ? <p className="flag">Update to <Link href={`/developing/${encodeURIComponent(part.slug)}`}>{part.label}</Link></p> : isNew && <p className="new">New event</p>}
+        {others.length > 0 && <details><summary>{others.length + 1} sources</summary><CoverageRows articles={others} heading="h4" /></details>}
       </article>
     </li>
   );
@@ -62,7 +56,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Sea
     .filter((c) => subject(clusterHubs(c)) && (!f.country || c.articles.some((a) => a.countries.includes(f.country))) && (!validDate || c.articles.some((a) => a.published.startsWith(validDate)))
       && (!f.publisher || c.publishers.some((p) => p.toLowerCase() === f.publisher.toLowerCase())) && (f.kind !== "major" || c.publishers.length > 1)
       && (!f.from || c.articles.some((a) => (publishers.find((p) => p.id === a.publisherId)?.based === "United States") === (f.from === "us"))));
-  const cards = [...clusters.map(clusterCard), ...fromEvents].sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date));
+  const cards = [...clusters.map((c) => clusterCard(c)), ...fromEvents].sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date));
   const byKey = new Map(clusters.map((c) => [`story:${c.id}`, c]));
   const entryStory = new Map<string, DevelopingStory>(desk.developing.filter((s) => !s.broad && s.days > 1).flatMap((s) => s.events.filter((e) => e.date > s.first).map((e) => [`event:${e.date}:${e.id}`, s] as const)));
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString();

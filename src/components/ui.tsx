@@ -82,17 +82,24 @@ export function SectionTabs({ of, current }: { of: keyof typeof TABS; current: s
 
 /* ---------- Stories ---------- */
 
-/** Source and time lead every card. A brief card adds only the number of reports, a fuller one the place and any longer story. */
-export function CardMeta({ card, brief }: { card: CardData; brief?: boolean }) {
-  const place = card.countries[0] && countryName(card.countries[0]);
+/** How many publishers stand behind a card. Opening it names them. */
+export function SourceCount({ names }: { names: string[] }) {
+  if (names.length < 2) return null;
   return (
-    <div className="meta">
-      {card.viaWikipedia ? <span>Wikipedia, citing <strong>{card.publisher}</strong></span> : <strong>{card.publisher}</strong>}
-      <span><Time iso={card.date} />{card.updated && !brief && <>, updated <Time iso={card.updated} /></>}</span>
-      {card.kind && <span className="tag">{card.kind}</span>}
-      {!brief && place && <span>{place}</span>}
-      {card.reports > 1 && <span>{plural(card.reports, "report")}</span>}
-      {!brief && card.entries && <span>{plural(card.entries, "update")} since {formatDate(card.first!)}</span>}
+    <details className="source-count">
+      <summary>{names.length} sources</summary>
+      <ul>{names.slice(0, 12).map((n) => <li key={n}>{n}</li>)}{names.length > 12 && <li>and {names.length - 12} more</li>}</ul>
+    </details>
+  );
+}
+
+/** Publisher and time, then how many sources there are. Always one line. */
+export function CardMeta({ card }: { card: CardData }) {
+  return (
+    <div className="meta one-line">
+      <span className="by">{card.viaWikipedia ? <>Wikipedia, citing <strong>{card.publisher}</strong></> : <strong>{card.publisher}</strong>}{card.kind && `, ${card.kind.toLowerCase()}`}</span>
+      <Time iso={card.date} />
+      <SourceCount names={card.sources} />
     </div>
   );
 }
@@ -111,7 +118,8 @@ export function StoryCard({ card, variant = "text", heading: H = "h3", priority,
     <>
       <H className={`headline${long ? " long" : ""}`}><Link href={card.href}>{card.title}</Link></H>
       {card.summary && variant !== "brief" && variant !== "row" && <p>{card.summary}</p>}
-      <CardMeta card={card} brief={variant === "brief" || variant === "row"} />
+      {card.note && <p className="figure-note">{card.note}.</p>}
+      <CardMeta card={card} />
     </>
   );
   const style = variant === "row" ? (art ? " row-card" : " brief") : variant === "feature" || variant === "brief" ? ` ${variant}` : "";

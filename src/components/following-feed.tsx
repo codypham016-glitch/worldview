@@ -21,7 +21,7 @@ function Item({ item }: { item: FollowItem }) {
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}><h2 className="column-title" style={{ margin: 0 }}><Link href={item.href}>{item.title}</Link></h2><button type="button" className="btn quiet sm" onClick={() => toggle("follows", item)}>Unfollow<span className="sr"> {item.title}</span></button></div>
       <div aria-live="polite">
         {!result ? <p className="muted">Checking for reports.</p> : result === "failed" ? <p>Reports could not be loaded. Reload the page to try again.</p> : result.error ? <p>The news source did not respond, so nothing is shown.</p>
-          : result.cards.length ? <ul className="links">{result.cards.map((c) => <li key={c.key}><Link className="go" href={c.href}><strong>{c.title}</strong><span>{[c.publisher, plural(c.reports, "report"), formatDate(c.date.slice(0, 10))].filter(Boolean).join(", ")}</span></Link></li>)}</ul>
+          : result.cards.length ? <ul className="links">{result.cards.map((c) => <li key={c.key}><Link className="go" href={c.href}><strong>{c.title}</strong><span>{[c.publisher, c.sources.length > 1 ? `${c.sources.length} sources` : "", formatDate(c.date.slice(0, 10))].filter(Boolean).join(", ")}</span></Link></li>)}</ul>
           : <p className="muted">No report has mentioned this in the past four weeks.</p>}
       </div>
     </section>
