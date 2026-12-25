@@ -12,7 +12,7 @@ import { oneEach } from "@/lib/compare";
 import { formatDate } from "@/lib/format";
 import { eachOnce } from "@/lib/front";
 import { newsPlaces } from "@/lib/places";
-import { clusterCard, contextFor, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
+import { clusterCard, contextFor, continues, developingCard, getDesk, reportOn, reportsOn } from "@/lib/stories";
 
 export const revalidate = 900;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -54,7 +54,7 @@ export default async function Home() {
       <div className="section">
         {lead ? (
           <div className="briefing">
-            <LeadStory card={lead} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
+            <LeadStory card={lead} marker={!first || continues(desk, first.story) ? "Developing" : undefined} context={contexts[at]} compare={first && oneEach(first.story).length > 1 ? { href: `${lead.href}#coverage`, sources: oneEach(first.story).length } : undefined} />
             {ranked.length > 0 && <ol className="ranked" aria-label="More top stories">{ranked.map(({ story, also }) => <li key={story.id}><StoryCard card={clusterCard(story, also)} variant="brief" heading="h2" /></li>)}</ol>}
           </div>
         ) : <Unavailable source="Current news" url="https://en.wikipedia.org/wiki/Portal:Current_events" reason={desk.eventsError}>Neither the publisher feeds nor the Current Events portal answered. History, country pages and data still work.</Unavailable>}

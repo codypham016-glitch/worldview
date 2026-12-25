@@ -12,10 +12,10 @@ import { cleanIntro } from "@/lib/text";
 import type { LiveArticle } from "@/lib/wikipedia";
 import { HistoryLine, pointsOf } from "./history-line";
 import { isDrawing, Picture, type PictureProps } from "./media";
-import { Aside, Crumbs, LinkList, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
+import { Aside, Crumbs, LinkList, Marker, ProfileCard, Section, timelineLink, type Crumb } from "./ui";
 
 /** Opens a story with its headline first. A picture sits beside it, cropped only when it is a photograph. Without one, a small locator map shows the place. */
-export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, picture }: { flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
+export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, picture, marker }: { marker?: string; flags?: ReactNode; crumbs: Crumb[]; title: string; standfirst?: string; meta: ReactNode; actions: ReactNode; picture: PictureProps }) {
   const { image, country } = picture;
   const drawing = isDrawing(image), photo = image && !drawing && image.width >= 900;
   const ratio = photo ? "3 / 2" : image && String(Math.min(1.9, Math.max(0.8, image.width / image.height)));
@@ -23,6 +23,7 @@ export function StoryTop({ crumbs, title, standfirst, meta, flags, actions, pict
     <div className={`story-top${image || country ? " has-art" : ""}${photo ? " wide-art" : ""}`}>
       <header className="story-head">
         <Crumbs items={crumbs} />
+        {marker && <Marker>{marker}</Marker>}
         <h1 className={title.length > 95 ? "long" : undefined}>{title}</h1>
         {standfirst && <p className="standfirst">{standfirst}</p>}
         <div className="meta one-line">{meta}</div>

@@ -48,6 +48,9 @@ export function Section({ id, title, intro, more, children }: { id?: string; tit
   );
 }
 
+/** A small label for a story still unfolding, such as Live or Developing. */
+export const Marker = ({ children }: { children: ReactNode }) => <span className="marker">{children}</span>;
+
 export function OnPage({ items }: { items: [id: string, label: string][] }) {
   return (
     <nav className="onpage" aria-label="On this page">

@@ -73,7 +73,8 @@ button { cursor: pointer; }
 .message { padding-top: var(--sp-48); }
 .section { padding-bottom: var(--space); }
 main > .wrap:not(:has(.section)) { padding-bottom: var(--space); }
-.section-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-8) var(--sp-32); margin-bottom: var(--sp-24); }
+/* Every section opens under a 3px rule in the accent, the width of the column. */
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-8) var(--sp-32); margin-bottom: var(--sp-24); border-top: 3px solid var(--accent); padding-top: var(--sp-12); }
 .section-head p { grid-column: 1 / -1; color: var(--text-muted); max-width: 68ch; }
 .section-head .more { font-size: var(--fs-15); font-weight: 500; }
 .band { background: var(--surface); padding-block: var(--space); margin-bottom: var(--space); }
@@ -297,6 +298,11 @@ select { padding-right: var(--sp-32); appearance: none; text-overflow: ellipsis;
 .source-count summary::before { content: none; }
 .source-count summary:hover { color: var(--accent); }
 .source-count ul { min-width: 220px; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-width: 320px; margin-top: var(--sp-4); padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); white-space: normal; columns: 2; }
+/* Live and Developing: the only text set in the accent. */
+.marker { display: inline-flex; align-items: center; gap: var(--sp-8); font: 600 var(--fs-13)/1 var(--sans); font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--accent); }
+.marker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.lead-story > .marker, .story-head > .marker { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--sp-12)); }
+.story-head > .marker { display: flex; margin: var(--sp-12) 0 var(--sp-8); }
 .figure-note { font-size: var(--fs-15) !important; color: var(--text-muted) !important; }
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-16); margin-bottom: var(--sp-24); border-bottom: 1px solid var(--border); font-size: var(--fs-15); color: var(--text); }
 .ranked { counter-reset: rank; }

@@ -64,6 +64,7 @@ export default async function Story({ params }: Params) {
       <StoryTop
         crumbs={[["News", "/live"], ...(card!.hubs[0] ? [[getHub(card!.hubs[0])!.name, `/explore/${card!.hubs[0]}`] as [string, string]] : [["Other", "/live?subject=other"] as [string, string]])]}
         title={lead.title}
+        marker={wider ? "Developing" : undefined}
         meta={<>
           <span>First report <Time iso={story.first} /></span>
           {story.latest > story.first && <span>Latest <Time iso={story.latest} /></span>}

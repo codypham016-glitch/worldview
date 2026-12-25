@@ -53,6 +53,7 @@ export default async function Developing({ params }: Params) {
       <StoryTop
         crumbs={[["News", "/live"], [self?.broad ? "Wider situations" : "Ongoing stories", "/live#developing"]]}
         title={title}
+        marker="Developing"
         standfirst={about ? about[0]!.toUpperCase() + about.slice(1) : undefined}
         meta={<>
           <span>First entry {formatDate(first.date)}</span>
