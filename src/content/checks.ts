@@ -8,14 +8,14 @@ export interface Check {
   also?: SourceRef[];
   /** Only the published record of a paper was read: its title, authors and date, not its text. */
   recordOnly?: true;
-  /** What the entry says that this source does not settle. Reads on from "Not settled by it:". */
+  /** What the entry says that this source does not settle. */
   open?: string;
 }
 
 /**
  * Timeline entries whose date and main facts were compared with an original source, by timeline and event.
- * The comparison was made by AI, not by a subject expert, and the pages say so.
- * Add an entry only after opening the source and finding the facts there. Wikipedia does not count. An event missing here is shown as not yet compared.
+ * The comparison was made by AI, not by a subject expert, as How It Works says. Pages show only the source, so `open` is a record for editors.
+ * Add an entry only after opening the source and finding the facts there. Wikipedia does not count.
  */
 export const checks: Record<string, Check> = {
   // federal-reserve

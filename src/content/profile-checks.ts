@@ -6,7 +6,7 @@ const O = "Official statement", I = "Institutional report", N = "Original report
 
 /**
  * Profiles whose one-sentence summary was compared with a source that is not Wikipedia, by profile slug.
- * The comparison was made by AI, and the pages say so. Add an entry only after opening the source and finding the claim there.
+ * The comparison was made by AI, as How It Works says. Pages show only the source. Add an entry only after opening the source and finding the claim there.
  */
 export const profileChecks: Record<string, Check> = {
   "nato": at("Collective defence and Article 5, NATO", "https://www.nato.int/en/what-we-do/introduction-to-nato/collective-defence-and-article-5", O),

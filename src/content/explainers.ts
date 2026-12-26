@@ -16,7 +16,7 @@ export interface Explainer {
   timeline?: string;
   profiles: string[];
   indicators?: string[];
-  /** What was compared with an original source, and when. Reads on from "Compared by AI with original sources:". */
+  /** What was compared with an original source, and when. A record for editors, not shown on the page. */
   check?: { on: string; covers: string };
   parts: Record<ExplainerPart, string>;
   terms: { term: string; meaning: string }[];

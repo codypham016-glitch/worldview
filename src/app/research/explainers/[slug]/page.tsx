@@ -36,7 +36,7 @@ export default async function ExplainerPage({ params }: Params) {
   });
   return (
     <div className="wrap library">
-      <PageHead title={x.title} intro={x.question} crumbs={[["Data", "/research"], [hub.name, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read. AI-assisted, not reviewed by a subject expert.${x.check ? ` Compared by AI with original sources on ${formatDate(x.check.on)}: ${x.check.covers}. The rest has not been compared yet.` : " Not yet compared with original sources."}`}
+      <PageHead title={x.title} intro={x.question} crumbs={[["Data", "/research"], [hub.name, `/explore/${hub.slug}`]]} updated={`${readingMinutes(x)} min read`}
         actions={<SaveButton item={{ key: `explainer:${x.slug}`, href: `/research/explainers/${x.slug}`, title: x.title, type: "Explainer" }} />} />
       {timeline && <div style={{ paddingBottom: "var(--sp-48)" }}><HistoryLine points={pointsOf(timeline, 5)} now={<Link href={`/history/${timeline.slug}`}>Full timeline: {timeline.title}</Link>} /></div>}
       <OnPage items={EXPLAINER_PARTS.map(([id, label]) => [id, SHORT[id] ?? label])} />
@@ -50,7 +50,6 @@ export default async function ExplainerPage({ params }: Params) {
                 {id === "evidence" && charts.length > 0 && <div className="stack-lg figures">{charts}</div>}
               </section>
             ))}
-            <p className="attribution">AI-assisted summary, drafted from the sources below. Check the sources before relying on a detail.</p>
           </div>
         </article>
         <aside className="stack-lg">
