@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { SaveButton } from "@/components/keep-buttons";
 import { Picture } from "@/components/media";
 import { HistoryLine } from "@/components/history-line";
-import { EntryCheck } from "@/components/support";
 import { Aside, Crumbs, Facts, LinkList, ProfileCard, Section, WikiText } from "@/components/ui";
 import { checkOf } from "@/content/checks";
 import { getProfile } from "@/content/profiles";
@@ -39,7 +38,6 @@ export default async function EventPage({ params }: Params) {
         <h1>{e.title}</h1>
         <p className="standfirst">{e.summary}</p>
         <div className="meta"><strong>{formatSpan(e.date, e.end)}</strong>{e.place && <span>{e.place}</span>}{e.turning && <span>Turning point</span>}</div>
-        <EntryCheck check={check} linked={Boolean(e.sources?.length)} />
         <div className="row actions"><SaveButton item={{ key: `event:${t.slug}/${e.slug}`, href: `/history/${t.slug}/${e.slug}`, title: e.title, type: "Historical event" }} /></div>
       </header>
       <div className="split">

@@ -6,7 +6,7 @@ const O = "Official statement", I = "Institutional report", N = "Original report
 
 /**
  * Profiles whose one-sentence summary was compared with a source that is not Wikipedia, by profile slug.
- * The comparison was made by AI, and the pages say so. Add an entry only after opening the source and finding the claim there.
+ * The comparison was made by AI, as How It Works says. Pages show only the source. Add an entry only after opening the source and finding the claim there.
  */
 export const profileChecks: Record<string, Check> = {
   "nato": at("Collective defence and Article 5, NATO", "https://www.nato.int/en/what-we-do/introduction-to-nato/collective-defence-and-article-5", O),
@@ -116,4 +116,7 @@ export const profileChecks: Record<string, Check> = {
   "santiago-ramon-y-cajal": at("Cajal, the neuronal theory and the idea of brain plasticity, PubMed Central", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10910026/", P, "the drawings"),
   "albert-einstein": at("Albert Einstein questions and answers, NobelPrize.org", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/", O),
   "sigmund-freud": at("Freudian Psychology, Psychology Today", "https://www.psychologytoday.com/us/basics/freud", R),
+  "nestle": at("Nestlé half-year results 2026, FoodNavigator", "https://www.foodnavigator.com/Article/2026/07/23/nestle-h1-2026-organic-growth-up-but-net-profit-falls-314/", N),
+  "nasa": at("About NASA, NASA", "https://www.nasa.gov/about/", O, "its part in Apollo"),
+  "mit": at("25 ways in which MIT has transformed computing, MIT", "https://news.mit.edu/2019/25-ways-mit-has-transformed-computing-0225", O, "its place in economics"),
 };

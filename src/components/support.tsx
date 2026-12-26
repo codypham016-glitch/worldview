@@ -1,8 +1,7 @@
-import type { Check } from "@/content/checks";
 import type { Article } from "@/lib/feeds";
 import { agencyOf, type Comparison } from "@/lib/compare";
 import { supportOf } from "@/lib/support";
-import { formatDate, plural } from "@/lib/format";
+import { plural } from "@/lib/format";
 import { oneCountry } from "./coverage";
 import { Moment } from "./time";
 
@@ -24,17 +23,5 @@ export function Support({ articles, first, compared, readAt }: { /** Each newsro
         </dl>
       )}
     </div>
-  );
-}
-
-/** How far a page of Worldview's own writing has been checked. Shown at the top, so nobody has to look for it. */
-export function EntryCheck({ check, linked }: { check?: Check; /** A source is linked, but nobody has compared the entry with it. */ linked?: boolean }) {
-  return (
-    <p className="updated">
-      AI-assisted. Not reviewed by a subject expert.{" "}
-      {check ? (
-        <>{check.recordOnly ? "Title, authors and date" : "Date and main facts"} compared by AI with <a href={check.source.url}>{check.source.title}</a> on {formatDate(check.on)}.{check.open && ` Not settled by it: ${check.open}.`}</>
-      ) : linked ? "Not yet compared with the original source linked below." : "Not yet compared with an original source. It rests on Wikipedia."}
-    </p>
   );
 }

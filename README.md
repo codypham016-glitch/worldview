@@ -90,4 +90,4 @@ BASE=http://localhost:3000 npm run test:e2e
 - No sample or invented data. If a source is down, the page says so.
 - Only headlines, short summaries, dates and links are taken from publishers.
 - Images appear only with a stated free license, and always with credit.
-- AI-assisted text is labeled.
+- How It Works says which text was drafted with AI and what has been checked. Pages do not repeat it.

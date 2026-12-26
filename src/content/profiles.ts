@@ -110,7 +110,7 @@ export const profiles: Profile[] = [
   p("pfizer", "Pfizer", "Pfizer", "company", [B, S], ["companies", "industries", "biotechnology", "medical-research"], "Developed the first authorized mRNA vaccine with BioNTech.", { official: "https://www.pfizer.com/", industry: "Healthcare" }),
   p("novo-nordisk", "Novo Nordisk", "Novo Nordisk", "company", [B, S], ["companies", "industries", "medical-research"], "A Danish drugmaker known for insulin and the obesity drug Wegovy.", { official: "https://www.novonordisk.com/", industry: "Healthcare" }),
   p("walt-disney-company", "The Walt Disney Company", "The Walt Disney Company", "company", [B], ["companies", "industries"], "Runs film studios, streaming services, television networks and theme parks.", { official: "https://thewaltdisneycompany.com/", industry: "Entertainment" }),
-  p("nestle", "Nestlé", "Nestlé", "company", [B], ["companies", "industries"], "The world's largest food and drink company.", { official: "https://www.nestle.com/", industry: "Food and hospitality" }),
+  p("nestle", "Nestlé", "Nestlé", "company", [B], ["companies", "industries"], "A multinational food and drink company whose brands include Nescafé, Maggi and KitKat.", { official: "https://www.nestle.com/", industry: "Food and hospitality" }),
   p("mcdonalds", "McDonald's", "McDonald's", "company", [B], ["companies", "industries"], "A restaurant chain so widespread that its prices are used to compare currencies.", { official: "https://corporate.mcdonalds.com/", industry: "Food and hospitality" }),
 
   // People in technology and business

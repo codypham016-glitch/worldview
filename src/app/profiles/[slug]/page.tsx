@@ -59,7 +59,7 @@ export default async function ProfilePage({ params }: Params) {
       <PageHead title={p.name} intro={p.why} crumbs={[["People and organizations", "/profiles"]]}
         actions={<><FollowButton item={{ kind: "profile", id: p.slug, title: p.name, href: `/profiles/${p.slug}` }} /><SaveButton item={{ key: `profile:${p.slug}`, href: `/profiles/${p.slug}`, title: p.name, type: profileTypeLabel[p.type] }} /></>}
         art={<Picture image={image} alt={person ? `Portrait of ${p.name}` : image?.caption ?? p.name} hub={p.hubs[0]} caption priority contain={emblem} />}
-        updated={<>{profileTypeLabel[p.type]}. Facts as of {formatDate(site.retrieved)}. {check ? <>Summary compared by AI with <a href={check.source.url}>{check.source.title}</a> on {formatDate(check.on)}.{check.open && ` Not settled by it: ${check.open}.`}</> : "Summary not yet compared with an original source."}</>} />
+        updated={`${profileTypeLabel[p.type]}. Facts as of ${formatDate(site.retrieved)}.`} />
       <div className="split">
         <div>
           <Section title="Background">{article ? <WikiText article={article} retrieved={site.retrieved} paragraphs={4} /> : <p>No background text is stored yet.</p>}</Section>
@@ -71,7 +71,7 @@ export default async function ProfilePage({ params }: Params) {
         </div>
         <aside className="stack-lg">
           {facts.length > 0 && <Aside title="Key facts"><Facts rows={facts} />{article && <p className="small muted" style={{ marginTop: "var(--sp-12)" }}>From <a href={revisionUrl(article)}>Wikipedia</a>, revision read {formatDate(site.retrieved)}.</p>}</Aside>}
-          <Aside title="Original sources"><LinkList items={[...(p.official ? [{ href: p.official, title: "Official site", note: new URL(p.official).hostname.replace(/^www\./, "") }] : []), ...read.map((x) => ({ href: x.url, title: x.title, note: `${x.venue}, ${x.year}` })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: "Reference work with its own citations" }] : [])]} /></Aside>
+          <Aside title="Original sources"><LinkList items={[...(p.official ? [{ href: p.official, title: "Official site", note: new URL(p.official).hostname.replace(/^www\./, "") }] : []), ...(check && check.source.url !== p.official ? [{ href: check.source.url, title: check.source.title, note: check.source.category }] : []), ...read.map((x) => ({ href: x.url, title: x.title, note: `${x.venue}, ${x.year}` })), ...(article ? [{ href: revisionUrl(article), title: `Wikipedia: ${article.title}`, note: "Reference work with its own citations" }] : [])]} /></Aside>
           {history.length > 0 && <Aside title="History"><LinkList items={history.map(timelineLink)} /></Aside>}
           {guides.length > 0 && <Aside title="Explainers"><LinkList items={guides.map((x) => ({ href: `/research/explainers/${x.slug}`, title: x.title, note: x.question }))} /></Aside>}
           <Aside title="Subjects and places"><LinkList items={[...p.hubs.map((h) => ({ href: `/explore/${h}`, title: getHub(h)!.name })), ...places.map((c) => ({ href: `/country/${c.iso3.toLowerCase()}`, title: c.name }))]} /></Aside>

@@ -51,7 +51,7 @@ export default async function SourcesPage() {
         <dl className="terms">
           <div><dt>Original reporting</dt><dd>News gathered by a publisher&rsquo;s own journalists.</dd></div><div><dt>Official statement</dt><dd>Released by a government or public body. It is authoritative about that body&rsquo;s position, which can be partial.</dd></div>
           <div><dt>Academic research</dt><dd>Work by researchers. Pages say whether it was peer reviewed.</dd></div><div><dt>Institutional report</dt><dd>Published by an organization such as the World Bank.</dd></div>
-          <div><dt>Opinion</dt><dd>Someone&rsquo;s argument. It is kept apart from reporting on story pages.</dd></div><div><dt>AI-assisted</dt><dd>Drafted with AI from public sources and not reviewed by a subject expert. This applies to explainers, timelines and paper summaries. Each says at the top what has been compared with an original source. Nothing is generated while you browse.</dd></div>
+          <div><dt>Opinion</dt><dd>Someone&rsquo;s argument. It is kept apart from reporting on story pages.</dd></div>
         </dl>
       </Section>
       <Section id="missing" title="Not connected, and why"><dl className="terms">{notConnected.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.why}</dd></div>)}</dl></Section>
